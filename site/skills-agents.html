@@ -39,16 +39,15 @@
     .skill-list { list-style: none; margin: 0; padding: 0; }
     .skill-list li + li { border-top: 1px solid #00ff661a; }
     .skill-list li:nth-child(even) { background: #040c06; }
-    .skill-entry { grid-template-areas: "title engine count download"; position: relative; min-height: 42px; padding-top: 5px; padding-bottom: 5px; line-height: 1.35; transition: background .16s, color .16s; }
-    .skill-entry:is(:hover, :focus-visible) { background: #0a2513; color: var(--green); }
-    .skill-entry:focus-visible { outline-offset: -2px; }
+    .skill-entry { grid-template-areas: "title engine count download"; position: relative; min-height: 42px; padding-top: 5px; padding-bottom: 5px; line-height: 1.35; }
     .skill-entry-title { grid-area: title; min-width: 0; }
     .skill-entry h3 { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
     .skill-summary { display: block; margin-top: 3px; color: #9ab8a5; font-size: 11px; overflow-wrap: anywhere; }
     .skill-engine { grid-area: engine; color: #92e6b3; font-size: 11px; }
     [data-skill-count] { grid-area: count; margin: 0; color: #9ab8a5; font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
     .collection-download { grid-area: download; justify-self: end; display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #00ff6660; border-radius: 4px; color: var(--green); font-size: 11px; white-space: nowrap; }
-    .skill-entry:is(:hover, :focus-visible) .collection-download, .result-download:is(:hover, :focus-visible) { border-color: var(--green); background: #00ff6612; }
+    .collection-download:is(:hover, :focus-visible) { border-color: var(--green); background: #00ff6612; }
+    .collection-download:focus-visible { outline-offset: 2px; }
     .skill-search { display: grid; gap: 6px; margin: 0 0 14px; }
     .skill-search label { color: var(--text); font-size: 13px; font-weight: 600; }
     .skill-search input { min-width: 0; width: 100%; min-height: 44px; padding: 8px 13px; border: 1px solid #00ff6652; border-radius: 5px; background: #060e08; color: var(--text); font: inherit; font-size: 13px; }
@@ -162,110 +161,130 @@
         <h2 id="topic-development" data-skill-title-ru="Разработка и тестирование" data-skill-title-en="Development and testing">Разработка и тестирование</h2>
         <ul class="skill-list">
       <li id="collection-codex-devops-cloud" data-compatibility="codex" data-entry-topic="development" data-collection="codex/devops-cloud">
-        <a class="skill-entry" href="downloads/skills/codex/devops-cloud.zip?v=cb5e36ed524ca2a8" download="codex-devops-cloud.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="DevOps, облака и эксплуатация" data-skill-title-en="DevOps, Cloud and Reliability">DevOps, облака и эксплуатация</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="36">Навыков: 36</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/devops-cloud.zip?v=cb5e36ed524ca2a8" download="codex-devops-cloud.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-dev-release-testing" data-compatibility="codex" data-entry-topic="development" data-collection="codex/dev-release-testing">
-        <a class="skill-entry" href="downloads/skills/codex/dev-release-testing.zip?v=9dbab4a052c71593" download="codex-dev-release-testing.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Приёмка релиза и диагностика" data-skill-title-en="Release acceptance and diagnostics">Приёмка релиза и диагностика</h3>
             <span class="skill-summary" data-skill-title-ru="Сверить версии, подписи и SHA‑256 сборок macOS и Windows, проверить восстановление копии и бота уведомлений" data-skill-title-en="Compare macOS and Windows build versions, signatures and SHA‑256, verify a backup restore and diagnose the release notification bot">Сверить версии, подписи и SHA‑256 сборок macOS и Windows, проверить восстановление копии и бота уведомлений</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/dev-release-testing.zip?v=9dbab4a052c71593" download="codex-dev-release-testing.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-dev-release-testing" data-compatibility="claude" data-entry-topic="development" data-collection="claude/dev-release-testing">
-        <a class="skill-entry" href="downloads/skills/claude/dev-release-testing.zip?v=4a1247a115e75c39" download="claude-dev-release-testing.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Приёмка релиза и диагностика" data-skill-title-en="Release acceptance and diagnostics">Приёмка релиза и диагностика</h3>
             <span class="skill-summary" data-skill-title-ru="Сверить версии, подписи и SHA‑256 сборок macOS и Windows, проверить восстановление копии и бота уведомлений" data-skill-title-en="Compare macOS and Windows build versions, signatures and SHA‑256, verify a backup restore and diagnose the release notification bot">Сверить версии, подписи и SHA‑256 сборок macOS и Windows, проверить восстановление копии и бота уведомлений</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/dev-release-testing.zip?v=4a1247a115e75c39" download="claude-dev-release-testing.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-project-verification" data-compatibility="codex" data-entry-topic="development" data-collection="codex/project-verification">
-        <a class="skill-entry" href="downloads/skills/codex/project-verification.zip?v=b17fdbb8ebcc5fa8" download="codex-project-verification.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Проверки проектов и совместимости" data-skill-title-en="Project and compatibility checks">Проверки проектов и совместимости</h3>
             <span class="skill-summary" data-skill-title-ru="Совместимость скиллов, установщики, скриншоты, офлайн-синхронизация, RSS/CSV/JSON" data-skill-title-en="Skill portability, installers, screenshots, offline sync, RSS/CSV/JSON">Совместимость скиллов, установщики, скриншоты, офлайн-синхронизация, RSS/CSV/JSON</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="5">Навыков: 5</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/project-verification.zip?v=b17fdbb8ebcc5fa8" download="codex-project-verification.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-project-verification" data-compatibility="claude" data-entry-topic="development" data-collection="claude/project-verification">
-        <a class="skill-entry" href="downloads/skills/claude/project-verification.zip?v=890af98e9061bb9b" download="claude-project-verification.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Проверки проектов и совместимости" data-skill-title-en="Project and compatibility checks">Проверки проектов и совместимости</h3>
             <span class="skill-summary" data-skill-title-ru="Совместимость скиллов, установщики, скриншоты, офлайн-синхронизация, RSS/CSV/JSON" data-skill-title-en="Skill portability, installers, screenshots, offline sync, RSS/CSV/JSON">Совместимость скиллов, установщики, скриншоты, офлайн-синхронизация, RSS/CSV/JSON</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="5">Навыков: 5</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/project-verification.zip?v=890af98e9061bb9b" download="claude-project-verification.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-software-engineering" data-compatibility="claude" data-entry-topic="development" data-collection="claude/software-engineering">
-        <a class="skill-entry" href="downloads/skills/claude/software-engineering.zip?v=c86f32cc8e0ad765" download="claude-software-engineering.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Разработка ПО" data-skill-title-en="Software Engineering">Разработка ПО</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="116">Навыков: 116</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/software-engineering.zip?v=c86f32cc8e0ad765" download="claude-software-engineering.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-development" data-compatibility="codex" data-entry-topic="development" data-collection="codex/development">
-        <a class="skill-entry" href="downloads/skills/codex/development.zip?v=cc1b0e81c78c5d75" download="codex-development.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Разработка ПО и архитектура" data-skill-title-en="Software Development and Architecture">Разработка ПО и архитектура</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="71">Навыков: 71</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/development.zip?v=cc1b0e81c78c5d75" download="codex-development.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-testing-quality" data-compatibility="codex" data-entry-topic="development" data-collection="codex/testing-quality">
-        <a class="skill-entry" href="downloads/skills/codex/testing-quality.zip?v=2639c473f51ad3fa" download="codex-testing-quality.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Тестирование и качество" data-skill-title-en="Testing and Quality">Тестирование и качество</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="25">Навыков: 25</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/testing-quality.zip?v=2639c473f51ad3fa" download="codex-testing-quality.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-data-import-testing" data-compatibility="codex" data-entry-topic="development" data-collection="codex/data-import-testing">
-        <a class="skill-entry" href="downloads/skills/codex/data-import-testing.zip?v=48cf571b66e91024" download="codex-data-import-testing.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Тестирование импорта данных" data-skill-title-en="Data import testing">Тестирование импорта данных</h3>
             <span class="skill-summary" data-skill-title-ru="Подготовить CSV и JSON с дублями и пропусками, сверить принятые и отклонённые строки" data-skill-title-en="Create CSV and JSON fixtures with duplicates and missing values, then reconcile accepted and rejected rows">Подготовить CSV и JSON с дублями и пропусками, сверить принятые и отклонённые строки</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/data-import-testing.zip?v=48cf571b66e91024" download="codex-data-import-testing.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-data-import-testing" data-compatibility="claude" data-entry-topic="development" data-collection="claude/data-import-testing">
-        <a class="skill-entry" href="downloads/skills/claude/data-import-testing.zip?v=dd80cf9ea0474e5e" download="claude-data-import-testing.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Тестирование импорта данных" data-skill-title-en="Data import testing">Тестирование импорта данных</h3>
             <span class="skill-summary" data-skill-title-ru="Подготовить CSV и JSON с дублями и пропусками, сверить принятые и отклонённые строки" data-skill-title-en="Create CSV and JSON fixtures with duplicates and missing values, then reconcile accepted and rejected rows">Подготовить CSV и JSON с дублями и пропусками, сверить принятые и отклонённые строки</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/data-import-testing.zip?v=dd80cf9ea0474e5e" download="claude-data-import-testing.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -273,158 +292,186 @@
         <h2 id="topic-web" data-skill-title-ru="Веб-разработка" data-skill-title-en="Web development">Веб-разработка</h2>
         <ul class="skill-list">
       <li id="collection-codex-backend-engineering" data-compatibility="codex" data-entry-topic="web" data-collection="codex/backend-engineering">
-        <a class="skill-entry" href="downloads/skills/codex/backend-engineering.zip?v=3e262ea1e8373ad3" download="codex-backend-engineering.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Бэкенд и надёжность данных" data-skill-title-en="Backend and data reliability">Бэкенд и надёжность данных</h3>
             <span class="skill-summary" data-skill-title-ru="Совместимая пагинация и согласованность транзакций" data-skill-title-en="Compatible pagination and transaction consistency">Совместимая пагинация и согласованность транзакций</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/backend-engineering.zip?v=3e262ea1e8373ad3" download="codex-backend-engineering.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-backend-engineering" data-compatibility="claude" data-entry-topic="web" data-collection="claude/backend-engineering">
-        <a class="skill-entry" href="downloads/skills/claude/backend-engineering.zip?v=9cff39b16b537de1" download="claude-backend-engineering.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Бэкенд и надёжность данных" data-skill-title-en="Backend and data reliability">Бэкенд и надёжность данных</h3>
             <span class="skill-summary" data-skill-title-ru="Совместимая пагинация и согласованность транзакций" data-skill-title-en="Compatible pagination and transaction consistency">Совместимая пагинация и согласованность транзакций</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/backend-engineering.zip?v=9cff39b16b537de1" download="claude-backend-engineering.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-web-design-systems" data-compatibility="codex" data-entry-topic="web" data-collection="codex/web-design-systems">
-        <a class="skill-entry" href="downloads/skills/codex/web-design-systems.zip?v=6480b95a097f49da" download="codex-web-design-systems.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Веб-дизайн и дизайн-системы" data-skill-title-en="Web design and design systems">Веб-дизайн и дизайн-системы</h3>
             <span class="skill-summary" data-skill-title-ru="Адаптивные макеты и дизайн-токены" data-skill-title-en="Responsive layouts and design tokens">Адаптивные макеты и дизайн-токены</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/web-design-systems.zip?v=6480b95a097f49da" download="codex-web-design-systems.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-web-design-systems" data-compatibility="claude" data-entry-topic="web" data-collection="claude/web-design-systems">
-        <a class="skill-entry" href="downloads/skills/claude/web-design-systems.zip?v=a8669e6fcb2c8b23" download="claude-web-design-systems.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Веб-дизайн и дизайн-системы" data-skill-title-en="Web design and design systems">Веб-дизайн и дизайн-системы</h3>
             <span class="skill-summary" data-skill-title-ru="Адаптивные макеты и дизайн-токены" data-skill-title-en="Responsive layouts and design tokens">Адаптивные макеты и дизайн-токены</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/web-design-systems.zip?v=a8669e6fcb2c8b23" download="claude-web-design-systems.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-web-development" data-compatibility="codex" data-entry-topic="web" data-collection="codex/web-development">
-        <a class="skill-entry" href="downloads/skills/codex/web-development.zip?v=30ce2c13fba1bbaf" download="codex-web-development.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Веб-разработка и браузерная приёмка" data-skill-title-en="Web development and browser acceptance">Веб-разработка и браузерная приёмка</h3>
             <span class="skill-summary" data-skill-title-ru="Проверить компонент и API, пройти сценарий в браузере на узком экране и с клавиатуры" data-skill-title-en="Verify a component and its API, then test the workflow on a narrow viewport and with the keyboard">Проверить компонент и API, пройти сценарий в браузере на узком экране и с клавиатуры</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/web-development.zip?v=30ce2c13fba1bbaf" download="codex-web-development.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-web-development" data-compatibility="claude" data-entry-topic="web" data-collection="claude/web-development">
-        <a class="skill-entry" href="downloads/skills/claude/web-development.zip?v=08aaddb2f56ef102" download="claude-web-development.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Веб-разработка и браузерная приёмка" data-skill-title-en="Web development and browser acceptance">Веб-разработка и браузерная приёмка</h3>
             <span class="skill-summary" data-skill-title-ru="Проверить компонент и API, пройти сценарий в браузере на узком экране и с клавиатуры" data-skill-title-en="Verify a component and its API, then test the workflow on a narrow viewport and with the keyboard">Проверить компонент и API, пройти сценарий в браузере на узком экране и с клавиатуры</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/web-development.zip?v=08aaddb2f56ef102" download="claude-web-development.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-web-release-quality" data-compatibility="codex" data-entry-topic="web" data-collection="codex/web-release-quality">
-        <a class="skill-entry" href="downloads/skills/codex/web-release-quality.zip?v=5ca5aef224b7cf7e" download="codex-web-release-quality.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Выпуск и производительность сайта" data-skill-title-en="Website release and performance">Выпуск и производительность сайта</h3>
             <span class="skill-summary" data-skill-title-ru="Статический сайт, проверка сборки и бюджет производительности" data-skill-title-en="Static site release, build verification and performance budgets">Статический сайт, проверка сборки и бюджет производительности</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/web-release-quality.zip?v=5ca5aef224b7cf7e" download="codex-web-release-quality.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-web-release-quality" data-compatibility="claude" data-entry-topic="web" data-collection="claude/web-release-quality">
-        <a class="skill-entry" href="downloads/skills/claude/web-release-quality.zip?v=bfd6135f9072592a" download="claude-web-release-quality.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Выпуск и производительность сайта" data-skill-title-en="Website release and performance">Выпуск и производительность сайта</h3>
             <span class="skill-summary" data-skill-title-ru="Статический сайт, проверка сборки и бюджет производительности" data-skill-title-en="Static site release, build verification and performance budgets">Статический сайт, проверка сборки и бюджет производительности</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/web-release-quality.zip?v=bfd6135f9072592a" download="claude-web-release-quality.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-web-storefronts" data-compatibility="codex" data-entry-topic="web" data-collection="codex/web-storefronts">
-        <a class="skill-entry" href="downloads/skills/codex/web-storefronts.zip?v=9cf4d6ffedf9f377" download="codex-web-storefronts.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Интернет-магазин и оформление заказа" data-skill-title-en="Storefront and checkout">Интернет-магазин и оформление заказа</h3>
             <span class="skill-summary" data-skill-title-ru="Состояния каталога, корзина и сценарии заказа на тестовых данных" data-skill-title-en="Catalog states, carts and checkout with test data">Состояния каталога, корзина и сценарии заказа на тестовых данных</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/web-storefronts.zip?v=9cf4d6ffedf9f377" download="codex-web-storefronts.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-web-storefronts" data-compatibility="claude" data-entry-topic="web" data-collection="claude/web-storefronts">
-        <a class="skill-entry" href="downloads/skills/claude/web-storefronts.zip?v=eabe33bff4971210" download="claude-web-storefronts.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Интернет-магазин и оформление заказа" data-skill-title-en="Storefront and checkout">Интернет-магазин и оформление заказа</h3>
             <span class="skill-summary" data-skill-title-ru="Состояния каталога, корзина и сценарии заказа на тестовых данных" data-skill-title-en="Catalog states, carts and checkout with test data">Состояния каталога, корзина и сценарии заказа на тестовых данных</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/web-storefronts.zip?v=eabe33bff4971210" download="claude-web-storefronts.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-web-observability" data-compatibility="codex" data-entry-topic="web" data-collection="codex/web-observability">
-        <a class="skill-entry" href="downloads/skills/codex/web-observability.zip?v=ea28102c7829b5ef" download="codex-web-observability.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Мониторинг и диагностика веб-приложений" data-skill-title-en="Web observability and incident triage">Мониторинг и диагностика веб-приложений</h3>
             <span class="skill-summary" data-skill-title-ru="Контракт событий браузера и разбор сбоев по журналам" data-skill-title-en="Client telemetry contracts and incident triage">Контракт событий браузера и разбор сбоев по журналам</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/web-observability.zip?v=ea28102c7829b5ef" download="codex-web-observability.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-web-observability" data-compatibility="claude" data-entry-topic="web" data-collection="claude/web-observability">
-        <a class="skill-entry" href="downloads/skills/claude/web-observability.zip?v=1b9b61dd6c7c709b" download="claude-web-observability.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Мониторинг и диагностика веб-приложений" data-skill-title-en="Web observability and incident triage">Мониторинг и диагностика веб-приложений</h3>
             <span class="skill-summary" data-skill-title-ru="Контракт событий браузера и разбор сбоев по журналам" data-skill-title-en="Client telemetry contracts and incident triage">Контракт событий браузера и разбор сбоев по журналам</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/web-observability.zip?v=1b9b61dd6c7c709b" download="claude-web-observability.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-frontend-engineering" data-compatibility="codex" data-entry-topic="web" data-collection="codex/frontend-engineering">
-        <a class="skill-entry" href="downloads/skills/codex/frontend-engineering.zip?v=fffb1cd849a0a4a8" download="codex-frontend-engineering.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Фронтенд и состояния интерфейса" data-skill-title-en="Frontend and UI states">Фронтенд и состояния интерфейса</h3>
             <span class="skill-summary" data-skill-title-ru="Загрузка, ошибки, повтор запроса и регрессионные сценарии" data-skill-title-en="Loading, errors, retries and UI regression checks">Загрузка, ошибки, повтор запроса и регрессионные сценарии</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/frontend-engineering.zip?v=fffb1cd849a0a4a8" download="codex-frontend-engineering.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-frontend-engineering" data-compatibility="claude" data-entry-topic="web" data-collection="claude/frontend-engineering">
-        <a class="skill-entry" href="downloads/skills/claude/frontend-engineering.zip?v=379eff24b932a35a" download="claude-frontend-engineering.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Фронтенд и состояния интерфейса" data-skill-title-en="Frontend and UI states">Фронтенд и состояния интерфейса</h3>
             <span class="skill-summary" data-skill-title-ru="Загрузка, ошибки, повтор запроса и регрессионные сценарии" data-skill-title-en="Loading, errors, retries and UI regression checks">Загрузка, ошибки, повтор запроса и регрессионные сценарии</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/frontend-engineering.zip?v=379eff24b932a35a" download="claude-frontend-engineering.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -432,154 +479,182 @@
         <h2 id="topic-ai-data" data-skill-title-ru="ИИ, агенты и данные" data-skill-title-en="AI, agents and data">ИИ, агенты и данные</h2>
         <ul class="skill-list">
       <li id="collection-codex-ai-knowledge-bases" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/ai-knowledge-bases">
-        <a class="skill-entry" href="downloads/skills/codex/ai-knowledge-bases.zip?v=ea1478cfa4afe010" download="codex-ai-knowledge-bases.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Базы знаний и обновление индекса" data-skill-title-en="Knowledge bases and index refresh">Базы знаний и обновление индекса</h3>
             <span class="skill-summary" data-skill-title-ru="Загрузка документов, версии, дубли и контроль обновления" data-skill-title-en="Ingestion, versions, deduplication and refresh checks">Загрузка документов, версии, дубли и контроль обновления</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/ai-knowledge-bases.zip?v=ea1478cfa4afe010" download="codex-ai-knowledge-bases.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-ai-knowledge-bases" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/ai-knowledge-bases">
-        <a class="skill-entry" href="downloads/skills/claude/ai-knowledge-bases.zip?v=00fc523fc1d509cd" download="claude-ai-knowledge-bases.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Базы знаний и обновление индекса" data-skill-title-en="Knowledge bases and index refresh">Базы знаний и обновление индекса</h3>
             <span class="skill-summary" data-skill-title-ru="Загрузка документов, версии, дубли и контроль обновления" data-skill-title-en="Ingestion, versions, deduplication and refresh checks">Загрузка документов, версии, дубли и контроль обновления</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/ai-knowledge-bases.zip?v=00fc523fc1d509cd" download="claude-ai-knowledge-bases.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-ai-model-selection" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/ai-model-selection">
-        <a class="skill-entry" href="downloads/skills/codex/ai-model-selection.zip?v=18ed03f24bd3fb5b" download="codex-ai-model-selection.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Выбор и резервирование ИИ-моделей" data-skill-title-en="AI model selection and fallback">Выбор и резервирование ИИ-моделей</h3>
             <span class="skill-summary" data-skill-title-ru="Качество, стоимость, задержка и проверка резервной модели" data-skill-title-en="Quality, cost, latency and fallback checks">Качество, стоимость, задержка и проверка резервной модели</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/ai-model-selection.zip?v=18ed03f24bd3fb5b" download="codex-ai-model-selection.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-ai-model-selection" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/ai-model-selection">
-        <a class="skill-entry" href="downloads/skills/claude/ai-model-selection.zip?v=2c66f99021f6ee44" download="claude-ai-model-selection.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Выбор и резервирование ИИ-моделей" data-skill-title-en="AI model selection and fallback">Выбор и резервирование ИИ-моделей</h3>
             <span class="skill-summary" data-skill-title-ru="Качество, стоимость, задержка и проверка резервной модели" data-skill-title-en="Quality, cost, latency and fallback checks">Качество, стоимость, задержка и проверка резервной модели</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/ai-model-selection.zip?v=2c66f99021f6ee44" download="claude-ai-model-selection.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-data-analytics" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/data-analytics">
-        <a class="skill-entry" href="downloads/skills/codex/data-analytics.zip?v=58af5d80a56a50a4" download="codex-data-analytics.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Данные и аналитика" data-skill-title-en="Data and Analytics">Данные и аналитика</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="87">Навыков: 87</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/data-analytics.zip?v=58af5d80a56a50a4" download="codex-data-analytics.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-data-analytics" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/data-analytics">
-        <a class="skill-entry" href="downloads/skills/claude/data-analytics.zip?v=2b0b24b48b7ccfe0" download="claude-data-analytics.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Данные и аналитика" data-skill-title-en="Data &amp; Analytics">Данные и аналитика</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="57">Навыков: 57</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/data-analytics.zip?v=2b0b24b48b7ccfe0" download="claude-data-analytics.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-ai-agents" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/ai-agents">
-        <a class="skill-entry" href="downloads/skills/claude/ai-agents.zip?v=c0c03c705967aabc" download="claude-ai-agents.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="ИИ и агенты" data-skill-title-en="AI &amp; Agents">ИИ и агенты</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="112">Навыков: 112</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/ai-agents.zip?v=c0c03c705967aabc" download="claude-ai-agents.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-agents-ai" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/agents-ai">
-        <a class="skill-entry" href="downloads/skills/codex/agents-ai.zip?v=66131721c49ea5e8" download="codex-agents-ai.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="ИИ, Codex и агенты" data-skill-title-en="AI, Codex and Agents">ИИ, Codex и агенты</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="124">Навыков: 124</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/agents-ai.zip?v=66131721c49ea5e8" download="codex-agents-ai.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-ai-agent-workflows" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/ai-agent-workflows">
-        <a class="skill-entry" href="downloads/skills/codex/ai-agent-workflows.zip?v=52d5caf5605f4a51" download="codex-ai-agent-workflows.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Модели, MCP и рабочие процессы агентов" data-skill-title-en="Models, MCP and agent workflows">Модели, MCP и рабочие процессы агентов</h3>
             <span class="skill-summary" data-skill-title-ru="Сверить контракт MCP, сравнить ответы моделей на контрольных промптах и передать результаты следующему агенту" data-skill-title-en="Verify the MCP contract, compare models against test prompts and hand off the results to the next agent">Сверить контракт MCP, сравнить ответы моделей на контрольных промптах и передать результаты следующему агенту</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/ai-agent-workflows.zip?v=52d5caf5605f4a51" download="codex-ai-agent-workflows.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-ai-agent-workflows" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/ai-agent-workflows">
-        <a class="skill-entry" href="downloads/skills/claude/ai-agent-workflows.zip?v=30cdee75abb4f85f" download="claude-ai-agent-workflows.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Модели, MCP и рабочие процессы агентов" data-skill-title-en="Models, MCP and agent workflows">Модели, MCP и рабочие процессы агентов</h3>
             <span class="skill-summary" data-skill-title-ru="Сверить контракт MCP, сравнить ответы моделей на контрольных промптах и передать результаты следующему агенту" data-skill-title-en="Verify the MCP contract, compare models against test prompts and hand off the results to the next agent">Сверить контракт MCP, сравнить ответы моделей на контрольных промптах и передать результаты следующему агенту</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/ai-agent-workflows.zip?v=30cdee75abb4f85f" download="claude-ai-agent-workflows.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-ai-multimodal" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/ai-multimodal">
-        <a class="skill-entry" href="downloads/skills/codex/ai-multimodal.zip?v=89166998636d1bd0" download="codex-ai-multimodal.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Мультимодальный анализ" data-skill-title-en="Multimodal analysis">Мультимодальный анализ</h3>
             <span class="skill-summary" data-skill-title-ru="Проверяемые выводы по изображениям, PDF и видео" data-skill-title-en="Evidence from images, PDFs and video">Проверяемые выводы по изображениям, PDF и видео</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/ai-multimodal.zip?v=89166998636d1bd0" download="codex-ai-multimodal.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-ai-multimodal" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/ai-multimodal">
-        <a class="skill-entry" href="downloads/skills/claude/ai-multimodal.zip?v=fbab9cf1cf68777c" download="claude-ai-multimodal.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Мультимодальный анализ" data-skill-title-en="Multimodal analysis">Мультимодальный анализ</h3>
             <span class="skill-summary" data-skill-title-ru="Проверяемые выводы по изображениям, PDF и видео" data-skill-title-en="Evidence from images, PDFs and video">Проверяемые выводы по изображениям, PDF и видео</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/ai-multimodal.zip?v=fbab9cf1cf68777c" download="claude-ai-multimodal.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-ai-data-quality" data-compatibility="codex" data-entry-topic="ai-data" data-collection="codex/ai-data-quality">
-        <a class="skill-entry" href="downloads/skills/codex/ai-data-quality.zip?v=abe6d1a9f752fb25" download="codex-ai-data-quality.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Структурированные ответы и качество источников" data-skill-title-en="Structured outputs and source quality">Структурированные ответы и качество источников</h3>
             <span class="skill-summary" data-skill-title-ru="Проверка схемы ответа и качества источников для поиска с генерацией (RAG)" data-skill-title-en="Response schema and source quality checks for retrieval-augmented generation (RAG)">Проверка схемы ответа и качества источников для поиска с генерацией (RAG)</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/ai-data-quality.zip?v=abe6d1a9f752fb25" download="codex-ai-data-quality.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-ai-data-quality" data-compatibility="claude" data-entry-topic="ai-data" data-collection="claude/ai-data-quality">
-        <a class="skill-entry" href="downloads/skills/claude/ai-data-quality.zip?v=d0eed3165da924fb" download="claude-ai-data-quality.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Структурированные ответы и качество источников" data-skill-title-en="Structured outputs and source quality">Структурированные ответы и качество источников</h3>
             <span class="skill-summary" data-skill-title-ru="Проверка схемы ответа и качества источников для поиска с генерацией (RAG)" data-skill-title-en="Response schema and source quality checks for retrieval-augmented generation (RAG)">Проверка схемы ответа и качества источников для поиска с генерацией (RAG)</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/ai-data-quality.zip?v=d0eed3165da924fb" download="claude-ai-data-quality.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -587,92 +662,108 @@
         <h2 id="topic-automation" data-skill-title-ru="Автоматизация и интеграции" data-skill-title-en="Automation and integrations">Автоматизация и интеграции</h2>
         <ul class="skill-list">
       <li id="collection-codex-automation-desktop" data-compatibility="codex" data-entry-topic="automation" data-collection="codex/automation-desktop">
-        <a class="skill-entry" href="downloads/skills/codex/automation-desktop.zip?v=24cd169b1e55df0f" download="codex-automation-desktop.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Автоматизация macOS и Windows" data-skill-title-en="macOS and Windows automation">Автоматизация macOS и Windows</h3>
             <span class="skill-summary" data-skill-title-ru="Команды Shortcuts, AppleScript и PowerShell для рабочих задач" data-skill-title-en="Everyday workflows with Shortcuts, AppleScript and PowerShell">Команды Shortcuts, AppleScript и PowerShell для рабочих задач</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/automation-desktop.zip?v=24cd169b1e55df0f" download="codex-automation-desktop.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-automation-desktop" data-compatibility="claude" data-entry-topic="automation" data-collection="claude/automation-desktop">
-        <a class="skill-entry" href="downloads/skills/claude/automation-desktop.zip?v=5073bf6771478189" download="claude-automation-desktop.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Автоматизация macOS и Windows" data-skill-title-en="macOS and Windows automation">Автоматизация macOS и Windows</h3>
             <span class="skill-summary" data-skill-title-ru="Команды Shortcuts, AppleScript и PowerShell для рабочих задач" data-skill-title-en="Everyday workflows with Shortcuts, AppleScript and PowerShell">Команды Shortcuts, AppleScript и PowerShell для рабочих задач</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/automation-desktop.zip?v=5073bf6771478189" download="claude-automation-desktop.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-automation-files-documents" data-compatibility="codex" data-entry-topic="automation" data-collection="codex/automation-files-documents">
-        <a class="skill-entry" href="downloads/skills/codex/automation-files-documents.zip?v=b8c542d78fb6dd66" download="codex-automation-files-documents.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Автоматизация файлов и документов" data-skill-title-en="File and document automation">Автоматизация файлов и документов</h3>
             <span class="skill-summary" data-skill-title-ru="Пакетное переименование, сортировка, преобразование PDF и CSV" data-skill-title-en="Batch renaming, file organization, PDF and CSV conversion">Пакетное переименование, сортировка, преобразование PDF и CSV</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/automation-files-documents.zip?v=b8c542d78fb6dd66" download="codex-automation-files-documents.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-automation-files-documents" data-compatibility="claude" data-entry-topic="automation" data-collection="claude/automation-files-documents">
-        <a class="skill-entry" href="downloads/skills/claude/automation-files-documents.zip?v=6915c547ae75a8dd" download="claude-automation-files-documents.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Автоматизация файлов и документов" data-skill-title-en="File and document automation">Автоматизация файлов и документов</h3>
             <span class="skill-summary" data-skill-title-ru="Пакетное переименование, сортировка, преобразование PDF и CSV" data-skill-title-en="Batch renaming, file organization, PDF and CSV conversion">Пакетное переименование, сортировка, преобразование PDF и CSV</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/automation-files-documents.zip?v=6915c547ae75a8dd" download="claude-automation-files-documents.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-automation-scheduled-jobs" data-compatibility="codex" data-entry-topic="automation" data-collection="codex/automation-scheduled-jobs">
-        <a class="skill-entry" href="downloads/skills/codex/automation-scheduled-jobs.zip?v=71a2cf038b1844a0" download="codex-automation-scheduled-jobs.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Задачи по расписанию" data-skill-title-en="Scheduled jobs">Задачи по расписанию</h3>
             <span class="skill-summary" data-skill-title-ru="Резервное копирование, сбор отчётов и уведомления о сбоях" data-skill-title-en="Scheduled backups, report collection and failure alerts">Резервное копирование, сбор отчётов и уведомления о сбоях</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/automation-scheduled-jobs.zip?v=71a2cf038b1844a0" download="codex-automation-scheduled-jobs.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-automation-scheduled-jobs" data-compatibility="claude" data-entry-topic="automation" data-collection="claude/automation-scheduled-jobs">
-        <a class="skill-entry" href="downloads/skills/claude/automation-scheduled-jobs.zip?v=dc16727819e43d18" download="claude-automation-scheduled-jobs.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Задачи по расписанию" data-skill-title-en="Scheduled jobs">Задачи по расписанию</h3>
             <span class="skill-summary" data-skill-title-ru="Резервное копирование, сбор отчётов и уведомления о сбоях" data-skill-title-en="Scheduled backups, report collection and failure alerts">Резервное копирование, сбор отчётов и уведомления о сбоях</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="3">Навыков: 3</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/automation-scheduled-jobs.zip?v=dc16727819e43d18" download="claude-automation-scheduled-jobs.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-automation-service-integrations" data-compatibility="codex" data-entry-topic="automation" data-collection="codex/automation-service-integrations">
-        <a class="skill-entry" href="downloads/skills/codex/automation-service-integrations.zip?v=12f0bc2c9663b994" download="codex-automation-service-integrations.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Интеграции сервисов, API и вебхуки" data-skill-title-en="Service integrations, APIs and webhooks">Интеграции сервисов, API и вебхуки</h3>
             <span class="skill-summary" data-skill-title-ru="Схемы событий, повторная доставка и журналы без чувствительных данных" data-skill-title-en="Event mapping, duplicate delivery and privacy-preserving logs">Схемы событий, повторная доставка и журналы без чувствительных данных</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/automation-service-integrations.zip?v=12f0bc2c9663b994" download="codex-automation-service-integrations.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-automation-service-integrations" data-compatibility="claude" data-entry-topic="automation" data-collection="claude/automation-service-integrations">
-        <a class="skill-entry" href="downloads/skills/claude/automation-service-integrations.zip?v=2b38752f89a10ddc" download="claude-automation-service-integrations.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Интеграции сервисов, API и вебхуки" data-skill-title-en="Service integrations, APIs and webhooks">Интеграции сервисов, API и вебхуки</h3>
             <span class="skill-summary" data-skill-title-ru="Схемы событий, повторная доставка и журналы без чувствительных данных" data-skill-title-en="Event mapping, duplicate delivery and privacy-preserving logs">Схемы событий, повторная доставка и журналы без чувствительных данных</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/automation-service-integrations.zip?v=2b38752f89a10ddc" download="claude-automation-service-integrations.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -680,198 +771,234 @@
         <h2 id="topic-content-design" data-skill-title-ru="Дизайн, тексты и контент" data-skill-title-en="Design, writing and content">Дизайн, тексты и контент</h2>
         <ul class="skill-list">
       <li id="collection-codex-three-d-animation" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/three-d-animation">
-        <a class="skill-entry" href="downloads/skills/codex/three-d-animation.zip?v=44926535510e83ae" download="codex-three-d-animation.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="3D-анимация и рендер" data-skill-title-en="3D animation and rendering">3D-анимация и рендер</h3>
             <span class="skill-summary" data-skill-title-ru="Блокинг сцен, ключевые кадры, материалы и приёмка рендера" data-skill-title-en="Scene blocking, keyframes, materials and render validation">Блокинг сцен, ключевые кадры, материалы и приёмка рендера</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/three-d-animation.zip?v=44926535510e83ae" download="codex-three-d-animation.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-three-d-animation" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/three-d-animation">
-        <a class="skill-entry" href="downloads/skills/claude/three-d-animation.zip?v=75115c49ff77b934" download="claude-three-d-animation.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="3D-анимация и рендер" data-skill-title-en="3D animation and rendering">3D-анимация и рендер</h3>
             <span class="skill-summary" data-skill-title-ru="Блокинг сцен, ключевые кадры, материалы и приёмка рендера" data-skill-title-en="Scene blocking, keyframes, materials and render validation">Блокинг сцен, ключевые кадры, материалы и приёмка рендера</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/three-d-animation.zip?v=75115c49ff77b934" download="claude-three-d-animation.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-editorial-workflows" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/editorial-workflows">
-        <a class="skill-entry" href="downloads/skills/codex/editorial-workflows.zip?v=89917d14c121496a" download="codex-editorial-workflows.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Telegram и проверка источников" data-skill-title-en="Telegram editing and source verification">Telegram и проверка источников</h3>
             <span class="skill-summary" data-skill-title-ru="Проверить цитаты и ссылки по источникам, затем подготовить пост или дайджест для Telegram" data-skill-title-en="Check quotations and links against their sources, then prepare a Telegram post or digest">Проверить цитаты и ссылки по источникам, затем подготовить пост или дайджест для Telegram</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/editorial-workflows.zip?v=89917d14c121496a" download="codex-editorial-workflows.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-editorial-workflows" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/editorial-workflows">
-        <a class="skill-entry" href="downloads/skills/claude/editorial-workflows.zip?v=ef5d3c8004fa4768" download="claude-editorial-workflows.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Telegram и проверка источников" data-skill-title-en="Telegram editing and source verification">Telegram и проверка источников</h3>
             <span class="skill-summary" data-skill-title-ru="Проверить цитаты и ссылки по источникам, затем подготовить пост или дайджест для Telegram" data-skill-title-en="Check quotations and links against their sources, then prepare a Telegram post or digest">Проверить цитаты и ссылки по источникам, затем подготовить пост или дайджест для Telegram</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/editorial-workflows.zip?v=ef5d3c8004fa4768" download="claude-editorial-workflows.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-brand-visual-production" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/brand-visual-production">
-        <a class="skill-entry" href="downloads/skills/codex/brand-visual-production.zip?v=7c34af937fa28361" download="codex-brand-visual-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Айдентика и визуальные материалы" data-skill-title-en="Brand identity and visual production">Айдентика и визуальные материалы</h3>
             <span class="skill-summary" data-skill-title-ru="Арт-дирекция, форматы и приёмка визуальных материалов" data-skill-title-en="Art direction, formats and visual quality checks">Арт-дирекция, форматы и приёмка визуальных материалов</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/brand-visual-production.zip?v=7c34af937fa28361" download="codex-brand-visual-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-brand-visual-production" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/brand-visual-production">
-        <a class="skill-entry" href="downloads/skills/claude/brand-visual-production.zip?v=ac758dd00f2041ac" download="claude-brand-visual-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Айдентика и визуальные материалы" data-skill-title-en="Brand identity and visual production">Айдентика и визуальные материалы</h3>
             <span class="skill-summary" data-skill-title-ru="Арт-дирекция, форматы и приёмка визуальных материалов" data-skill-title-en="Art direction, formats and visual quality checks">Арт-дирекция, форматы и приёмка визуальных материалов</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/brand-visual-production.zip?v=ac758dd00f2041ac" download="claude-brand-visual-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-video-content-production" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/video-content-production">
-        <a class="skill-entry" href="downloads/skills/codex/video-content-production.zip?v=0e2bf3326bddf6db" download="codex-video-content-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Видео, раскадровки и субтитры" data-skill-title-en="Video, storyboards and captions">Видео, раскадровки и субтитры</h3>
             <span class="skill-summary" data-skill-title-ru="Сценарий, монтажная разбивка, субтитры и обложки" data-skill-title-en="Scripts, shot lists, captions and thumbnails">Сценарий, монтажная разбивка, субтитры и обложки</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/video-content-production.zip?v=0e2bf3326bddf6db" download="codex-video-content-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-video-content-production" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/video-content-production">
-        <a class="skill-entry" href="downloads/skills/claude/video-content-production.zip?v=732c797b31a6d781" download="claude-video-content-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Видео, раскадровки и субтитры" data-skill-title-en="Video, storyboards and captions">Видео, раскадровки и субтитры</h3>
             <span class="skill-summary" data-skill-title-ru="Сценарий, монтажная разбивка, субтитры и обложки" data-skill-title-en="Scripts, shot lists, captions and thumbnails">Сценарий, монтажная разбивка, субтитры и обложки</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/video-content-production.zip?v=732c797b31a6d781" download="claude-video-content-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-design-creative" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/design-creative">
-        <a class="skill-entry" href="downloads/skills/codex/design-creative.zip?v=263af8e0760d4d4e" download="codex-design-creative.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Дизайн и творчество" data-skill-title-en="Design and Creative Work">Дизайн и творчество</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="39">Навыков: 39</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/design-creative.zip?v=263af8e0760d4d4e" download="codex-design-creative.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-video-post-production" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/video-post-production">
-        <a class="skill-entry" href="downloads/skills/codex/video-post-production.zip?v=ed27cbea71fc3f23" download="codex-video-post-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Монтаж и постобработка видео" data-skill-title-en="Video editing and post-production">Монтаж и постобработка видео</h3>
             <span class="skill-summary" data-skill-title-ru="Подготовка исходников, монтаж, звук, цвет и проверка экспорта" data-skill-title-en="Ingest, edits, audio, color and export checks">Подготовка исходников, монтаж, звук, цвет и проверка экспорта</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/video-post-production.zip?v=ed27cbea71fc3f23" download="codex-video-post-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-video-post-production" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/video-post-production">
-        <a class="skill-entry" href="downloads/skills/claude/video-post-production.zip?v=e60d80e0887a80ce" download="claude-video-post-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Монтаж и постобработка видео" data-skill-title-en="Video editing and post-production">Монтаж и постобработка видео</h3>
             <span class="skill-summary" data-skill-title-ru="Подготовка исходников, монтаж, звук, цвет и проверка экспорта" data-skill-title-en="Ingest, edits, audio, color and export checks">Подготовка исходников, монтаж, звук, цвет и проверка экспорта</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/video-post-production.zip?v=e60d80e0887a80ce" download="claude-video-post-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-image-production" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/image-production">
-        <a class="skill-entry" href="downloads/skills/codex/image-production.zip?v=e5ed8529c8a769ad" download="codex-image-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Обработка изображений" data-skill-title-en="Image editing and production">Обработка изображений</h3>
             <span class="skill-summary" data-skill-title-ru="Ретушь, обработка серии, кадрирование и контроль экспорта" data-skill-title-en="Retouching, batch processing, crops and export checks">Ретушь, обработка серии, кадрирование и контроль экспорта</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/image-production.zip?v=e5ed8529c8a769ad" download="codex-image-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-image-production" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/image-production">
-        <a class="skill-entry" href="downloads/skills/claude/image-production.zip?v=4c0c98ea644bdea5" download="claude-image-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Обработка изображений" data-skill-title-en="Image editing and production">Обработка изображений</h3>
             <span class="skill-summary" data-skill-title-ru="Ретушь, обработка серии, кадрирование и контроль экспорта" data-skill-title-en="Retouching, batch processing, crops and export checks">Ретушь, обработка серии, кадрирование и контроль экспорта</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/image-production.zip?v=4c0c98ea644bdea5" download="claude-image-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-product-design" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/product-design">
-        <a class="skill-entry" href="downloads/skills/claude/product-design.zip?v=df64ed3a769f4fe4" download="claude-product-design.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Продукт и дизайн" data-skill-title-en="Product &amp; Design">Продукт и дизайн</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="43">Навыков: 43</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/product-design.zip?v=df64ed3a769f4fe4" download="claude-product-design.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-editorial-production" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/editorial-production">
-        <a class="skill-entry" href="downloads/skills/codex/editorial-production.zip?v=f8a342491422c2dd" download="codex-editorial-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Редакционный план и переработка контента" data-skill-title-en="Editorial planning and repurposing">Редакционный план и переработка контента</h3>
             <span class="skill-summary" data-skill-title-ru="План публикаций и адаптация материалов по каналам" data-skill-title-en="Editorial schedules and adaptation across formats">План публикаций и адаптация материалов по каналам</span>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/editorial-production.zip?v=f8a342491422c2dd" download="codex-editorial-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-editorial-production" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/editorial-production">
-        <a class="skill-entry" href="downloads/skills/claude/editorial-production.zip?v=5acea238a1167981" download="claude-editorial-production.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Редакционный план и переработка контента" data-skill-title-en="Editorial planning and repurposing">Редакционный план и переработка контента</h3>
             <span class="skill-summary" data-skill-title-ru="План публикаций и адаптация материалов по каналам" data-skill-title-en="Editorial schedules and adaptation across formats">План публикаций и адаптация материалов по каналам</span>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="2">Навыков: 2</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/editorial-production.zip?v=5acea238a1167981" download="claude-editorial-production.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-writing-communication" data-compatibility="claude" data-entry-topic="content-design" data-collection="claude/writing-communication">
-        <a class="skill-entry" href="downloads/skills/claude/writing-communication.zip?v=32812897d07924a7" download="claude-writing-communication.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Тексты и коммуникация" data-skill-title-en="Writing &amp; Communication">Тексты и коммуникация</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="208">Навыков: 208</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/writing-communication.zip?v=32812897d07924a7" download="claude-writing-communication.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-writing-communication" data-compatibility="codex" data-entry-topic="content-design" data-collection="codex/writing-communication">
-        <a class="skill-entry" href="downloads/skills/codex/writing-communication.zip?v=7ccd9a7ac99f8d66" download="codex-writing-communication.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Тексты, документы и коммуникация" data-skill-title-en="Writing, Documents and Communication">Тексты, документы и коммуникация</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="147">Навыков: 147</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/writing-communication.zip?v=7ccd9a7ac99f8d66" download="codex-writing-communication.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -879,104 +1006,124 @@
         <h2 id="topic-business" data-skill-title-ru="Бизнес, продукт и карьера" data-skill-title-en="Business, product and careers">Бизнес, продукт и карьера</h2>
         <ul class="skill-list">
       <li id="collection-codex-business-leadership" data-compatibility="codex" data-entry-topic="business" data-collection="codex/business-leadership">
-        <a class="skill-entry" href="downloads/skills/codex/business-leadership.zip?v=4e8f3a3df01447cb" download="codex-business-leadership.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Бизнес и руководство" data-skill-title-en="Business and Leadership">Бизнес и руководство</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="58">Навыков: 58</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/business-leadership.zip?v=4e8f3a3df01447cb" download="codex-business-leadership.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-business-strategy" data-compatibility="claude" data-entry-topic="business" data-collection="claude/business-strategy">
-        <a class="skill-entry" href="downloads/skills/claude/business-strategy.zip?v=212122e0a8cd0e86" download="claude-business-strategy.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Бизнес, стратегия и финансы" data-skill-title-en="Business, Strategy &amp; Finance">Бизнес, стратегия и финансы</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="144">Навыков: 144</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/business-strategy.zip?v=212122e0a8cd0e86" download="claude-business-strategy.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-people-career" data-compatibility="codex" data-entry-topic="business" data-collection="codex/people-career">
-        <a class="skill-entry" href="downloads/skills/codex/people-career.zip?v=8a3f51fb11a8fdcc" download="codex-people-career.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Карьера, HR и команды" data-skill-title-en="Careers, HR and Teams">Карьера, HR и команды</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="97">Навыков: 97</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/people-career.zip?v=8a3f51fb11a8fdcc" download="codex-people-career.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-people-leadership" data-compatibility="claude" data-entry-topic="business" data-collection="claude/people-leadership">
-        <a class="skill-entry" href="downloads/skills/claude/people-leadership.zip?v=3f2cd959f6e075de" download="claude-people-leadership.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Команды, HR и лидерство" data-skill-title-en="People, HR &amp; Leadership">Команды, HR и лидерство</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="107">Навыков: 107</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/people-leadership.zip?v=3f2cd959f6e075de" download="claude-people-leadership.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-marketing-growth" data-compatibility="codex" data-entry-topic="business" data-collection="codex/marketing-growth">
-        <a class="skill-entry" href="downloads/skills/codex/marketing-growth.zip?v=65b2752864d8376b" download="codex-marketing-growth.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Маркетинг, SEO и рост" data-skill-title-en="Marketing, SEO and Growth">Маркетинг, SEO и рост</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="70">Навыков: 70</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/marketing-growth.zip?v=65b2752864d8376b" download="codex-marketing-growth.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-marketing-sales" data-compatibility="claude" data-entry-topic="business" data-collection="claude/marketing-sales">
-        <a class="skill-entry" href="downloads/skills/claude/marketing-sales.zip?v=a3707fec05914ba9" download="claude-marketing-sales.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Маркетинг, продажи и рост" data-skill-title-en="Marketing, Sales &amp; Growth">Маркетинг, продажи и рост</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="120">Навыков: 120</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/marketing-sales.zip?v=a3707fec05914ba9" download="claude-marketing-sales.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-industry-operations" data-compatibility="codex" data-entry-topic="business" data-collection="codex/industry-operations">
-        <a class="skill-entry" href="downloads/skills/codex/industry-operations.zip?v=cc66b1874efebb91" download="codex-industry-operations.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Отрасли, производство и строительство" data-skill-title-en="Industry, Manufacturing and Construction">Отрасли, производство и строительство</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="21">Навыков: 21</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/industry-operations.zip?v=cc66b1874efebb91" download="codex-industry-operations.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-sales-customer" data-compatibility="codex" data-entry-topic="business" data-collection="codex/sales-customer">
-        <a class="skill-entry" href="downloads/skills/codex/sales-customer.zip?v=a1ab0b62c57a59cc" download="codex-sales-customer.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Продажи и работа с клиентами" data-skill-title-en="Sales and Customer Success">Продажи и работа с клиентами</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="76">Навыков: 76</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/sales-customer.zip?v=a1ab0b62c57a59cc" download="codex-sales-customer.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-product-strategy" data-compatibility="codex" data-entry-topic="business" data-collection="codex/product-strategy">
-        <a class="skill-entry" href="downloads/skills/codex/product-strategy.zip?v=04fa3c0127133a59" download="codex-product-strategy.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Продукт и стратегия" data-skill-title-en="Product and Strategy">Продукт и стратегия</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="85">Навыков: 85</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/product-strategy.zip?v=04fa3c0127133a59" download="codex-product-strategy.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-management-operations" data-compatibility="codex" data-entry-topic="business" data-collection="codex/management-operations">
-        <a class="skill-entry" href="downloads/skills/codex/management-operations.zip?v=907feff025813d4c" download="codex-management-operations.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Управление, проекты и процессы" data-skill-title-en="Management, Projects and Processes">Управление, проекты и процессы</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="81">Навыков: 81</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/management-operations.zip?v=907feff025813d4c" download="codex-management-operations.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -984,44 +1131,52 @@
         <h2 id="topic-security" data-skill-title-ru="Безопасность и право" data-skill-title-en="Security and legal">Безопасность и право</h2>
         <ul class="skill-list">
       <li id="collection-codex-security-privacy" data-compatibility="codex" data-entry-topic="security" data-collection="codex/security-privacy">
-        <a class="skill-entry" href="downloads/skills/codex/security-privacy.zip?v=644f2ec5e91e0bb3" download="codex-security-privacy.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Безопасность и приватность" data-skill-title-en="Security and Privacy">Безопасность и приватность</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="21">Навыков: 21</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/security-privacy.zip?v=644f2ec5e91e0bb3" download="codex-security-privacy.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-security-compliance" data-compatibility="claude" data-entry-topic="security" data-collection="claude/security-compliance">
-        <a class="skill-entry" href="downloads/skills/claude/security-compliance.zip?v=fbfdfbb9c3828a42" download="claude-security-compliance.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Безопасность и соответствие требованиям" data-skill-title-en="Security, Privacy &amp; Compliance">Безопасность и соответствие требованиям</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="26">Навыков: 26</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/security-compliance.zip?v=fbfdfbb9c3828a42" download="claude-security-compliance.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-legal-government" data-compatibility="claude" data-entry-topic="security" data-collection="claude/legal-government">
-        <a class="skill-entry" href="downloads/skills/claude/legal-government.zip?v=d0537e57a0cc8a85" download="claude-legal-government.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Право и государственные услуги" data-skill-title-en="Legal &amp; Government">Право и государственные услуги</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="46">Навыков: 46</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/legal-government.zip?v=d0537e57a0cc8a85" download="claude-legal-government.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-legal-compliance" data-compatibility="codex" data-entry-topic="security" data-collection="codex/legal-compliance">
-        <a class="skill-entry" href="downloads/skills/codex/legal-compliance.zip?v=10c2abfd5a6bd127" download="codex-legal-compliance.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Право, договоры и соответствие" data-skill-title-en="Legal, Contracts and Compliance">Право, договоры и соответствие</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="98">Навыков: 98</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/legal-compliance.zip?v=10c2abfd5a6bd127" download="codex-legal-compliance.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -1029,54 +1184,64 @@
         <h2 id="topic-learning" data-skill-title-ru="Учёба и продуктивность" data-skill-title-en="Learning and productivity">Учёба и продуктивность</h2>
         <ul class="skill-list">
       <li id="collection-claude-thinking-decisions" data-compatibility="claude" data-entry-topic="learning" data-collection="claude/thinking-decisions">
-        <a class="skill-entry" href="downloads/skills/claude/thinking-decisions.zip?v=0084885cbbe9ced4" download="claude-thinking-decisions.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Мышление и принятие решений" data-skill-title-en="Thinking &amp; Decision-Making">Мышление и принятие решений</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="24">Навыков: 24</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/thinking-decisions.zip?v=0084885cbbe9ced4" download="claude-thinking-decisions.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-education-research" data-compatibility="claude" data-entry-topic="learning" data-collection="claude/education-research">
-        <a class="skill-entry" href="downloads/skills/claude/education-research.zip?v=945b1d6949aebcc2" download="claude-education-research.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Образование и исследования" data-skill-title-en="Education &amp; Research">Образование и исследования</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="62">Навыков: 62</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/education-research.zip?v=945b1d6949aebcc2" download="claude-education-research.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-education-learning" data-compatibility="codex" data-entry-topic="learning" data-collection="codex/education-learning">
-        <a class="skill-entry" href="downloads/skills/codex/education-learning.zip?v=d68e3bad2e8bbdfd" download="codex-education-learning.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Обучение и образование" data-skill-title-en="Learning and Education">Обучение и образование</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="44">Навыков: 44</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/education-learning.zip?v=d68e3bad2e8bbdfd" download="codex-education-learning.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-productivity-tools" data-compatibility="codex" data-entry-topic="learning" data-collection="codex/productivity-tools">
-        <a class="skill-entry" href="downloads/skills/codex/productivity-tools.zip?v=773a0434dd02d4cc" download="codex-productivity-tools.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Продуктивность и инструменты" data-skill-title-en="Productivity and Tools">Продуктивность и инструменты</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="112">Навыков: 112</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/productivity-tools.zip?v=773a0434dd02d4cc" download="codex-productivity-tools.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-productivity" data-compatibility="claude" data-entry-topic="learning" data-collection="claude/productivity">
-        <a class="skill-entry" href="downloads/skills/claude/productivity.zip?v=6cc9090750ffb661" download="claude-productivity.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Продуктивность и рабочие процессы" data-skill-title-en="Productivity &amp; Workflow">Продуктивность и рабочие процессы</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="75">Навыков: 75</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/productivity.zip?v=6cc9090750ffb661" download="claude-productivity.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>
@@ -1084,74 +1249,88 @@
         <h2 id="topic-personal" data-skill-title-ru="Личное, здоровье и финансы" data-skill-title-en="Personal life, health and finance">Личное, здоровье и финансы</h2>
         <ul class="skill-list">
       <li id="collection-claude-personal-life" data-compatibility="claude" data-entry-topic="personal" data-collection="claude/personal-life">
-        <a class="skill-entry" href="downloads/skills/claude/personal-life.zip?v=bbc3dda71c2d36a9" download="claude-personal-life.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Дом, семья и образ жизни" data-skill-title-en="Home, Family &amp; Lifestyle">Дом, семья и образ жизни</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="121">Навыков: 121</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/personal-life.zip?v=bbc3dda71c2d36a9" download="claude-personal-life.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-home-family" data-compatibility="codex" data-entry-topic="personal" data-collection="codex/home-family">
-        <a class="skill-entry" href="downloads/skills/codex/home-family.zip?v=f15acd2acfddad1e" download="codex-home-family.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Дом, семья и отношения" data-skill-title-en="Home, Family and Relationships">Дом, семья и отношения</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="64">Навыков: 64</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/home-family.zip?v=f15acd2acfddad1e" download="codex-home-family.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-health-wellness" data-compatibility="claude" data-entry-topic="personal" data-collection="claude/health-wellness">
-        <a class="skill-entry" href="downloads/skills/claude/health-wellness.zip?v=8296f47d1829958c" download="claude-health-wellness.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Здоровье и благополучие" data-skill-title-en="Health &amp; Wellness">Здоровье и благополучие</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="25">Навыков: 25</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/health-wellness.zip?v=8296f47d1829958c" download="claude-health-wellness.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-health-care" data-compatibility="codex" data-entry-topic="personal" data-collection="codex/health-care">
-        <a class="skill-entry" href="downloads/skills/codex/health-care.zip?v=ec769bf3a8e1097e" download="codex-health-care.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Здоровье и забота" data-skill-title-en="Health and Care">Здоровье и забота</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="67">Навыков: 67</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/health-care.zip?v=ec769bf3a8e1097e" download="codex-health-care.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-claude-personal-finance" data-compatibility="claude" data-entry-topic="personal" data-collection="claude/personal-finance">
-        <a class="skill-entry" href="downloads/skills/claude/personal-finance.zip?v=b2a0a887a7a60a0e" download="claude-personal-finance.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Личные финансы" data-skill-title-en="Personal Finance">Личные финансы</h3>
           </div>
           <span class="skill-engine">Claude Code</span>
           <p data-skill-count="55">Навыков: 55</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/claude/personal-finance.zip?v=b2a0a887a7a60a0e" download="claude-personal-finance.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-travel-lifestyle" data-compatibility="codex" data-entry-topic="personal" data-collection="codex/travel-lifestyle">
-        <a class="skill-entry" href="downloads/skills/codex/travel-lifestyle.zip?v=47398d34bb5c36cd" download="codex-travel-lifestyle.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Путешествия, досуг и образ жизни" data-skill-title-en="Travel, Leisure and Lifestyle">Путешествия, досуг и образ жизни</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="35">Навыков: 35</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/travel-lifestyle.zip?v=47398d34bb5c36cd" download="codex-travel-lifestyle.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
       <li id="collection-codex-finance-personal" data-compatibility="codex" data-entry-topic="personal" data-collection="codex/finance-personal">
-        <a class="skill-entry" href="downloads/skills/codex/finance-personal.zip?v=0d510192cc4bcb30" download="codex-finance-personal.zip">
+        <div class="skill-entry">
           <div class="skill-entry-title">
             <h3 data-skill-title-ru="Финансы, учёт и покупки" data-skill-title-en="Finance, Accounting and Purchasing">Финансы, учёт и покупки</h3>
           </div>
           <span class="skill-engine">Codex</span>
           <p data-skill-count="130">Навыков: 130</p>
-          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>
-        </a>
+          <a class="collection-download" href="downloads/skills/codex/finance-personal.zip?v=0d510192cc4bcb30" download="codex-finance-personal.zip">
+            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>
+          </a>
+        </div>
       </li>
         </ul>
       </section>

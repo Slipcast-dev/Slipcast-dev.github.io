@@ -99,17 +99,12 @@ test('Проекты выводятся сразу без GitHub API, прива
   assert.equal(cards[0].children[0].children[1].textContent, '<img onerror=alert(1)>');
 });
 
-test('Ошибка сети не удаляет карточки; резервный JSON применяется при недоступном API', async () => {
-  const page = setup('projects.html', { protocol: 'https:' });
-  const initial = page.document.querySelector('#project-list').children.length;
+test('При недоступном GitHub сайт не показывает непроверенный снимок', async () => {
+  const page = setup('projects.html', { protocol: 'https:', respond: async () => ({ ok: false, status: 403 }) });
+  assert.equal(page.document.querySelector('#project-list').children.length, 0);
   await flush();
-  assert.equal(page.document.querySelector('#project-list').children.length, initial);
-  assert.ok(page.calls.some(call => call.url.startsWith('https://api.github.com/users/')));
-  assert.equal(page.document.querySelector('#load-status').textContent, '');
-  const refreshed = setup('projects.html', { protocol: 'https:', respond: async url => url === 'projects.json' ? ({ ok: true, json: async () => ({ fetchedAt: '2099-01-01', repositories: [] }) }) : ({ ok: false, status: 403 }) });
-  await flush();
-  assert.equal(refreshed.document.querySelector('#project-list').children.length, 0);
-  assert.equal(refreshed.document.querySelector('#load-status').textContent, 'Публичных проектов пока нет.');
+  assert.equal(page.document.querySelector('#project-list').children.length, 0);
+  assert.match(page.document.querySelector('#load-status').textContent, /Не удалось проверить публичные проекты/);
 });
 
 test('Сборка включает локальные ресурсы, страницы и точные хеши CSP', () => {
@@ -274,7 +269,7 @@ test('Общий поиск сопоставляет кириллицу и ла�
 
 test('GitHub обновляет название, описание, релиз и состав карточек без публикации сайта', async () => {
   const repo = { id: 1, name: 'renamed-app', description: 'Fresh description', private: false,
-    owner: { login: 'Slipcast-dev' }, topics: [] };
+    owner: { login: 'Slipcast-dev' }, topics: [], updated_at: '2026-11-05', pushed_at: '2026-11-05' };
   const page = setup('projects.html', { protocol: 'https:', respond: async (url, options) => {
     assert.equal(options.credentials, 'omit');
     assert.equal(options.headers?.Authorization, undefined);
@@ -297,62 +292,65 @@ test('GitHub обновляет название, описание, релиз �
   assert.ok(page.session.get('projects-live-snapshot').includes('renamed-app'));
 });
 
-test('Повторное открытие обновляет карточки после двух минут, не дожидаясь фонового цикла', async () => {
-  const repo = { id: 901, name: 'NewProject', private: false, owner: { login: 'Slipcast-dev' } };
-  const respond = async url => ({
-    ok: true,
-    json: async () => url === 'projects.json' ? { fetchedAt: '2020-01-01', repositories: [] }
-      : url.includes('/users/') ? [repo] : []
+test('Старый кеш скрыт до проверки; приложение появляется и исчезает при смене публичности', async () => {
+  const repo = { id: 901, name: 'NewProject', private: false, visibility: 'public',
+    description: 'Latest description', owner: { login: 'Slipcast-dev' } };
+  const cached = { fetchedAt: '2099-01-01', repositories: [{ ...repo, description: 'Old description', downloads: [] }] };
+  let finishList;
+  const initial = new Promise(resolve => { finishList = resolve; });
+  let mode = 'pending';
+  const page = setup('projects.html', { protocol: 'https:',
+    sessionEntries: [['projects-live-snapshot', JSON.stringify(cached)], ['projects-live-attempt', String(Date.now())]],
+    respond: async url => {
+      if (url.includes('/users/')) {
+        if (mode === 'pending') return initial;
+        if (mode === 'offline') return { ok: false, status: 500 };
+        return { ok: true, json: async () => mode === 'public' ? [repo] : [] };
+      }
+      return { ok: true, json: async () => [{ draft: false, tag_name: 'v10', published_at: '2026-11-11' }] };
+    }
   });
-
-  const recent = setup('projects.html', { protocol: 'https:', respond,
-    sessionEntries: [['projects-live-attempt', String(Date.now() - 30_000)]] });
-  const reopened = setup('projects.html', { protocol: 'https:', respond,
-    sessionEntries: [['projects-live-attempt', String(Date.now() - 3 * 60_000)]] });
+  const list = page.document.querySelector('#project-list');
+  const refresh = async next => {
+    mode = next;
+    await vm.runInContext('lastAttempt = 0; refreshProjects()', page.context);
+  };
+  assert.equal(list.children.length, 0);
+  finishList({ ok: true, json: async () => [] });
   await flush();
-
-  assert.deepEqual(recent.calls.map(call => call.url), ['projects.json']);
-  const cards = reopened.document.querySelector('#project-list').children;
-  assert.deepEqual(cards.map(item => item.children[0].children[0].textContent), ['NewProject']);
+  assert.equal(list.children.length, 0);
+  await refresh('public');
+  const [title, description] = list.children[0].children[0].children;
+  assert.equal(title.textContent, 'NewProject');
+  assert.equal(description.textContent, 'Latest description');
+  assert.equal(vm.runInContext('currentSnapshot.repositories[0].version', page.context), 'v10');
+  await refresh('private');
+  assert.equal(list.children.length, 0);
+  await refresh('public');
+  assert.equal(list.children.length, 1);
+  await refresh('offline');
+  assert.equal(list.children.length, 0);
+  assert.match(page.document.querySelector('#load-status').textContent, /Не удалось проверить публичные проекты/);
 });
 
 test('После исчерпания лимита браузер соблюдает срок ожидания GitHub', async () => {
   const retryAt = Date.now() + 30 * 60_000;
-  const page = setup('projects.html', { protocol: 'https:', respond: async url => url === 'projects.json'
-    ? { ok: true, json: async () => ({ fetchedAt: '2020-01-01', repositories: [] }) }
-    : { ok: false, status: 403, headers: { get: name => name === 'x-ratelimit-reset' ? String(Math.ceil(retryAt / 1000)) : null } }
+  const page = setup('projects.html', { protocol: 'https:', respond: async () =>
+    ({ ok: false, status: 403, headers: { get: name => name === 'x-ratelimit-reset' ? String(Math.ceil(retryAt / 1000)) : null } })
   });
   await flush();
   const count = page.calls.filter(call => call.url.startsWith('https://api.github.com')).length;
   assert.equal(count, 1);
-  await vm.runInContext('lastAttempt = 0; lastLiveAttempt = 0; refreshProjects()', page.context);
-  assert.equal(page.calls.filter(call => call.url.startsWith('https://api.github.com')).length, count);
+  await vm.runInContext('lastAttempt = 0; refreshProjects()', page.context);
+  assert.equal(page.calls.length, count);
   assert.ok(Number(page.session.get('projects-live-retry-at')) >= retryAt);
-});
-
-test('Медленный локальный JSON не задерживает обновление из GitHub и не затирает его', async () => {
-  let finishSnapshot;
-  const pendingSnapshot = new Promise(resolve => { finishSnapshot = resolve; });
-  const repo = { id: 930, name: 'FreshProject', private: false, owner: { login: 'Slipcast-dev' } };
-  const page = setup('projects.html', { protocol: 'https:', respond: async url => url === 'projects.json'
-    ? pendingSnapshot
-    : { ok: true, json: async () => url.includes('/users/') ? [repo]
-      : [{ draft: false, tag_name: 'v10', published_at: '2026-11-11' }] }
-  });
-  await flush();
-  const list = page.document.querySelector('#project-list');
-  assert.equal(vm.runInContext('currentSnapshot.repositories[0].version', page.context), 'v10');
-  finishSnapshot({ ok: true, json: async () => ({ fetchedAt: '2020-01-01', repositories: [] }) });
-  await flush();
-  assert.equal(list.children.length, 1);
-  assert.equal(vm.runInContext('currentSnapshot.repositories[0].version', page.context), 'v10');
 });
 
 test('Раздел скиллов доступен из меню; карточки скачивают архивы, фильтры и перевод работают', () => {
   const home = setup('index.html', { languages: ['ru'], seen: true });
   const navigation = home.document.querySelector('[data-i18n="skillsTitleLabel"]');
   assert.equal(navigation.textContent, 'Скиллы');
-  assert.equal(navigation.attrs.href, 'skills-agents.html?v=13&lang=ru');
+  assert.equal(navigation.attrs.href, 'skills-agents.html?v=14&lang=ru');
   const menu = home.nodes.filter(node => (node.attrs.class || '').split(' ').includes('nav-button'));
   assert.deepEqual(menu.map(node => node.dataset.i18n), ['projects', 'skillsTitleLabel', 'aiAggregator', 'telegramChannel', 'developer']);
   assert.equal(menu[3].attrs.href, 'https://t.me/slipcastdev');
@@ -369,7 +367,7 @@ test('Раздел скиллов доступен из меню; карточк
   assert.equal(menu[3].attrs.href, 'https://t.me/slipcastdev');
   home.click('en');
   assert.equal(navigation.textContent, 'Skills');
-  assert.equal(navigation.attrs.href, 'skills-agents.html?v=13&lang=en');
+  assert.equal(navigation.attrs.href, 'skills-agents.html?v=14&lang=en');
 
   const page = setup('skills-agents.html', { languages: ['ru'] });
   assert.equal(page.document.querySelector('h1').textContent, 'Скиллы');
@@ -391,12 +389,13 @@ test('Раздел скиллов доступен из меню; карточк
   assert.ok(codexCards.length > 1 && claudeCards.length > 1);
   assert.equal(cards.length, codexCards.length + claudeCards.length);
 
-  const links = page.nodes.filter(node => node.tag === 'a' && (node.attrs.class || '').split(' ').includes('skill-entry') && node.attrs.download);
+  const links = page.nodes.filter(node => node.tag === 'a' && (node.attrs.class || '').split(' ').includes('collection-download') && node.attrs.download);
   assert.equal(page.document.querySelectorAll('[data-kit-download]').length, 0);
   assert.doesNotMatch(builtPage, /skill-kits-title|skillNewsTitle|skillExamplesTitle/);
   assert.match(builtPage, /id="skill-query"[^>]*>\s*<\/div>\s*<details class="skill-guide">/);
   assert.match(builtPage, /id="collection-claude-web-development"[^>]*>[\s\S]*?Verify a component and its API/);
   assert.equal(links.length, cards.length);
+  assert.doesNotMatch(builtPage, /<a class="skill-entry"/);
   assert.equal(new Set(links.map(link => link.attrs.href)).size, cards.length);
   assert.deepEqual(
     links.filter(link => /project-verification\.zip\?/.test(link.attrs.href)).map(link => link.attrs.download).sort(),
@@ -407,7 +406,7 @@ test('Раздел скиллов доступен из меню; карточк
     assert.ok(match, link.attrs.href);
     const [, environment, category, version] = match;
     assert.equal(link.attrs.download, environment + '-' + category + '.zip');
-    assert.ok(link.attrs.class.split(' ').includes('skill-entry'));
+    assert.ok(link.attrs.class.split(' ').includes('collection-download'));
     const archive = fs.readFileSync(path.join(dist, link.attrs.href.split('?')[0]));
     assert.ok(archive.length > 0);
     assert.equal(version, createHash('sha256').update(archive).digest('hex').slice(0, 16));
@@ -539,7 +538,7 @@ test('Поиск скиллов индексирует опубликованн�
   assert.equal(search(index, 'бессмысленныйпроверочныйзапрос', 'all').length, 0);
 });
 
-test('Карточка приложения скачивает установщик, сборки для других платформ доступны отдельно', () => {
+test('Скачивание приложения доступно только по отдельным ссылкам для каждой сборки', () => {
   const page = setup('projects.html');
   const base = 'https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.0/';
   const names = ['Grizzly-arm64.dmg', 'Grizzly-x64.dmg', 'Grizzly-portable.exe', 'SHA256SUMS.txt'];
@@ -555,9 +554,11 @@ test('Карточка приложения скачивает установщ�
   assert.equal(options.className, 'download-options');
   assert.equal(card.children[0].textContent, 'Grizzly');
   assert.match(card.children[1].textContent, /^Просмотр и редактирование Markdown/);
-  assert.equal(card.href, base + 'Grizzly-portable.exe');
-  assert.equal(card.getAttribute('download'), '');
-  assert.deepEqual(options.children.map(link => link.href), names.slice(0, 3).map(name => base + name));
+  assert.equal(card.tag, 'div');
+  assert.equal(card.href, undefined);
+  assert.equal(card.getAttribute('download'), null);
+  assert.deepEqual(options.children.map(({ children: [link] }) => link.href), names.slice(0, 3).map(name => base + name));
+  assert.ok(options.children.every(({ children: [link, info] }) => link.tag === 'a' && link.getAttribute('download') === '' && info.tag === 'span'));
   assert.deepEqual(options.children.map(link => link.children[1].textContent.replace(/\s/g, ' ')), [
     'v3.0.0 · 14,1 МБ · macOS 13+ · Apple Silicon',
     'v3.0.0 · 14,1 МБ · macOS 13+ · Intel',

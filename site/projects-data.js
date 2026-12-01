@@ -1,8 +1,51 @@
 /* Public data only; generated during deployment. */
 window.publicProjectsSnapshot = {
   "schemaVersion": 1,
-  "fetchedAt": "2026-11-26T21:09:46.636Z",
+  "fetchedAt": "2026-12-01T22:54:22.936Z",
   "repositories": [
+    {
+      "id": 1479942732,
+      "name": "hydra",
+      "description": "Компактное десктопное приложение (Electron) и CLI/TUI для скачивания видео и аудио с YouTube, X, Instagram, Threads, TikTok и 1800+ сайтов",
+      "private": false,
+      "owner": {
+        "login": "Slipcast-dev"
+      },
+      "topics": [
+        "audio-downloader",
+        "cli",
+        "desktop-app",
+        "electron",
+        "ffmpeg",
+        "macos",
+        "tui",
+        "typescript",
+        "video-downloader",
+        "yt-dlp"
+      ],
+      "version": "v1.0.0",
+      "downloads": [
+        {
+          "name": "HYDRA-1.0.0-arm64.dmg",
+          "url": "https://github.com/Slipcast-dev/hydra/releases/download/v1.0.0/HYDRA-1.0.0-arm64.dmg",
+          "size": 131187489
+        },
+        {
+          "name": "HYDRA-1.0.0.dmg",
+          "url": "https://github.com/Slipcast-dev/hydra/releases/download/v1.0.0/HYDRA-1.0.0.dmg",
+          "size": 141645506
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://github.com/Slipcast-dev/hydra/releases/download/v1.0.0/SHA256SUMS.txt",
+          "size": 170
+        }
+      ],
+      "releaseState": "ready",
+      "releaseCheckedAt": "2026-12-01T22:54:20.810Z",
+      "sourceUpdatedAt": "2026-12-01T22:16:46Z",
+      "sourcePushedAt": "2026-12-01T22:44:40Z"
+    },
     {
       "id": 1439219299,
       "name": "DragonMacros",
@@ -44,7 +87,7 @@ window.publicProjectsSnapshot = {
         }
       ],
       "releaseState": "ready",
-      "releaseCheckedAt": "2026-11-26T21:09:45.024Z",
+      "releaseCheckedAt": "2026-12-01T22:54:21.210Z",
       "sourceUpdatedAt": "2026-11-14T14:50:44Z",
       "sourcePushedAt": "2026-11-26T12:52:56Z"
     },
@@ -101,7 +144,7 @@ window.publicProjectsSnapshot = {
         }
       ],
       "releaseState": "ready",
-      "releaseCheckedAt": "2026-11-26T21:09:45.455Z",
+      "releaseCheckedAt": "2026-12-01T22:54:21.396Z",
       "sourceUpdatedAt": "2026-11-14T01:45:03Z",
       "sourcePushedAt": "2026-11-25T23:44:28Z"
     },
@@ -163,7 +206,7 @@ window.publicProjectsSnapshot = {
         }
       ],
       "releaseState": "ready",
-      "releaseCheckedAt": "2026-11-26T21:09:45.733Z",
+      "releaseCheckedAt": "2026-12-01T22:54:21.923Z",
       "sourceUpdatedAt": "2026-11-11T13:31:06Z",
       "sourcePushedAt": "2026-11-25T05:47:15Z"
     },
@@ -190,38 +233,38 @@ window.publicProjectsSnapshot = {
         "translation",
         "translator"
       ],
-      "version": "v3.0.0",
+      "version": "v3.0.1",
       "downloads": [
         {
-          "name": "Koto-3.0.0-23-arm64.dmg",
-          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.0/Koto-3.0.0-23-arm64.dmg",
-          "size": 11278671
+          "name": "Koto-3.0.1-24-arm64.dmg",
+          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.1/Koto-3.0.1-24-arm64.dmg",
+          "size": 11295461
         },
         {
-          "name": "Koto-3.0.0-23-arm64.json",
-          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.0/Koto-3.0.0-23-arm64.json",
+          "name": "Koto-3.0.1-24-arm64.json",
+          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.1/Koto-3.0.1-24-arm64.json",
           "size": 808
         },
         {
-          "name": "Koto-Chrome-0.1.6.zip",
-          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.0/Koto-Chrome-0.1.6.zip",
-          "size": 39720
+          "name": "Koto-Chrome-0.1.7.zip",
+          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.1/Koto-Chrome-0.1.7.zip",
+          "size": 40005
         },
         {
           "name": "SHA256SUMS.txt",
-          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.0/SHA256SUMS.txt",
+          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.1/SHA256SUMS.txt",
           "size": 269
         },
         {
           "name": "SHA256SUMS.txt.sig",
-          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.0/SHA256SUMS.txt.sig",
+          "url": "https://github.com/Slipcast-dev/translator-Koto/releases/download/v3.0.1/SHA256SUMS.txt.sig",
           "size": 89
         }
       ],
       "releaseState": "ready",
-      "releaseCheckedAt": "2026-11-26T21:09:46.206Z",
+      "releaseCheckedAt": "2026-12-01T22:54:22.044Z",
       "sourceUpdatedAt": "2026-11-09T19:52:03Z",
-      "sourcePushedAt": "2026-11-25T11:26:18Z"
+      "sourcePushedAt": "2026-12-01T13:59:13Z"
     },
     {
       "id": 1435902203,
@@ -250,28 +293,28 @@ window.publicProjectsSnapshot = {
         "text-viewer",
         "windows"
       ],
-      "version": "v3.0.0",
+      "version": "v3.0.1",
       "downloads": [
         {
-          "name": "Grizzly-3.0.0-arm64.dmg",
-          "url": "https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.0/Grizzly-3.0.0-arm64.dmg",
-          "size": 14058439
+          "name": "Grizzly-3.0.1-arm64.dmg",
+          "url": "https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.1/Grizzly-3.0.1-arm64.dmg",
+          "size": 14070755
         },
         {
-          "name": "Grizzly-3.0.0-portable.exe",
-          "url": "https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.0/Grizzly-3.0.0-portable.exe",
-          "size": 110651686
+          "name": "Grizzly-3.0.1-portable.exe",
+          "url": "https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.1/Grizzly-3.0.1-portable.exe",
+          "size": 110655920
         },
         {
-          "name": "Grizzly-3.0.0-x64.dmg",
-          "url": "https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.0/Grizzly-3.0.0-x64.dmg",
-          "size": 14192290
+          "name": "Grizzly-3.0.1-x64.dmg",
+          "url": "https://github.com/Slipcast-dev/Grizzly/releases/download/v3.0.1/Grizzly-3.0.1-x64.dmg",
+          "size": 14208600
         }
       ],
       "releaseState": "ready",
-      "releaseCheckedAt": "2026-11-26T21:09:46.636Z",
+      "releaseCheckedAt": "2026-12-01T22:54:22.936Z",
       "sourceUpdatedAt": "2026-11-09T14:23:32Z",
-      "sourcePushedAt": "2026-11-24T14:06:49Z"
+      "sourcePushedAt": "2026-12-01T14:41:31Z"
     }
   ]
 };

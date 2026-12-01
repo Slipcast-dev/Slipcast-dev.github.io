@@ -90,13 +90,13 @@
     fetchImpl = fetch, token = '', previousSnapshot = null, onProgress = null,
     tolerateReleaseErrors = false
   } = {}) {
-    async function github(path) {
+    async function github(path, requestToken = token) {
       for (let attempt = 0; attempt < 3; attempt++) {
         let response;
         try {
           response = await fetchImpl(`https://api.github.com${path}`, {
             headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10',
-              ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+              ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}) },
             signal: AbortSignal.timeout(20000), redirect: 'error', cache: 'no-store', credentials: 'omit'
           });
         } catch (error) {
@@ -125,9 +125,9 @@
     const unique = new Map();
     let complete = false;
     for (let page = 1; page <= 20; page++) {
-      const batch = await github(`/users/${OWNER}/repos?type=owner&sort=updated&per_page=100&page=${page}`);
+      const batch = await github(`/users/${OWNER}/repos?type=owner&sort=updated&per_page=100&page=${page}`, '');
       for (const repo of batch) {
-        if (!repo || repo.private !== false || repo.owner?.login?.toLowerCase() !== OWNER.toLowerCase()
+        if (!repo || repo.private !== false || (repo.visibility !== undefined && repo.visibility !== 'public') || repo.owner?.login?.toLowerCase() !== OWNER.toLowerCase()
           || !Number.isInteger(repo.id) || typeof repo.name !== 'string' || !repo.name
           || repo.name.toLowerCase() === OWNER.toLowerCase() || isWebsite(repo) || isSkillCollection(repo) || isHiddenProject(repo)) continue;
         unique.set(repo.id, repo);
@@ -154,7 +154,7 @@
         sourcePushedAt: cached?.sourcePushedAt ?? null
       };
     });
-    const snapshot = () => ({ schemaVersion: 1, fetchedAt: new Date().toISOString(), repositories: result });
+    const snapshot = () => ({ schemaVersion: 1, fetchedAt: new Date().toISOString(), repositories: result.filter(Boolean) });
     if (onProgress) onProgress(snapshot());
     let cursor = 0;
     async function worker() {
@@ -185,6 +185,12 @@
           }
           if (!releasesComplete) throw new Error(`Release pagination limit exceeded: ${repo.name}`);
         } catch (error) {
+          // Репозиторий мог стать приватным после получения списка.
+          if (error.status === 404) {
+            result[index] = null;
+            if (onProgress) onProgress(snapshot());
+            continue;
+          }
           if (!tolerateReleaseErrors || [403, 429].includes(error.status)) throw error;
           // Сбой одного релиза не задерживает остальные карточки и свежие описания.
           result[index].releaseState = cached ? 'stale' : 'unavailable';

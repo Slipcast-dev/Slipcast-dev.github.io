@@ -398,15 +398,17 @@ def card(
         )
     return (
         f'      <li id="collection-{engine}-{category}" data-compatibility="{engine}" data-entry-topic="{topic}" data-collection="{engine}/{category}">\n'
-        f'        <a class="skill-entry" href="downloads/skills/{engine}/{category}.zip?v={digest}" download="{filename}">\n'
+        '        <div class="skill-entry">\n'
         '          <div class="skill-entry-title">\n'
         f'            <h3 data-skill-title-ru="{title_ru}" data-skill-title-en="{title_en}">{title_ru}</h3>\n'
         f'{summary}'
         '          </div>\n'
         f'          <span class="skill-engine">{name}</span>\n'
         f'          <p data-skill-count="{count}">Навыков: {count}</p>\n'
-        '          <span class="collection-download"><span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span></span>\n'
-        '        </a>\n'
+        f'          <a class="collection-download" href="downloads/skills/{engine}/{category}.zip?v={digest}" download="{filename}">\n'
+        '            <span aria-hidden="true">↓</span> <span data-i18n="skillDownload">Скачать ZIP</span>\n'
+        '          </a>\n'
+        '        </div>\n'
         '      </li>\n'
     )
 

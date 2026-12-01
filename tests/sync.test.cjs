@@ -7,12 +7,12 @@ test('Синхронизация фильтрует приватные, чужи
   const paths = [];
   const result = await collectProjects({ token: 'test-token', fetchImpl: async (url, options) => {
     paths.push(url);
-    assert.equal(options.headers.Authorization, 'Bearer test-token');
+    assert.equal(options.headers.Authorization, url.includes('/users/') ? undefined : 'Bearer test-token');
     return { ok: true, status: 200, json: async () => url.includes('/users/') ? [
       makeRepo(1, 'app'), makeRepo(2, 'test-website'), makeRepo(3, 'hidden', { private: true }),
       makeRepo(4, 'other', { owner: { login: 'other' } }), makeRepo(5, 'no-release'), makeRepo(6, 'SLIPCAST-DEV'),
       makeRepo(1444783625, 'renamed-codex-collection'), makeRepo(1446028185, 'claude-skills'),
-      makeRepo(10, 'codex-user-skills')
+      makeRepo(10, 'codex-user-skills'), makeRepo(11, 'hidden-internal', { visibility: 'internal' })
     ] : url.includes('/repositories/1/releases?') ? [
       { draft: false, tag_name: 'v1', published_at: '2026-01-01' },
       { draft: false, tag_name: 'v2-alpha', prerelease: true, published_at: '2026-02-01' },
@@ -121,7 +121,7 @@ test('Сбой отдельного релиза сохраняет его ве�
     fetchImpl: async url => url.includes('/users/')
       ? { ok: true, json: async () => [makeRepo(1, 'new-name'), makeRepo(2, 'other')] }
       : url.includes('/repositories/1/')
-        ? { ok: false, status: 404 }
+        ? { ok: false, status: 500 }
         : { ok: true, json: async () => [{ draft: false, tag_name: 'v3', published_at: '2026-11-11' }] }
   });
   assert.equal(result.repositories[0].name, 'new-name');
@@ -148,4 +148,15 @@ test('Скрытые проекты не возвращаются из API ил�
     }
   });
   assert.deepEqual(result.repositories, []);
+});
+
+test('Репозиторий исчезает, если стал недоступным между списком и запросом релизов', async () => {
+  const { collectProjects } = await import('../scripts/sync-projects.mjs');
+  const list = await collectProjects({
+    token: '',
+    fetchImpl: async url => url.includes('/users/')
+      ? { ok: true, json: async () => [makeRepo(1, 'changed-visibility')] }
+      : { ok: false, status: 404 }
+  });
+  assert.deepEqual(list.repositories, []);
 });

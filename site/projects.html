@@ -36,29 +36,23 @@
     .project-list { list-style: none; margin: 0; padding: 0; border: 1px solid #00ff6645; border-radius: 5px; }
     .project-list:empty { border: 0; }
     /* Описание занимает отдельную колонку. Сборки остаются самостоятельными ссылками. */
-    .project-card { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .63fr); gap: 24px; align-items: start; padding: 14px 16px 14px 30px; transition: background .18s ease; }
+    .project-card { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .63fr); gap: 24px; align-items: start; padding: 14px 16px 14px 30px; }
     .project-card + .project-card { border-top: 1px solid #00ff6630; }
     .project-card:nth-child(even) { background: #040c06; }
-    .project-card:is(:hover, :focus-within) { background: #091c10; }
     .project-card > :first-child { min-width: 0; }
     .project-card > :only-child { grid-column: 1 / -1; }
     .project-card h2 { position: relative; margin: 0 0 5px; color: #d8ffe6; font-size: clamp(15px, 2.4vw, 19px); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
     .project-card h2::before { content: "›" / ""; position: absolute; left: -18px; color: var(--green); }
-    .project-card:is(:hover, :focus-within) h2 { color: var(--green); }
     .project-card p { max-width: 72ch; margin: 0; color: #b0ccb9; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
     .status { align-self: center; color: #92e6b3; font-size: 11px; line-height: 1.5; }
     .load-status { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0 0 24px; }
     .load-status:empty { display: none; }
-    /* Основная ссылка покрывает строку. Ссылки отдельных сборок находятся над ней. */
-    .project-card > a::after { content: ""; position: absolute; inset: 0; }
-    .project-card > a:focus-visible { outline: none; }
-    .project-card > a:focus-visible::after { outline: 2px solid var(--green); outline-offset: -2px; }
     .download-options { display: grid; align-self: center; align-content: start; border-left: 1px solid #00ff6635; padding-left: 12px; }
-    .download-options a { position: relative; display: grid; gap: 2px; align-content: center; min-height: 34px; padding: 5px 6px; border-radius: 3px; color: var(--green); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
-    .download-options a:hover { background: #00ff6614; }
+    .download-options > div { display: grid; justify-items: start; gap: 3px; padding: 4px 0; min-width: 0; }
+    .download-options a { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 7px; border: 1px solid #00ff6660; border-radius: 4px; color: var(--green); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+    .download-options a:hover { background: #00ff6614; border-color: var(--green); }
     .download-options a:focus-visible { outline-offset: -2px; }
-    .download-label { text-decoration: underline; text-underline-offset: 3px; }
-    .download-info { color: #92ae9c; font-size: 11px; line-height: 1.5; }
+    .download-info { color: #92ae9c; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
     .download-info:empty { display: none; }
     .back { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #00ff6670; border-radius: 5px; padding: 11px 20px; color: var(--green); font-size: 13px; transition: background .2s; }
     .intro .back { margin-top: 14px; }
@@ -71,7 +65,7 @@
       .project-card { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px 12px 12px 25px; }
       .project-card h2::before { left: -14px; }
       .download-options { border-left: 0; border-top: 1px solid #00ff6635; padding: 4px 0 0; }
-      .download-options a { min-height: 42px; padding-right: 0; padding-left: 0; }
+      .download-options a { min-height: 42px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
   </style>
@@ -108,11 +102,10 @@
     let currentSnapshot = null;
     let loading = false;
     let lastAttempt = 0;
-    let lastLiveAttempt = 0;
     let retryLiveAt = 0;
 
     function validProject(repo) {
-      if (!repo || repo.private !== false || repo.owner?.login?.toLowerCase() !== 'slipcast-dev'
+      if (!repo || repo.private !== false || (repo.visibility !== undefined && repo.visibility !== 'public') || repo.owner?.login?.toLowerCase() !== 'slipcast-dev'
           || !Number.isInteger(repo.id) || typeof repo.name !== 'string' || !repo.name.length) return false;
       return repo.name.toLowerCase() !== 'slipcast-dev'
         && !globalThis.publicProjectsApi.isWebsite(repo)
@@ -160,16 +153,7 @@
         const item = document.createElement('li');
         item.className = 'project-card';
         const builds = globalThis.publicProjectsApi.projectDownloads(repo);
-        const device = navigator.userAgentData?.platform || navigator.platform || '';
-        const platform = /win/i.test(device) ? 'windows' : /mac/i.test(device) ? 'mac'
-          : /linux/i.test(device) ? 'linux' : null;
-        // macOS не всегда раскрывает архитектуру браузеру. Показываем обе сборки, если они есть.
-        const main = builds.find(build => build.platform === platform) || builds[0];
-        const card = document.createElement(main ? 'a' : 'div');
-        if (main) {
-          card.href = main.url;
-          card.setAttribute('download', '');
-        }
+        const card = document.createElement('div');
         const title = document.createElement('h2');
         title.textContent = repo.name;
         const description = document.createElement('p');
@@ -186,15 +170,14 @@
             const link = document.createElement('a');
             link.href = build.url;
             link.setAttribute('download', '');
-            const label = document.createElement('span');
-            label.className = 'download-label';
-            i18n.message(label, 'download' + build.key);
+            i18n.message(link, 'download' + build.key);
             const info = document.createElement('span');
             info.className = 'download-info';
             info.textContent = [repo.version, build.size && formatDownloadSize(build.size), build.compatibility]
               .filter(Boolean).join(' · ');
-            link.append(label, info);
-            options.append(link);
+            const option = document.createElement('div');
+            option.append(link, info);
+            options.append(option);
           }
           item.append(options);
         } else if (!repo.version) {
@@ -211,71 +194,67 @@
       list.setAttribute('aria-busy', 'false');
     }
 
+    // Кеш нужен только для релизов. Видимость подтверждает свежий публичный список GitHub.
+    let releaseCache = window.publicProjectsSnapshot;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem('projects-live-snapshot') || 'null');
+      if (Array.isArray(cached?.repositories) && Date.parse(cached.fetchedAt) > Date.parse(releaseCache.fetchedAt)) {
+        releaseCache = cached;
+      }
+      retryLiveAt = Number(sessionStorage.getItem('projects-live-retry-at')) || 0;
+    } catch {
+      // Хранилище может быть запрещено настройками браузера.
+    }
+
+    function showVisibilityError() {
+      currentSnapshot = null;
+      list.replaceChildren();
+      list.setAttribute('aria-busy', 'false');
+      i18n.message(status, 'projectsVisibilityUnavailable');
+    }
+
     async function refreshProjects() {
-      // Снимок публикации служит резервом. Свежие данные читаем независимо от расписания Actions.
       if (loading || document.hidden || location.protocol === 'file:') return;
       if (Date.now() - lastAttempt < snapshotRefreshInterval) return;
+      if (Date.now() < retryLiveAt) {
+        showVisibilityError();
+        return;
+      }
       loading = true;
       lastAttempt = Date.now();
-      // Локальный снимок не задерживает прямой запрос к GitHub при медленном соединении.
-      const snapshotRequest = (async () => {
-        try {
-          const response = await fetch('projects.json', { cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout(12000) });
-          if (!response.ok) throw new Error(`Snapshot HTTP ${response.status}`);
-          const snapshot = await response.json();
-          // Старая публикация не должна затирать уже полученные свежие данные GitHub.
-          if (!currentSnapshot?.fetchedAt || Date.parse(snapshot.fetchedAt) > Date.parse(currentSnapshot.fetchedAt)) {
+      let verified = false;
+      try {
+        const snapshot = await globalThis.publicProjectsApi.collectProjects({
+          previousSnapshot: releaseCache,
+          tolerateReleaseErrors: true,
+          onProgress: snapshot => {
+            verified = true;
             renderProjects(snapshot);
           }
-        } catch {
-          // Ошибка сети не убирает карточки: начальный снимок уже загружен локальным JS.
-        }
-      })();
-      try {
-        // Список проверяется раз в две минуты. Сборщик использует кеш релизов
-        // и сообщает готовые карточки, пока остальные запросы ещё выполняются.
-        if (Date.now() >= retryLiveAt && Date.now() - lastLiveAttempt >= snapshotRefreshInterval) {
-          lastLiveAttempt = Date.now();
-          try { sessionStorage.setItem('projects-live-attempt', String(lastLiveAttempt)); } catch {}
-          const applySnapshot = snapshot => {
-            renderProjects(snapshot);
-            try { sessionStorage.setItem('projects-live-snapshot', JSON.stringify(snapshot)); } catch {}
-          };
-          await globalThis.publicProjectsApi.collectProjects({
-            previousSnapshot: currentSnapshot,
-            tolerateReleaseErrors: true,
-            onProgress: applySnapshot
-          });
-        }
+        });
+        releaseCache = snapshot;
+        try { sessionStorage.setItem('projects-live-snapshot', JSON.stringify(snapshot)); } catch {}
       } catch (error) {
         if ([403, 429].includes(error.status)) {
           retryLiveAt = error.retryAt;
           try { sessionStorage.setItem('projects-live-retry-at', String(retryLiveAt)); } catch {}
         }
-        // При сбое сохраняем последние данные до следующей попытки.
+        // Без подтверждения публичности не оставляем старые карточки на странице.
+        if (!verified) showVisibilityError();
       } finally {
-        await snapshotRequest;
         loading = false;
       }
     }
-    document.addEventListener('languagechange', () => { if (currentSnapshot) renderProjects(currentSnapshot); });
-    search.addEventListener('input', () => renderProjects(currentSnapshot));
+    function rerenderProjects() { if (currentSnapshot) renderProjects(currentSnapshot); }
+    document.addEventListener('languagechange', rerenderProjects);
+    search.addEventListener('input', rerenderProjects);
     search.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         search.value = '';
-        renderProjects(currentSnapshot);
+        rerenderProjects();
       }
     });
-    renderProjects(window.publicProjectsSnapshot);
-    // Переходы между страницами и перезагрузка вкладки не расходуют лимит повторно.
-    try {
-      const cached = JSON.parse(sessionStorage.getItem('projects-live-snapshot') || 'null');
-      if (cached?.repositories?.every(repo => Array.isArray(repo.downloads)) && Date.parse(cached.fetchedAt) > Date.parse(currentSnapshot.fetchedAt)) renderProjects(cached);
-      lastLiveAttempt = Number(sessionStorage.getItem('projects-live-attempt')) || 0;
-      retryLiveAt = Number(sessionStorage.getItem('projects-live-retry-at')) || 0;
-    } catch {
-      // Хранилище может быть запрещено настройками браузера.
-    }
+    if (location.protocol === 'file:') renderProjects(window.publicProjectsSnapshot);
     setInterval(refreshProjects, 60 * 1000);
     // Возврат к странице проверяет GitHub раньше фонового цикла, если данные уже могли измениться.
     document.addEventListener('visibilitychange', () => {
