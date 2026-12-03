@@ -44,7 +44,8 @@ test('Страницы разработчика и сайтов переведе
   const developer = fs.readFileSync(path.join(root, 'developer.html'), 'utf8');
   const actions = developer.match(/<div class="contact">([\s\S]*?)<\/div>\s*<div class="biography">/)[1];
   assert.deepEqual([...actions.matchAll(/data-i18n="([^"]+)"/g)].map(match => match[1]),
-    ['telegramContact', 'telegramChannel', 'back']);
+    ['back', 'telegramContact', 'telegramChannel']);
+  assert.match(actions, /data-i18n="telegramChannel" hidden>/);
   assert.equal(page.document.querySelector('[data-i18n="telegramChannel"]').attrs.href, 'https://t.me/slipcastdev');
   for (const name of ['projects.html', 'skills-agents.html']) {
     const markup = fs.readFileSync(path.join(root, name), 'utf8');
@@ -354,6 +355,7 @@ test('Раздел скиллов доступен из меню; карточк
   const menu = home.nodes.filter(node => (node.attrs.class || '').split(' ').includes('nav-button'));
   assert.deepEqual(menu.map(node => node.dataset.i18n), ['projects', 'skillsTitleLabel', 'aiAggregator', 'telegramChannel', 'developer']);
   assert.equal(menu[3].attrs.href, 'https://t.me/slipcastdev');
+  assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /data-i18n="telegramChannel" hidden>/);
   assert.equal(menu[4].attrs.href, 'developer.html?lang=ru');
   assert.equal(menu[2].textContent, 'AI-Агрегатор');
   assert.equal(menu[2].attrs.href, 'ai-aggregator.html?lang=ru');

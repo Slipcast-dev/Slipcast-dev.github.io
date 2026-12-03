@@ -38,8 +38,8 @@
     .biography p { margin: 0 0 26px; overflow-wrap: anywhere; }
     .biography p:first-child { color: #d2ebdc; }
     .biography p:last-child { margin-bottom: 0; }
-    .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: fit-content; max-width: 100%; gap: 9px; margin: 0 auto 25px; }
-    .contact .back { grid-column: 1 / -1; justify-self: center; }
+    .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: fit-content; max-width: 100%; gap: clamp(18px, 5vw, 36px); margin: 0 auto 25px; }
+    .contact a[hidden] { display: none; }
     .contact a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 15px; border: 1px solid var(--green); border-radius: 5px; background: #00ff6609; color: var(--green); font-size: 14px; line-height: 1.4; text-align: center; overflow-wrap: anywhere; transition: background .2s, box-shadow .2s; }
     .contact a:hover { background: #00ff661a; box-shadow: 0 0 22px #00ff661c; }
     @media (max-width: 600px) {
@@ -62,9 +62,9 @@
       <p class="profile-label" data-i18n="developer">Разработчик</p>
     </header>
     <div class="contact">
-      <a class="telegram-button" href="tg://resolve?domain=slipcast666" data-i18n="telegramContact">Написать в Telegram ↗</a>
-      <a href="https://t.me/slipcastdev" data-i18n="telegramChannel">Telegram-канал</a>
       <a class="back" href="index.html" data-i18n="back">← Назад в терминал</a>
+      <a class="telegram-button" href="tg://resolve?domain=slipcast666" data-i18n="telegramContact">Написать в Telegram ↗</a>
+      <a href="https://t.me/slipcastdev" data-i18n="telegramChannel" hidden>Telegram-канал</a>
     </div>
     <div class="biography">
       <p data-i18n="bioIntro">Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.</p>
