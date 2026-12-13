@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const { createHash } = require('node:crypto');
 const { setup, root } = require('./browser-harness.cjs');
 const dist = path.resolve(root, '../dist');
+const previewDist = path.resolve(root, '../dist-preview');
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise(setImmediate); };
 
 test('Язык определяется автоматически, ручной выбор и ссылки сохраняют его', () => {
@@ -110,15 +111,26 @@ test('При недоступном GitHub сайт не показывает н
 
 test('Сборка включает локальные ресурсы, страницы и точные хеши CSP', () => {
   const pages = fs.readdirSync(dist).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 9);
-  assert.ok(pages.includes('ai-aggregator.html'));
-  assert.ok(pages.includes('ai-aggregator-en.html'));
+  assert.equal(pages.length, 6);
+  for (const name of ['skills-agents.html', 'ai-aggregator.html', 'ai-aggregator-en.html']) {
+    assert.ok(!pages.includes(name), name + ' excluded from public build');
+    assert.ok(fs.existsSync(path.join(previewDist, name)), name + ' preserved in local preview');
+  }
+  assert.ok(!fs.existsSync(path.join(dist, 'downloads')));
+  for (const name of ['skills-index.json', 'skills-search.js']) {
+    assert.ok(!fs.existsSync(path.join(dist, name)));
+    assert.ok(fs.existsSync(path.join(previewDist, name)));
+  }
+  for (const name of ['index.html', 'index-ru.html', 'index-en.html']) {
+    const html = fs.readFileSync(path.join(dist, name), 'utf8');
+    assert.doesNotMatch(html, /href="(?:skills-agents|ai-aggregator(?:-en)?)\.html/);
+    assert.match(html, /class="navigation navigation-compact"/);
+  }
   assert.ok(fs.existsSync(path.join(root, 'websites.html')), 'Исходник раздела сохранён');
   assert.ok(!fs.existsSync(path.join(dist, 'websites.html')), 'Раздел исключён из публикации');
   const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
   assert.ok(!sitemap.includes('websites.html'));
-  assert.ok(sitemap.includes('https://slipcast-dev.github.io/ai-aggregator.html'));
-  assert.ok(sitemap.includes('https://slipcast-dev.github.io/ai-aggregator-en.html'));
+  assert.doesNotMatch(sitemap, /skills-agents\.html|ai-aggregator(?:-en)?\.html/);
   for (const name of ['i18n.js', 'projects-api.js']) {
     const version = createHash('sha256').update(fs.readFileSync(path.join(dist, name))).digest('hex').slice(0, 12);
     assert.ok(fs.readFileSync(path.join(dist, 'projects.html'), 'utf8').includes(`src="${name}?v=${version}"`));
@@ -347,7 +359,7 @@ test('После исчерпания лимита браузер соблюда
   assert.ok(Number(page.session.get('projects-live-retry-at')) >= retryAt);
 });
 
-test('Раздел скиллов доступен из меню; карточки скачивают архивы, фильтры и перевод работают', () => {
+test('Локальный раздел скиллов доступен из меню; карточки скачивают архивы, фильтры и перевод работают', () => {
   const home = setup('index.html', { languages: ['ru'], seen: true });
   const navigation = home.document.querySelector('[data-i18n="skillsTitleLabel"]');
   assert.equal(navigation.textContent, 'Скиллы');
@@ -376,7 +388,7 @@ test('Раздел скиллов доступен из меню; карточк
   assert.equal(page.document.title, 'Скиллы — Slipcast-Dev');
   assert.ok(page.document.querySelector('.skill-list'));
   assert.equal(page.document.querySelector('[data-i18n="skillCategoryColumn"]').textContent, 'Набор скиллов');
-  const builtPage = fs.readFileSync(path.join(dist, 'skills-agents.html'), 'utf8');
+  const builtPage = fs.readFileSync(path.join(previewDist, 'skills-agents.html'), 'utf8');
   const cards = page.document.querySelectorAll('[data-compatibility]');
   const topics = page.document.querySelectorAll('[data-skill-topic]');
   assert.deepEqual(topics.map(topic => topic.dataset.skillTopic), [
@@ -409,14 +421,14 @@ test('Раздел скиллов доступен из меню; карточк
     const [, environment, category, version] = match;
     assert.equal(link.attrs.download, environment + '-' + category + '.zip');
     assert.ok(link.attrs.class.split(' ').includes('collection-download'));
-    const archive = fs.readFileSync(path.join(dist, link.attrs.href.split('?')[0]));
+    const archive = fs.readFileSync(path.join(previewDist, link.attrs.href.split('?')[0]));
     assert.ok(archive.length > 0);
     assert.equal(version, createHash('sha256').update(archive).digest('hex').slice(0, 16));
     assert.ok(builtPage.includes(link.attrs.href));
   }
   assert.doesNotMatch(builtPage, /href="downloads\/(?:codex|claude)-skills\.zip/);
   assert.doesNotMatch(builtPage, /claude-agents-.*\.zip/);
-  assert.ok(!fs.existsSync(path.join(dist, 'downloads/agents')));
+  assert.ok(!fs.existsSync(path.join(previewDist, 'downloads/agents')));
   const newPacks = {
     'dev-release-testing': ['development', 3],
     'data-import-testing': ['development', 2],
@@ -444,7 +456,7 @@ test('Раздел скиллов доступен из меню; карточк
     'image-production': ['content-design', 2],
     'three-d-animation': ['content-design', 2]
   };
-  const index = JSON.parse(fs.readFileSync(path.join(dist, 'skills-index.json'), 'utf8'));
+  const index = JSON.parse(fs.readFileSync(path.join(previewDist, 'skills-index.json'), 'utf8'));
   for (const [name, [topic, count]] of Object.entries(newPacks)) {
     for (const engine of ['codex', 'claude']) {
       const card = page.document.querySelector('#collection-' + engine + '-' + name);
@@ -497,16 +509,16 @@ test('Раздел скиллов доступен из меню; карточк
 });
 
 test('Поиск скиллов индексирует опубликованные наборы и понимает русские и английские формулировки', () => {
-  const html = fs.readFileSync(path.join(dist, 'skills-agents.html'), 'utf8');
+  const html = fs.readFileSync(path.join(previewDist, 'skills-agents.html'), 'utf8');
   const indexName = html.match(/data-index="(skills-index\.json)\?v=([a-f0-9]{12})"/);
   assert.ok(indexName);
-  const source = fs.readFileSync(path.join(dist, indexName[1]));
+  const source = fs.readFileSync(path.join(previewDist, indexName[1]));
   assert.equal(createHash('sha256').update(source).digest('hex').slice(0, 12), indexName[2]);
   const data = JSON.parse(source);
   const rows = [...html.matchAll(/data-collection="([^"]+)"[\s\S]*?data-skill-count="(\d+)"/g)];
   assert.equal(Object.keys(data).length, rows.length);
   const window = {};
-  vm.runInNewContext(fs.readFileSync(path.join(dist, 'skills-search.js'), 'utf8'), { window });
+  vm.runInNewContext(fs.readFileSync(path.join(previewDist, 'skills-search.js'), 'utf8'), { window });
   const { tokens, searchable, search } = window.skillSearch;
   const index = rows.flatMap(([, key, count]) => {
     const items = data[key];
@@ -593,13 +605,13 @@ test('IPA отображается отдельной кнопкой для iPho
   assert.match(details.textContent, /iOS · IPA · Unsigned$/);
 });
 
-test('Английский агрегатор доступен с главной и содержит тот же каталог', () => {
+test('Английский агрегатор доступен в локальном предпросмотре и содержит тот же каталог', () => {
   const home = setup('index.html', { languages: ['en-US'], protocol: 'https:' });
   assert.equal(home.document.querySelector('[data-i18n="aiAggregator"]').attrs.href, 'ai-aggregator-en.html?lang=en');
-  const englishHome = fs.readFileSync(path.join(dist, 'index-en.html'), 'utf8');
+  const englishHome = fs.readFileSync(path.join(previewDist, 'index-en.html'), 'utf8');
   assert.match(englishHome, /href="ai-aggregator-en\.html\?lang=en"[^>]*>AI Aggregator</);
   const pages = ['ai-aggregator.html', 'ai-aggregator-en.html']
-    .map(name => fs.readFileSync(path.join(dist, name), 'utf8'));
+    .map(name => fs.readFileSync(path.join(previewDist, name), 'utf8'));
   const [russian, english] = pages.map(html =>
     JSON.parse(html.match(/<script id="catalog-data" type="application\/json">([\s\S]+?)<\/script>/)[1]));
   assert.match(pages[1], /<html lang="en">/);
@@ -615,7 +627,7 @@ test('Английский агрегатор доступен с главной
 
 test('Каждая задача агрегатора имеет подходящие этапы на обоих языках', () => {
   for (const page of ['ai-aggregator.html', 'ai-aggregator-en.html']) {
-    const html = fs.readFileSync(path.join(dist, page), 'utf8');
+    const html = fs.readFileSync(path.join(previewDist, page), 'utf8');
     const catalogStart = html.indexOf('const taskGroups = ');
     const catalogEnd = html.indexOf('const platformRoles = ');
     assert.ok(catalogStart >= 0 && catalogStart < catalogEnd);
@@ -642,7 +654,7 @@ test('Каждая задача агрегатора имеет подходящ
 });
 
 test('Новые роли агрегатора связаны с задачами, этапами и профилями моделей', () => {
-  const html = fs.readFileSync(path.join(dist, 'ai-aggregator-en.html'), 'utf8');
+  const html = fs.readFileSync(path.join(previewDist, 'ai-aggregator-en.html'), 'utf8');
   const catalog = JSON.parse(html.match(/<script id="catalog-data" type="application\/json">([\s\S]+?)<\/script>/)[1]);
   const definitions = html.slice(html.indexOf('const environment = '), html.indexOf('const platformRoles = '));
   const { environment, roleModel, tasks, phases, taskPhases } = vm.runInNewContext(
@@ -678,7 +690,7 @@ test('Платформа и режим предшествуют моделям; 
     ['ai-aggregator.html', ['Платформа ИИ', 'Режим']],
     ['ai-aggregator-en.html', ['AI platform', 'Mode']]
   ]) {
-    const html = fs.readFileSync(path.join(dist, page), 'utf8');
+    const html = fs.readFileSync(path.join(previewDist, page), 'utf8');
     const form = html.match(/<form\b[^>]*\bid="picker"[^>]*>([\s\S]*?)<\/form>/)?.[1];
     assert.ok(form, page);
     const controls = [...form.matchAll(/\bid="(model-providers|model-modes|model-profile|task)"/g)];
@@ -694,7 +706,7 @@ test('Платформа и режим предшествуют моделям; 
 });
 
 test('Точные модели Codex и Claude Code закрепляются в профиле, а чат выделен отдельно', () => {
-  const html = fs.readFileSync(path.join(dist, 'ai-aggregator-en.html'), 'utf8');
+  const html = fs.readFileSync(path.join(previewDist, 'ai-aggregator-en.html'), 'utf8');
   const start = html.indexOf('const environment = ');
   const end = html.indexOf('const taskGroups = ');
   assert.ok(start >= 0 && start < end);
@@ -723,7 +735,7 @@ test('Точные модели Codex и Claude Code закрепляются в
 
 test('Промпт учитывает выбранную модель и глубину работы на обоих языках', () => {
   for (const page of ['ai-aggregator.html', 'ai-aggregator-en.html']) {
-    const html = fs.readFileSync(path.join(dist, page), 'utf8');
+    const html = fs.readFileSync(path.join(previewDist, page), 'utf8');
     const start = html.indexOf('const environment = ');
     const end = html.indexOf('const taskGroups = ');
     assert.ok(start >= 0 && start < end);

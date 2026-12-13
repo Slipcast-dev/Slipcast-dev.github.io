@@ -10,7 +10,8 @@ Personal website with a terminal interface, black background and green accents. 
 
 - `index.html` — навигация доступна сразу. Цикл команд macOS, Linux, Git и GitHub CLI служит оформлением.
 - `developer.html` — аватар, биография и кнопка открытия чата Telegram `@slipcast666` в установленном приложении.
-- `skills-agents.html` — «Скиллы» / Skills. Тематические ZIP и фильтры совместимости Codex и Claude Code.
+- `skills-agents.html` — «Скиллы» / Skills. Тематические ZIP и фильтры Codex и Claude Code. Раздел сохранён для локального просмотра, исключён из публикации.
+- `ai-aggregator.html` и его английский перевод — AI-Агрегатор. Раздел сохранён для локального просмотра, исключён из публикации.
 - `projects.html` — «Журнал разработок» / Development Log: публичные репозитории, названия, описания и последние опубликованные версии, включая prerelease.
 - `websites.html` — локально сохранённый раздел, исключённый из сборки и sitemap. На опубликованном сайте этот адрес возвращает 404. Исходник содержит фиксированные карточки: [Grizzly](https://slipcast-dev.github.io/grizzly-website/), [Koto](https://slipcast-dev.github.io/koto-website/) и [VibeWave](https://slipcast-dev.github.io/vibewave-website/), с изолированными живыми превью.
 
@@ -34,7 +35,9 @@ npm run validate
 
 ```sh
 npm run dev       # http://127.0.0.1:4321, исходники site/
-npm run validate  # сборка dist/ и тесты
+npm run validate  # сборка dist/ и тесты, включая отдельную локальную сборку скрытых разделов
+npm run build:preview  # dist-preview/ со скиллами и агрегатором
+node scripts/serve.mjs dist-preview  # локальный предпросмотр скрытых разделов
 node scripts/serve.mjs dist  # предпросмотр собранного сайта на том же порту
 ```
 
@@ -46,7 +49,7 @@ node scripts/serve.mjs dist  # предпросмотр собранного с�
 
 Порядок публикации:
 
-1. Сборка копирует `site/` в `dist/`, добавляет CSP с хешами встроенных скриптов и `.nojekyll`.
+1. Сборка копирует публичную часть `site/` в `dist/`, исключает скрытые страницы, архивы и индекс скиллов, добавляет CSP с хешами встроенных скриптов и `.nojekyll`.
 2. `scripts/sync-projects.mjs dist` получает публичные репозитории владельца `Slipcast-dev`, проверяет их публичность, исключает сайты и получает релизы с пагинацией.
 3. Обновлённые `projects.json` и `projects-data.js` включаются только в артефакт сборки. Тесты должны пройти до deploy.
 4. GitHub Pages публикует артефакт на `https://slipcast-dev.github.io/`. Автоматических коммитов и прав записи исходников у workflow нет.

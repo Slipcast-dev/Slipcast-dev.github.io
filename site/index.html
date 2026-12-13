@@ -45,6 +45,7 @@
     .cursor { display: inline-block; width: .57em; height: 1.1em; margin-left: .12em; background: var(--green); vertical-align: -.14em; animation: blink 1s steps(1) infinite; box-shadow: 0 0 12px #00ff6620; }
     @keyframes blink { 50% { opacity: 0; } }
     .navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(656px, 100%); margin: 44px auto 0; }
+    .navigation.navigation-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(322px, 100%); }
     .navigation .nav-button[hidden] { display: none; }
     .nav-button { color: var(--green); border: 1px solid var(--green); border-radius: 5px; background: #00190733; cursor: pointer; min-height: 44px; width: 100%; padding: 6px 8px; overflow-wrap: anywhere; font-size: 14px; transition: background .18s, box-shadow .18s; }
     a.nav-button { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }
