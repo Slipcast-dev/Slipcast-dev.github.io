@@ -572,6 +572,27 @@ test('Скачивание приложения доступно только п
   assert.equal(english.children[2].children[1].textContent, 'v3.0.0 · 110.7 MB · Windows 10/11 · x64');
 });
 
+test('IPA отображается отдельной кнопкой для iPhone с размером и отметкой о подписи', () => {
+  const page = setup('projects.html', { languages: ['ru'] });
+  const file = 'VetPassport-iPhone-v3.0-unsigned.ipa';
+  const base = 'https://github.com/Slipcast-dev/VetPassport/releases/download/v3.0/';
+  page.context.ipaSnapshot = { repositories: [{
+    id: 901, name: 'VetPassport', private: false, owner: { login: 'Slipcast-dev' }, version: 'v3.0',
+    downloads: [{ name: file, url: base + file, size: 2147599 },
+      { name: 'fake.ipa', url: 'https://example.com/fake.ipa', size: 1 }]
+  }] };
+  vm.runInContext('renderProjects(ipaSnapshot)', page.context);
+  const getOption = () => page.document.querySelector('#project-list').children[0].children[1].children[0].children;
+  const [button, info] = getOption();
+  assert.equal(button.href, base + file);
+  assert.equal(button.textContent, 'Скачать для iPhone (IPA)');
+  assert.match(info.textContent.replace(/\s/g, ' '), /^v3\.0 · 2,1 МБ · iOS · IPA · Без подписи$/);
+  page.click('en');
+  const [english, details] = getOption();
+  assert.equal(english.textContent, 'Download for iPhone (IPA)');
+  assert.match(details.textContent, /iOS · IPA · Unsigned$/);
+});
+
 test('Английский агрегатор доступен с главной и содержит тот же каталог', () => {
   const home = setup('index.html', { languages: ['en-US'], protocol: 'https:' });
   assert.equal(home.document.querySelector('[data-i18n="aiAggregator"]').attrs.href, 'ai-aggregator-en.html?lang=en');

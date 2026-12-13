@@ -173,7 +173,8 @@
             i18n.message(link, 'download' + build.key);
             const info = document.createElement('span');
             info.className = 'download-info';
-            info.textContent = [repo.version, build.size && formatDownloadSize(build.size), build.compatibility]
+            info.textContent = [repo.version, build.size && formatDownloadSize(build.size), build.compatibility,
+              build.unsigned && i18n.t('unsignedIpa')]
               .filter(Boolean).join(' · ');
             const option = document.createElement('div');
             option.append(link, info);

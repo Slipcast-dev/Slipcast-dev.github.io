@@ -53,6 +53,7 @@
   function buildCompatibility(repo, key, platform, arch, filename) {
     const verified = verifiedCompatibility[repo.id]?.[repo.version]?.[key];
     if (verified) return verified;
+    if (platform === 'ios') return 'iOS · IPA';
     const system = { mac: 'macOS', windows: 'Windows', linux: 'Linux' }[platform];
     const architecture = arch === 'Arm' ? (platform === 'mac' ? 'Apple Silicon' : 'ARM64')
       : arch === 'Intel' ? (platform === 'mac' ? 'Intel' : 'x64')
@@ -62,7 +63,7 @@
 
   /** Один установщик на платформу и архитектуру. DMG предпочтительнее PKG, MSI — EXE. */
   function projectDownloads(repo) {
-    const formats = ['dmg', 'pkg', 'msi', 'exe', 'appimage', 'deb', 'rpm'];
+    const formats = ['dmg', 'pkg', 'msi', 'exe', 'appimage', 'deb', 'rpm', 'ipa'];
     const builds = new Map();
     for (const asset of (Array.isArray(repo.downloads) ? repo.downloads : [])) {
       const url = releaseDownload(repo, asset);
@@ -70,14 +71,21 @@
       const filename = asset.name.toLowerCase();
       const rank = formats.indexOf(filename.split('.').at(-1));
       if (rank < 0) continue;
-      const platform = rank < 2 ? 'mac' : rank < 4 ? 'windows' : 'linux';
+      const platform = filename.endsWith('.ipa') ? 'ios' : rank < 2 ? 'mac' : rank < 4 ? 'windows' : 'linux';
       const arch = /(?:^|[-_.])(?:arm64|aarch64)(?=[-_.])/.test(filename) ? 'Arm'
         : /(?:^|[-_.])(?:x64|x86_64|intel)(?=[-_.])/.test(filename) ? 'Intel' : '';
-      const key = platform + arch;
+      // IPA предназначен для iOS, а ARM64 в названии не означает сборку macOS.
+      let key = platform + arch;
+      if (platform === 'ios') {
+        const phone = /(?:^|[-_.])iphone(?=[-_.])/.test(filename);
+        const pad = /(?:^|[-_.])ipad(?=[-_.])/.test(filename);
+        key = phone === pad ? 'ios' : phone ? 'iosPhone' : 'iosPad';
+      }
       if (!builds.has(key) || builds.get(key).rank > rank) {
         builds.set(key, {
           key, platform, url, rank,
           size: Number.isSafeInteger(asset.size) && asset.size > 0 ? asset.size : null,
+          unsigned: platform === 'ios' && /(?:^|[-_.])unsigned(?=[-_.])/.test(filename),
           compatibility: buildCompatibility(repo, key, platform, arch, filename)
         });
       }
