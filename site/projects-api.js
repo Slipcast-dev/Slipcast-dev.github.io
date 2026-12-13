@@ -98,13 +98,13 @@
     fetchImpl = fetch, token = '', previousSnapshot = null, onProgress = null,
     tolerateReleaseErrors = false
   } = {}) {
-    async function github(path, requestToken = token) {
+    async function github(path) {
       for (let attempt = 0; attempt < 3; attempt++) {
         let response;
         try {
           response = await fetchImpl(`https://api.github.com${path}`, {
             headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10',
-              ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}) },
+              ...(token ? { Authorization: `Bearer ${token}` } : {}) },
             signal: AbortSignal.timeout(20000), redirect: 'error', cache: 'no-store', credentials: 'omit'
           });
         } catch (error) {
@@ -133,7 +133,9 @@
     const unique = new Map();
     let complete = false;
     for (let page = 1; page <= 20; page++) {
-      const batch = await github(`/users/${OWNER}/repos?type=owner&sort=updated&per_page=100&page=${page}`, '');
+      // Эндпоинт пользователя возвращает публичные репозитории. В CI используем
+      // серверный токен для лимита API; ниже дополнительно проверяем публичность.
+      const batch = await github(`/users/${OWNER}/repos?type=owner&sort=updated&per_page=100&page=${page}`);
       for (const repo of batch) {
         if (!repo || repo.private !== false || (repo.visibility !== undefined && repo.visibility !== 'public') || repo.owner?.login?.toLowerCase() !== OWNER.toLowerCase()
           || !Number.isInteger(repo.id) || typeof repo.name !== 'string' || !repo.name
