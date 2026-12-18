@@ -60,6 +60,10 @@ for (const entry of await readdir(destination, { withFileTypes: true })) {
     const version = createHash('sha256').update(await readFile(destination + name)).digest('hex').slice(0, 12);
     html = html.replaceAll(`src="${name}"`, `src="${name}?v=${version}"`);
   }
+  if (entry.name === 'mindnotes.html') {
+    const version = createHash('sha256').update(await readFile(destination + 'mindnotes-releases.js')).digest('hex').slice(0, 12);
+    html = html.replace('./mindnotes-releases.js"', './mindnotes-releases.js?v=' + version + '"');
+  }
   if (entry.name === 'skills-agents.html') {
     const indexHash = createHash('sha256').update(await readFile(destination + 'skills-index.json')).digest('hex').slice(0, 12);
     html = html.replace('data-index="skills-index.json"', `data-index="skills-index.json?v=${indexHash}"`);

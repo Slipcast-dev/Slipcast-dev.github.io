@@ -16,5 +16,23 @@
     "version": "4.2.1",
     "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/v4.2.1/MindNotes-4.2.1.dmg",
     "published": 1797397051000
+  },
+  "webclipper": {
+    "tag": "webclipper-v4.2.0",
+    "version": "4.2.0",
+    "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/webclipper-v4.2.0/MindNotes-Web-Clipper-4.2.0.dmg",
+    "published": 1797373841000
+  },
+  "github": {
+    "tag": "github-v4.2.0",
+    "version": "4.2.0",
+    "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/github-v4.2.0/MindNotes-GitHub-4.2.0.dmg",
+    "published": 1797373802000
+  },
+  "agents": {
+    "tag": "agents-v4.2.0",
+    "version": "4.2.0",
+    "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/agents-v4.2.0/MindNotes-Agents-4.2.0.dmg",
+    "published": 1797373901000
   }
 }

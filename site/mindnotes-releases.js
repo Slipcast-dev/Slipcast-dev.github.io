@@ -1,9 +1,12 @@
-// Стабильные релизы каждого устройства выбираются независимо.
+// Стабильные релизы приложений и плагинов выбираются независимо.
 const base = 'https://github.com/Slipcast-dev/MindNotes/releases/download/';
 const targets = {
   mac: { tag: /^v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-${v}.dmg` },
   ipad: { tag: /^ipad-v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-iPad-${v}.ipa` },
-  iphone: { tag: /^iphone-v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-iPhone-${v}.ipa` }
+  iphone: { tag: /^iphone-v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-iPhone-${v}.ipa` },
+  webclipper: { tag: /^webclipper-v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-Web-Clipper-${v}.dmg` },
+  github: { tag: /^github-v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-GitHub-${v}.dmg` },
+  agents: { tag: /^agents-v(\d+\.\d+\.\d+)$/, file: v => `MindNotes-Agents-${v}.dmg` }
 };
 
 export function validDownload(device, release) {

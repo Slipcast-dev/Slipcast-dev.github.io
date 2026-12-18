@@ -122,6 +122,11 @@ footer{text-align:center;color:#668772;font-size:11px;padding:29px 0 34px}
 .extension-icon{color:var(--green);font-size:23px}
 .extension-grid h3{font-size:14px;margin:0 0 7px;color:#e3f2e4}
 .extension-grid p{font-size:12px;color:#a0b8a7;line-height:1.6;margin:0}
+.extension-content{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start}
+.plugin-download{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:auto;padding-top:16px}
+.plugin-download .btn{min-height:34px;padding:7px 11px;font-size:12px}
+.plugin-download .btn[aria-disabled=true]{opacity:.52;cursor:default}
+.plugin-version{font-size:11px;color:var(--muted)}
 @media(max-width:850px){.extension-grid{grid-template-columns:1fr}.window{transform:none}.showcase-head{padding:16px 0 20px}}
 @media(max-width:480px){.showcase-head .btn{font-size:11px;padding:8px 10px}.location{font-size:11px}.demo-controls button{font-size:10px;padding:7px}.play{white-space:nowrap}.demo-bottom{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -184,9 +189,9 @@ footer{text-align:center;color:#668772;font-size:11px;padding:29px 0 34px}
   <section class="extensions" aria-labelledby="ext-title">
     <h2 id="ext-title" data-key="plugins">Расширьте своё пространство</h2>
     <div class="extension-grid">
-      <article><span class="extension-icon" aria-hidden="true">↳</span><div><h3>Web Clipper</h3><p data-key="clipper">Сохраняйте статьи, закладки и фрагменты из браузера.</p></div></article>
-      <article><span class="extension-icon" aria-hidden="true">⎇</span><div><h3>GitHub</h3><p data-key="git">Синхронизируйте знания с репозиторием в Markdown.</p></div></article>
-      <article><span class="extension-icon" aria-hidden="true">✧</span><div><h3>Agents</h3><p data-key="mcp">Подключайте Codex, Claude Code и других агентов через MCP.</p></div></article>
+      <article><span class="extension-icon" aria-hidden="true">↳</span><div class="extension-content"><h3>Web Clipper</h3><p data-key="clipper">Сохраняйте статьи, закладки и фрагменты из браузера.</p><div class="plugin-download"><a class="btn secondary" data-plugin="webclipper" data-plugin-name="Web Clipper" aria-disabled="true">Загрузка сведений…</a><span class="plugin-version" data-plugin-version="webclipper" aria-live="polite"></span></div></div></article>
+      <article><span class="extension-icon" aria-hidden="true">⎇</span><div class="extension-content"><h3>GitHub</h3><p data-key="git">Синхронизируйте знания с репозиторием в Markdown.</p><div class="plugin-download"><a class="btn secondary" data-plugin="github" data-plugin-name="GitHub" aria-disabled="true">Загрузка сведений…</a><span class="plugin-version" data-plugin-version="github" aria-live="polite"></span></div></div></article>
+      <article><span class="extension-icon" aria-hidden="true">✧</span><div class="extension-content"><h3>Agents</h3><p data-key="mcp">Подключайте Codex, Claude Code и других агентов через MCP.</p><div class="plugin-download"><a class="btn secondary" data-plugin="agents" data-plugin-name="Agents" aria-disabled="true">Загрузка сведений…</a><span class="plugin-version" data-plugin-version="agents" aria-live="polite"></span></div></div></article>
     </div>
   </section>
   <footer>© 2026 Slipcast-Dev</footer>
@@ -204,7 +209,31 @@ const builds={
 let lang=window.siteI18n.language;
 let platform="mac";
 let releases={};
+let releaseLoading=true;
 const platforms=[...document.querySelectorAll("[data-platform]")];
+function unavailableLabel(){
+ return releaseLoading?(lang==="en"?"Loading release…":"Загрузка сведений…"):(lang==="en"?"Release unavailable":"Релиз недоступен");
+}
+function renderPluginDownloads(){
+ for(const link of document.querySelectorAll("[data-plugin]")){
+   const key=link.dataset.plugin;
+   const release=releases[key];
+   const version=document.querySelector(`[data-plugin-version="${key}"]`);
+   if(validDownload(key,release)){
+     link.href=release.url;
+     link.removeAttribute("aria-disabled");
+     link.textContent=lang==="en"?"↓ Download DMG":"↓ Скачать DMG";
+     link.setAttribute("aria-label",(lang==="en"?"Download ":"Скачать ")+link.dataset.pluginName+" DMG");
+     version.textContent="v"+release.version+" · macOS";
+   }else{
+     link.removeAttribute("href");
+     link.setAttribute("aria-disabled","true");
+     link.textContent=unavailableLabel();
+     link.setAttribute("aria-label",link.dataset.pluginName+": "+unavailableLabel());
+     version.textContent="";
+   }
+ }
+}
 function render(){
  document.documentElement.lang=lang;
  const strings=lang==="en"?english:russian;
@@ -224,7 +253,8 @@ function render(){
    download.removeAttribute("href");
    download.setAttribute("aria-disabled","true");
  }
- document.querySelector("#download-label").textContent=release?(lang==="en"?"Download for ":"Скачать для ")+build.name:(lang==="en"?"Loading release…":"Загрузка сведений…");
+ document.querySelector("#download-label").textContent=release?(lang==="en"?"Download for ":"Скачать для ")+build.name:unavailableLabel();
+ renderPluginDownloads();
  document.querySelector("#details").href=lang==="en"?"https://github.com/Slipcast-dev/MindNotes":"https://github.com/Slipcast-dev/MindNotes/blob/main/README.ru.md";
  document.querySelector("#back").href="index.html?lang="+lang;
  renderDemo(false);
@@ -275,12 +305,8 @@ async function loadReleases(){
  }catch{/* При сбое локального снимка продолжаем запрос GitHub. */}
  try{
    releases=await fetchMindNotesReleases();
-   render();
- }catch{
-   if(!releases[platform]){
-     document.querySelector("#download-label").textContent=lang==="en"?"Release unavailable":"Релиз недоступен";
-   }
- }
+ }catch{/* При сбое GitHub используем проверенный снимок. */}
+ finally{releaseLoading=false;render()}
 }
 loadReleases();
 </script>
