@@ -1,0 +1,20 @@
+{
+  "iphone": {
+    "tag": "iphone-v4.2.1",
+    "version": "4.2.1",
+    "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/iphone-v4.2.1/MindNotes-iPhone-4.2.1.ipa",
+    "published": 1797397214000
+  },
+  "ipad": {
+    "tag": "ipad-v4.2.1",
+    "version": "4.2.1",
+    "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/ipad-v4.2.1/MindNotes-iPad-4.2.1.ipa",
+    "published": 1797397137000
+  },
+  "mac": {
+    "tag": "v4.2.1",
+    "version": "4.2.1",
+    "url": "https://github.com/Slipcast-dev/MindNotes/releases/download/v4.2.1/MindNotes-4.2.1.dmg",
+    "published": 1797397051000
+  }
+}

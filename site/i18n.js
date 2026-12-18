@@ -3,6 +3,7 @@
   'use strict';
   const strings = {
     ru: {
+      mindnotes: 'MindNotes', mindnotesTitle: 'MindNotes — Slipcast-Dev', mindnotesDescription: 'Личная база знаний для Mac, iPad и iPhone.',
       skillsTitleLabel: 'Скиллы', telegramChannel: 'Telegram-канал', aiAggregator: 'AI-Агрегатор',
       skillsTitle: 'Скиллы — Slipcast-Dev',
       skillsDescription: 'Архивы скиллов по категориям для Codex и Claude Code.',
@@ -68,6 +69,7 @@
       timeout: 'GitHub не ответил вовремя. Обновление повторится автоматически.', offline: 'Не удалось связаться с GitHub. Проверьте интернет. Обновление повторится автоматически.'
     },
     en: {
+      mindnotes: 'MindNotes', mindnotesTitle: 'MindNotes — Slipcast-Dev', mindnotesDescription: 'Personal knowledge base for Mac, iPad and iPhone.',
       skillsTitleLabel: 'Skills', telegramChannel: 'Telegram Channel', aiAggregator: 'AI Aggregator',
       skillsTitle: 'Skills — Slipcast-Dev',
       skillsDescription: 'Download skill archives by category for Codex and Claude Code.',
@@ -156,8 +158,8 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(node => { node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder)); });
     document.querySelectorAll('[data-i18n-content]').forEach(node => { node.content = t(node.dataset.i18nContent); });
     const page = document.body.dataset.page;
-    document.title = t(page === 'skills-agents' ? 'skillsTitle' : page === 'developer' ? 'developerTitle' : page === 'websites' ? 'websitesTitle' : page === 'projects' ? 'projectsTitle' : 'homeTitle');
-    document.querySelector('meta[name="description"]').content = t(page === 'skills-agents' ? 'skillsDescription' : page === 'developer' ? 'developerMetaDescription' : page === 'websites' ? 'websitesMetaDescription' : page === 'projects' ? 'projectsDescription' : 'homeDescription');
+    document.title = t(page === 'mindnotes' ? 'mindnotesTitle' : page === 'skills-agents' ? 'skillsTitle' : page === 'developer' ? 'developerTitle' : page === 'websites' ? 'websitesTitle' : page === 'projects' ? 'projectsTitle' : 'homeTitle');
+    document.querySelector('meta[name="description"]').content = t(page === 'mindnotes' ? 'mindnotesDescription' : page === 'skills-agents' ? 'skillsDescription' : page === 'developer' ? 'developerMetaDescription' : page === 'websites' ? 'websitesMetaDescription' : page === 'projects' ? 'projectsDescription' : 'homeDescription');
     document.querySelectorAll('[data-language]').forEach(button => {
       const active = button.dataset.language === language;
       button.setAttribute('aria-pressed', String(active));
@@ -165,7 +167,7 @@
     // Параметр сохраняет язык между локальными файлами даже при изоляции хранилищ браузером.
     document.querySelectorAll('a[href]').forEach(link => {
       const href = link.getAttribute('href');
-      if (!/^(index|index-ru|index-en|projects|websites|developer|skills-agents|ai-aggregator(?:-en)?)\.html(?:[?#]|$)/.test(href)) return;
+      if (!/^(index|index-ru|index-en|projects|websites|developer|mindnotes|skills-agents|ai-aggregator(?:-en)?)\.html(?:[?#]|$)/.test(href)) return;
       const url = new URL(href, location.href);
       if (location.protocol !== 'file:' && /\/index(?:-ru|-en)?\.html$/.test(url.pathname)) {
         url.pathname = url.pathname.replace(/index(?:-ru|-en)?\.html$/, language === 'en' ? 'index-en.html' : 'index-ru.html');

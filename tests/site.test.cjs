@@ -111,7 +111,7 @@ test('При недоступном GitHub сайт не показывает н
 
 test('Сборка включает локальные ресурсы, страницы и точные хеши CSP', () => {
   const pages = fs.readdirSync(dist).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 6);
+  assert.equal(pages.length, 7);
   for (const name of ['skills-agents.html', 'ai-aggregator.html', 'ai-aggregator-en.html']) {
     assert.ok(!pages.includes(name), name + ' excluded from public build');
     assert.ok(fs.existsSync(path.join(previewDist, name)), name + ' preserved in local preview');
@@ -365,10 +365,11 @@ test('Локальный раздел скиллов доступен из ме�
   assert.equal(navigation.textContent, 'Скиллы');
   assert.equal(navigation.attrs.href, 'skills-agents.html?v=14&lang=ru');
   const menu = home.nodes.filter(node => (node.attrs.class || '').split(' ').includes('nav-button'));
-  assert.deepEqual(menu.map(node => node.dataset.i18n), ['projects', 'skillsTitleLabel', 'aiAggregator', 'telegramChannel', 'developer']);
+  assert.deepEqual(menu.map(node => node.dataset.i18n), ['projects', 'skillsTitleLabel', 'aiAggregator', 'telegramChannel', 'developer', 'mindnotes']);
   assert.equal(menu[3].attrs.href, 'https://t.me/slipcastdev');
   assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /data-i18n="telegramChannel" hidden>/);
   assert.equal(menu[4].attrs.href, 'developer.html?lang=ru');
+  assert.equal(menu[5].attrs.href, 'mindnotes.html?lang=ru');
   assert.equal(menu[2].textContent, 'AI-Агрегатор');
   assert.equal(menu[2].attrs.href, 'ai-aggregator.html?lang=ru');
   assert.equal(menu[0].textContent, 'Приложения');

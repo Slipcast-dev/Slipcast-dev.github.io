@@ -44,8 +44,11 @@
     .typed-content { grid-area: 1 / 1; }
     .cursor { display: inline-block; width: .57em; height: 1.1em; margin-left: .12em; background: var(--green); vertical-align: -.14em; animation: blink 1s steps(1) infinite; box-shadow: 0 0 12px #00ff6620; }
     @keyframes blink { 50% { opacity: 0; } }
-    .navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(656px, 100%); margin: 44px auto 0; }
-    .navigation.navigation-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(322px, 100%); }
+    .navigation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; width: min(824px, 100%); margin: 44px auto 0; }
+    .navigation.navigation-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(488px, 100%); }
+    .mindnotes-button { position: relative; isolation: isolate; overflow: hidden; }
+    .mindnotes-button::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 20%, #00ff6624 48%, transparent 75%); transform: translateX(-110%); animation: mindnotes-signal 6s ease-in-out infinite; }
+    @keyframes mindnotes-signal { 0%, 65% { transform: translateX(-110%); } 90%, 100% { transform: translateX(110%); } }
     .navigation .nav-button[hidden] { display: none; }
     .nav-button { color: var(--green); border: 1px solid var(--green); border-radius: 5px; background: #00190733; cursor: pointer; min-height: 44px; width: 100%; padding: 6px 8px; overflow-wrap: anywhere; font-size: 14px; transition: background .18s, box-shadow .18s; }
     a.nav-button { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }
@@ -82,6 +85,7 @@
         <a class="nav-button" href="ai-aggregator.html" data-i18n="aiAggregator" hreflang="ru">AI-Агрегатор</a>
         <a class="nav-button" href="https://t.me/slipcastdev" data-i18n="telegramChannel" hidden>Telegram-канал</a>
         <a class="nav-button" href="developer.html" data-i18n="developer">Разработчик</a>
+        <a class="nav-button mindnotes-button" href="mindnotes.html" data-i18n="mindnotes">MindNotes</a>
       </nav>
       <noscript><p>Для анимации включите JavaScript. / Enable JavaScript for the animation.</p></noscript>
     </div>
