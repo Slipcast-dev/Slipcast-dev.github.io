@@ -34,6 +34,6 @@ test('MindNotes: в публичной сборке есть отдельная 
   assert.match(page, /data-demo="notes"/);
   assert.match(page, /data-demo="board"/);
   assert.match(page, /data-demo="ai"/);
-  assert.match(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'), /href="developer\.html"[^>]*>Разработчик<\/a>\s*<a[^>]*href="mindnotes\.html"/);
+  assert.match(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'), /href="mindnotes\.html"[^>]*>MindNotes<\/a>\s*<a[^>]*href="developer\.html"/);
   assert.ok(fs.existsSync(path.join(dist, 'mindnotes-releases.json')));
 });

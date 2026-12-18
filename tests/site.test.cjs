@@ -365,11 +365,11 @@ test('Локальный раздел скиллов доступен из ме�
   assert.equal(navigation.textContent, 'Скиллы');
   assert.equal(navigation.attrs.href, 'skills-agents.html?v=14&lang=ru');
   const menu = home.nodes.filter(node => (node.attrs.class || '').split(' ').includes('nav-button'));
-  assert.deepEqual(menu.map(node => node.dataset.i18n), ['projects', 'skillsTitleLabel', 'aiAggregator', 'telegramChannel', 'developer', 'mindnotes']);
+  assert.deepEqual(menu.map(node => node.dataset.i18n), ['projects', 'skillsTitleLabel', 'aiAggregator', 'telegramChannel', 'mindnotes', 'developer']);
   assert.equal(menu[3].attrs.href, 'https://t.me/slipcastdev');
   assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /data-i18n="telegramChannel" hidden>/);
-  assert.equal(menu[4].attrs.href, 'developer.html?lang=ru');
-  assert.equal(menu[5].attrs.href, 'mindnotes.html?lang=ru');
+  assert.equal(menu[5].attrs.href, 'developer.html?lang=ru');
+  assert.equal(menu[4].attrs.href, 'mindnotes.html?lang=ru');
   assert.equal(menu[2].textContent, 'AI-Агрегатор');
   assert.equal(menu[2].attrs.href, 'ai-aggregator.html?lang=ru');
   assert.equal(menu[0].textContent, 'Приложения');
