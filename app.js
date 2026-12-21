@@ -15,6 +15,7 @@ const CONFIG = {
   mainRepo: { name: 'Slipcast-dev', url: 'https://github.com/Slipcast-dev' },
   // Укажите 'ambient.mp3', чтобы заменить синтезатор локальной зацикленной записью.
   ambientFile: '',
+  mobileAmbientFile: 'assets/ambient.m4a',
 };
 
 // Интерфейс переключается без перезагрузки и не зависит от данных GitHub.
@@ -26,8 +27,6 @@ const TRANSLATIONS = {
     universe: 'Галактика проектов разработчика', controls: 'Управление системой',
     intro: 'Спиральная галактика. Нажмите Enter или кликните по галактике, чтобы открыть звёзды.',
     scene: 'Галактика репозиториев. Перетаскивание или стрелки — вращение камеры, колесо или плюс и минус — масштаб, Home — исходный вид, Enter — профиль.',
-    desktopHint: 'Вращение мышью · Колесо — масштаб · Двойной клик — сброс',
-    touchHint: 'Свайп — вращение · Щипок — масштаб',
     repositories: 'Репозитории', close: 'Закрыть',
     developer: 'Разработчик · Открытый код', stack: 'Стек',
     githubOpen: 'Открыть на GitHub', telegramWrite: 'Написать в Telegram',
@@ -38,12 +37,10 @@ const TRANSLATIONS = {
     unknownLanguage: 'Язык не указан', noDescription: 'Описание отсутствует.',
     name: CONFIG.name, bio: CONFIG.bio,
     soundOn: 'Звук: ВКЛ', soundOff: 'Звук: ВЫКЛ', soundUnavailable: 'Звук недоступен.',
+    soundWaiting: 'Коснитесь экрана, чтобы запустить музыку.',
     audioUnsupported: 'Web Audio не поддерживается этим браузером.',
     languageLabel: 'Переключить язык на английский', languageNext: 'EN',
-    count: count => `Звёзд: ${formatNumber(count)}`,
-    demo: 'Демо-система', publicRepos: 'Публичные репозитории GitHub',
     revealed: 'Система звёзд раскрыта.',
-    loading: 'Загрузка', autoSync: 'Автообновление', syncError: 'Ошибка синхронизации',
     githubNotFound: 'Пользователь GitHub не найден.',
     githubLimit: retry => `Лимит GitHub API временно исчерпан. Следующая проверка после ${new Date(retry).toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit'})}.`,
     githubError: status => `GitHub вернул ошибку ${status}.`,
@@ -62,8 +59,6 @@ const TRANSLATIONS = {
     universe: 'Developer project galaxy', controls: 'Galaxy controls',
     intro: 'Spiral galaxy. Press Enter or click the galaxy to reveal the stars.',
     scene: 'Repository galaxy. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, Home to reset, Enter for the profile.',
-    desktopHint: 'Drag to rotate · Scroll to zoom · Double-click to reset',
-    touchHint: 'Swipe to rotate · Pinch to zoom',
     repositories: 'Repositories', close: 'Close',
     developer: 'Developer · Open source', stack: 'Tech stack',
     githubOpen: 'Open on GitHub', telegramWrite: 'Message on Telegram',
@@ -79,12 +74,10 @@ const TRANSLATIONS = {
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
     ],
     soundOn: 'Sound: ON', soundOff: 'Sound: OFF', soundUnavailable: 'Sound is unavailable.',
+    soundWaiting: 'Tap or click to start the music.',
     audioUnsupported: 'Web Audio is not supported by this browser.',
     languageLabel: 'Switch language to Russian', languageNext: 'RU',
-    count: count => `Stars: ${formatNumber(count)}`,
-    demo: 'Demo galaxy', publicRepos: 'Public GitHub repositories',
     revealed: 'The star system is revealed.',
-    loading: 'Loading', autoSync: 'Auto-sync', syncError: 'Sync error',
     githubNotFound: 'GitHub user not found.',
     githubLimit: retry => `GitHub API rate limit reached. Next check after ${new Date(retry).toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit'})}.`,
     githubError: status => `GitHub returned error ${status}.`,
@@ -109,8 +102,6 @@ function initialLanguage() {
 }
 
 let language = initialLanguage();
-let sourceStatus = null;
-let syncMessage = null;
 let lastAnnouncement = null;
 let activeRepo = null;
 const locale = () => language === 'ru' ? 'ru-RU' : 'en-US';
@@ -726,46 +717,115 @@ const demoRepos = demoData.map(([name, language, description, stars, forks, topi
   clone: `https://github.com/your-username/${name}.git`,
 }));
 
-/** Генеративный эмбиент. Осцилляторы запускаются только после действия пользователя. */
+/** На телефонах используется нативное медиавоспроизведение; генеративный Web Audio остаётся резервом. */
 class AmbientSound {
   constructor() {
     this.enabled = true;
     this.context = null;
     this.audio = null;
     this.timer = null;
+    this.graphReady = false;
+    this.activated = false;
+    this.onChange = null;
+    this.mediaPath = CONFIG.ambientFile || (window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 && /iPad|iPhone|Android|Macintosh/i.test(navigator.userAgent)
+      ? CONFIG.mobileAmbientFile : '');
   }
 
-  async start() {
-    if (!this.context) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) throw new LocalizedError('audioUnsupported');
-      this.context = new AudioContext();
-      const ac = this.context;
-      this.master = ac.createGain();
-      this.master.gain.value = 0;
-      this.master.connect(ac.destination);
-      if (CONFIG.ambientFile) {
-        this.audio = new Audio(CONFIG.ambientFile);
-        this.audio.loop = true;
-        ac.createMediaElementSource(this.audio).connect(this.master);
-      } else {
-        this.buildSynth();
-        this.timer = window.setInterval(() => this.arpeggio(), 230);
+  get playing() {
+    if (!this.enabled) return false;
+    return this.audio ? !this.audio.paused : this.activated && this.context?.state === 'running';
+  }
+
+  configurePlayback() {
+    try {
+      // Safari использует режим медиа, если эта возможность доступна.
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch { /* Опциональный API отсутствует или ограничен браузером. */ }
+  }
+
+  ensureMedia() {
+    if (this.audio) return this.audio;
+    const audio = new Audio(this.mediaPath);
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.setAttribute('playsinline', '');
+    for (const event of ['playing', 'pause', 'ended', 'error']) {
+      audio.addEventListener(event, () => this.onChange?.());
+    }
+    this.audio = audio;
+    return audio;
+  }
+
+  ensureContext() {
+    if (this.context && this.context.state !== 'closed') return this.context;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) throw new LocalizedError('audioUnsupported');
+    if (this.timer !== null) clearInterval(this.timer);
+    this.context = new AudioContext();
+    const ac = this.context;
+    this.graphReady = false;
+    this.activated = false;
+    this.master = ac.createGain();
+    this.master.gain.value = 0;
+    this.master.connect(ac.destination);
+    ac.addEventListener('statechange', () => {
+      if (this.context !== ac) return;
+      if (ac.state === 'running' && this.enabled && !this.activated) {
+        void this.start(false).catch(() => this.onChange?.());
+      }
+      this.onChange?.();
+    });
+    return ac;
+  }
+
+  async start(userGesture = false) {
+    if (!this.enabled) return false;
+    if (userGesture) this.configurePlayback();
+    if (this.mediaPath) {
+      const audio = this.ensureMedia();
+      try {
+        // play() вызывается непосредственно внутри доверенного касания, до первого await.
+        if (audio.paused) await audio.play();
+        if (!this.enabled) { audio.pause(); return false; }
+        this.configurePlayback();
+        return this.audio === audio && !audio.paused;
+      } catch (error) {
+        if (error.name !== 'NotSupportedError' && !audio.error) throw error;
+        if (this.audio !== audio) return false;
+        audio.pause();
+        this.audio = null;
+        this.mediaPath = '';
+        // Резерв для браузеров, не поддерживающих AAC или локальную запись.
       }
     }
-    await this.context.resume();
-    if (this.audio) await this.audio.play();
-    this.fade(true, 3);
+
+    const ac = this.ensureContext();
+    // При запрещённом автозапуске ждём реального жеста, сохраняя включённую настройку.
+    if (ac.state !== 'running' && !userGesture && !this.activated) return false;
+    if (!this.graphReady) {
+      this.buildSynth();
+      this.graphReady = true;
+      this.timer = window.setInterval(() => this.arpeggio(), 230);
+    }
+    if (ac.state !== 'running') await ac.resume();
+    // Запоздавший resume не должен отменять выключение, сделанное пользователем.
+    if (!this.enabled || this.context !== ac || ac.state !== 'running') return false;
+    if (!this.activated) {
+      this.configurePlayback();
+      this.activated = true;
+      this.fade(true, 2.2);
+    }
+    return true;
   }
 
   buildSynth() {
     const ac = this.context;
     const filter = ac.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 440;
+    filter.frequency.value = 570;
     filter.Q.value = 0.5;
     const pad = ac.createGain();
-    pad.gain.value = 0.17;
+    pad.gain.value = 0.24;
     filter.connect(pad).connect(this.master);
     const lfo = ac.createOscillator();
     const breathing = ac.createGain();
@@ -773,14 +833,14 @@ class AmbientSound {
     breathing.gain.value = 180;
     lfo.connect(breathing).connect(filter.frequency);
     lfo.start();
-    [55, 82.41, 110, 130.81, 164.81].forEach((frequency, index) => {
+    [55, 82.41, 110, 130.81, 164.81, 220, 261.63, 329.63].forEach((frequency, index) => {
       for (const detune of [-4, 4]) {
         const oscillator = ac.createOscillator();
         oscillator.type = index % 2 ? 'triangle' : 'sine';
         oscillator.frequency.value = frequency;
         oscillator.detune.value = detune;
         const gain = ac.createGain();
-        gain.gain.value = 0.08;
+        gain.gain.value = index < 5 ? 0.08 : 0.055;
         oscillator.connect(gain).connect(filter);
         oscillator.start();
       }
@@ -805,7 +865,7 @@ class AmbientSound {
     const sequence = [0, 7, 12, 3, 10, 15, 7, 12, 0, 10, 7, 3, 12, 19, 15, 7];
     while (this.nextNote < ac.currentTime + 0.35) {
       const semitones = sequence[this.step++ % sequence.length];
-      this.note(220 * 2 ** (semitones / 12), this.nextNote, 0.64, 0.035, true);
+      this.note(220 * 2 ** (semitones / 12), this.nextNote, 0.64, 0.05, true);
       this.nextNote += 0.48;
     }
   }
@@ -835,6 +895,10 @@ class AmbientSound {
 
   fade(enabled, duration = 0.7) {
     this.enabled = enabled;
+    if (!enabled) {
+      this.activated = false;
+      this.audio?.pause();
+    }
     if (!this.context) return;
     const now = this.context.currentTime;
     const gain = this.master.gain;
@@ -844,7 +908,7 @@ class AmbientSound {
       gain.cancelScheduledValues(now);
       gain.setValueAtTime(current, now);
     }
-    gain.linearRampToValueAtTime(enabled ? 0.58 : 0, now + duration);
+    gain.linearRampToValueAtTime(enabled ? 0.7 : 0, now + duration);
   }
 }
 
@@ -907,7 +971,6 @@ function replaceRepos(repos) {
   state.hits = [];
   invalidateScene();
   $('tooltip').hidden = true;
-  refreshCatalogLabels();
   if (sameOrder) return;
   const fragment = document.createDocumentFragment();
   for (const repo of repos) {
@@ -946,15 +1009,6 @@ function announce(key, ...args) {
   lastAnnouncement = [key, ...args];
   $('announcement').textContent = t(key, ...args);
 }
-function refreshCatalogLabels() {
-  $('star-count').textContent = t('count', state.repos.length);
-  $('system-source').textContent = state.repos.some(repo => repo.demo) ? t('demo')
-    : CONFIG.username ? `@${CONFIG.username}${sourceStatus ? ' · ' + t(sourceStatus) : ''}` : t('publicRepos');
-}
-function setSourceStatus(key) {
-  sourceStatus = key;
-  refreshCatalogLabels();
-}
 function applyLanguage() {
   document.documentElement.lang = language;
   document.title = t('title');
@@ -967,8 +1021,6 @@ function applyLanguage() {
   toggle.title = t('languageLabel');
   toggle.setAttribute('lang', language === 'ru' ? 'en' : 'ru');
   updateSoundButton();
-  refreshCatalogLabels();
-  if (syncMessage) $('system-source').title = t(...syncMessage);
   if (lastAnnouncement) $('announcement').textContent = t(...lastAnnouncement);
   if (panel.open) {
     if (panel.dataset.kind === 'about') openAbout(false);
@@ -987,19 +1039,34 @@ $('language-toggle').addEventListener('click', () => {
   applyLanguage();
 });
 function updateSoundButton() {
-  $('sound').setAttribute('aria-pressed', String(sound.enabled));
+  const button = $('sound');
+  button.setAttribute('aria-pressed', String(sound.enabled));
+  button.dataset.playing = String(sound.playing);
+  button.title = t(sound.enabled && !sound.playing ? 'soundWaiting' : sound.enabled ? 'soundOn' : 'soundOff');
   $('sound-label').textContent = t(sound.enabled ? 'soundOn' : 'soundOff');
 }
 
-async function playSound() {
+sound.onChange = updateSoundButton;
+
+async function playSound(userGesture = false) {
+  if (!sound.enabled) return;
   try {
-    await sound.start();
-    sound.chime();
+    await sound.start(userGesture);
   } catch (error) {
-    sound.fade(false);
-    announce('soundUnavailable');
+    // Отказ политики autoplay не отключает звук; следующее действие пользователя повторит запуск.
+    if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') announce('soundUnavailable');
   }
   updateSoundButton();
+}
+
+function unlockSound(event) {
+  if (!event.isTrusted || !state.revealed || !sound.enabled || sound.playing) return;
+  // Кнопка звука сама управляет запуском, чтобы жест не переключил его дважды.
+  if (event.target instanceof Element && event.target.closest('#sound')) return;
+  void playSound(true);
+}
+for (const event of ['touchend', 'pointerup', 'click', 'keydown']) {
+  document.addEventListener(event, unlockSound, { capture: true, passive: true });
 }
 
 function reveal(restored = false) {
@@ -1010,32 +1077,32 @@ function reveal(restored = false) {
   state.progress = restored ? 1 : 0;
   $('hud').hidden = false;
   $('keyboard-repos').hidden = false;
-  $('scene-info').hidden = false;
   canvas.classList.add('orbiting');
   invalidateScene();
   canvas.setAttribute('aria-label', t('scene'));
   announce('revealed');
-  if (restored) {
-    // Автовоспроизведение звука требует нового действия пользователя после перезагрузки.
-    sound.enabled = false;
-    updateSoundButton();
-  } else {
-    void playSound();
-  }
+  // Повторный вход также начинается с включённым звуком. Браузер может дождаться первого жеста.
+  void playSound(!restored);
   startGithubSync();
 }
 
 $('sound').addEventListener('click', () => {
-  if (sound.enabled) {
+  if (sound.enabled && sound.playing) {
     sound.fade(false);
     updateSoundButton();
-  } else if (sound.context?.state === 'running') {
-    sound.fade(true);
-    updateSoundButton();
   } else {
-    void playSound();
+    sound.enabled = true;
+    updateSoundButton();
+    void playSound(true);
   }
 });
+
+// iOS может прервать воспроизведение при блокировании экрана или смене приложения.
+function resumeSoundOnReturn() {
+  if (state.revealed && sound.enabled && !document.hidden && !sound.playing) void playSound(false);
+}
+document.addEventListener('visibilitychange', resumeSoundOnReturn);
+window.addEventListener('pageshow', resumeSoundOnReturn);
 
 function displayPanel(templateId, populate) {
   const content = $(templateId).content.cloneNode(true);
@@ -1158,8 +1225,6 @@ function normalizeGithubRepo(repo) {
 }
 
 function updateGithubStatus(key, ...args) {
-  syncMessage = [key, ...args];
-  $('system-source').title = t(key, ...args);
   if (state.revealed) announce(key, ...args);
 }
 
@@ -1183,7 +1248,6 @@ async function refreshGithub() {
   } catch (error) {
     // При временном сбое уже загруженные звёзды остаются доступными.
     if (!syncRequest) {
-      setSourceStatus('syncError');
       updateGithubStatus(error.key || 'networkError', ...(error.args || []));
     }
   }
@@ -1201,7 +1265,6 @@ function startGithubSync() {
     }
   });
   if (CONFIG.username) {
-    setSourceStatus('loading');
     queueGithubSync(0);
   }
 }
@@ -1263,7 +1326,6 @@ async function loadRepos() {
     const added = repos.filter((repo) => !previous.has(repo.id)).length;
     // Не перестраиваем интерфейс при получении неизменного списка данных.
     if (JSON.stringify(state.repos) !== JSON.stringify(repos)) replaceRepos(repos);
-    setSourceStatus('autoSync');
     if (!repos.length) updateGithubStatus('noRepos');
     else if (previous.size > 0 && added > 0) updateGithubStatus('newRepos', added, repos.length);
     else updateGithubStatus('loaded', repos.length);

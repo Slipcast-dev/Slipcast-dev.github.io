@@ -33,6 +33,7 @@ jobs:
           test -s dist/assets/favicon.svg
           test -s dist/assets/galaxy.webp
           test -s dist/assets/deep-space.jpg
+          test -s dist/assets/ambient.m4a
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

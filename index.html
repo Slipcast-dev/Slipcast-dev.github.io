@@ -8,9 +8,9 @@
   <title>Галактика разработчика</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="assets/deep-space.jpg" as="image" type="image/jpeg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261221-audio">
   <script defer src="repo-descriptions.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=20261221-audio"></script>
 </head>
 <body>
   <main id="universe" data-aria="universe" aria-label="Орбитальная система проектов">
@@ -25,10 +25,6 @@
         <button class="glass-button" id="language-toggle" type="button" aria-label="Переключить язык" title="Switch to English">RU / EN</button>
       </div>
     </nav>
-    <div id="scene-info" class="scene-info" hidden>
-      <div class="scene-count"><span class="signal-dot" aria-hidden="true"></span><div><strong id="star-count">Звёзд: 0</strong><span id="system-source">Публичные репозитории GitHub</span></div></div>
-      <p class="camera-hint"><span class="desktop-hint" data-text="desktopHint">Вращение мышью · Колесо — масштаб · Двойной клик — сброс</span><span class="touch-hint" data-text="touchHint">Свайп — вращение · Щипок — масштаб</span></p>
-    </div>
     <div id="tooltip" class="tooltip" role="status" hidden><span id="tooltip-name"></span><span id="tooltip-stars"></span></div>
     <div id="keyboard-repos" data-aria="repositories" class="keyboard-repos" hidden aria-label="Репозитории"></div>
     <div id="announcement" class="sr-only" aria-live="polite"></div>

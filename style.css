@@ -34,7 +34,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, canvas:focus-visible
 .sound-indicator i:nth-child(3) { height: 8px; animation-delay: -.6s; }
 .sound-indicator i:nth-child(4) { height: 4px; animation-delay: -.2s; }
 #sound[aria-pressed="false"] .sound-indicator { color: #788295; }
-#sound[aria-pressed="false"] .sound-indicator i { animation: none; height: 3px; }
+#sound[data-playing="false"] .sound-indicator i, #sound[aria-pressed="false"] .sound-indicator i { animation: none; height: 3px; }
 .tooltip { position: absolute; left: 0; top: 0; will-change: transform; z-index: 2; display: flex; gap: 10px; align-items: center; max-width: min(300px, calc(100vw - 20px)); padding: 10px 13px; color: #e8edf8; background: #0c1220df; border: 1px solid #a9bcd12c; border-radius: 9px; backdrop-filter: blur(12px); pointer-events: none; box-shadow: 0 8px 30px #0008; font-size: 12px; }
 #tooltip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 #tooltip-stars { flex-shrink: 0; color: #f5b97d; font-variant-numeric: tabular-nums; }
@@ -93,15 +93,6 @@ h2 { font-size: 12px; font-weight: 600; color: #b3c0d1; margin: 22px 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 
-.scene-info { position: absolute; inset: auto max(28px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; pointer-events: none; color: #9eaec3; animation: reveal .85s ease both; }
-.scene-count { display: flex; align-items: flex-start; gap: 10px; }
-.scene-count .signal-dot { margin-top: 6px; }
-.scene-count strong { display: block; color: #d9e0ec; font-size: 13px; font-weight: 520; font-variant-numeric: tabular-nums; }
-.scene-count span:not(.signal-dot) { display: block; margin-top: 5px; font-size: 11px; color: #92a1b7; }
-.camera-hint { font-size: 11px; margin: 0; text-align: right; color: #9aaac0; text-shadow: 0 1px 6px black; }
-.touch-hint { display: none; }
-@media (pointer: coarse) { .desktop-hint { display: none; } .touch-hint { display: inline; } }
-@media (max-width: 600px) { .scene-info { inset: auto 13px max(15px, env(safe-area-inset-bottom)); gap: 10px; } .camera-hint { max-width: 46%; font-size: 10px; } .scene-count span:not(.signal-dot) { font-size: 10px; } }
 
 .developer-bio { font-size: 14px; line-height: 1.75; color: #bac6d7; margin: 20px 0 23px; }
 .developer-bio p { margin: 0 0 13px; }
