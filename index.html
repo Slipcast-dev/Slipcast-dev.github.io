@@ -8,9 +8,9 @@
   <title>Галактика разработчика</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="assets/deep-space.jpg" as="image" type="image/jpeg">
-  <link rel="stylesheet" href="style.css?v=20261221-audio">
+  <link rel="stylesheet" href="style.css?v=20261221-touch">
   <script defer src="repo-descriptions.js"></script>
-  <script defer src="app.js?v=20261221-audio"></script>
+  <script defer src="app.js?v=20261221-touch"></script>
 </head>
 <body>
   <main id="universe" data-aria="universe" aria-label="Орбитальная система проектов">
@@ -24,6 +24,18 @@
         </button>
         <button class="glass-button" id="language-toggle" type="button" aria-label="Переключить язык" title="Switch to English">RU / EN</button>
       </div>
+      <button class="glass-button catalog-toggle" id="catalog-toggle" type="button" data-aria="repositories" data-title="repositories" aria-label="Репозитории" title="Репозитории">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg>
+      </button>
+    </nav>
+    <nav id="touch-controls" class="touch-controls" hidden data-aria="cameraControls" aria-label="Управление камерой">
+      <button class="camera-button" type="button" data-camera="left" data-aria="rotateLeft" data-title="rotateLeft" aria-label="Повернуть влево" title="Повернуть влево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg></button>
+      <button class="camera-button" type="button" data-camera="up" data-aria="rotateUp" data-title="rotateUp" aria-label="Повернуть вверх" title="Повернуть вверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg></button>
+      <button class="camera-button" type="button" data-camera="down" data-aria="rotateDown" data-title="rotateDown" aria-label="Повернуть вниз" title="Повернуть вниз"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 7 7 7-7M12 4v13"/></svg></button>
+      <button class="camera-button" type="button" data-camera="right" data-aria="rotateRight" data-title="rotateRight" aria-label="Повернуть вправо" title="Повернуть вправо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7M4 12h13"/></svg></button>
+      <button class="camera-button" type="button" data-camera="zoomOut" data-aria="zoomOut" data-title="zoomOut" aria-label="Отдалить" title="Отдалить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="camera-button" type="button" data-camera="zoomIn" data-aria="zoomIn" data-title="zoomIn" aria-label="Приблизить" title="Приблизить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button class="camera-button" type="button" data-camera="reset" data-aria="resetView" data-title="resetView" aria-label="Сбросить вид" title="Сбросить вид"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7.3M4 4v6h6"/></svg></button>
     </nav>
     <div id="tooltip" class="tooltip" role="status" hidden><span id="tooltip-name"></span><span id="tooltip-stars"></span></div>
     <div id="keyboard-repos" data-aria="repositories" class="keyboard-repos" hidden aria-label="Репозитории"></div>
@@ -43,6 +55,10 @@
     <div class="repo-main"><div><span class="fine-label">GitHub</span><strong id="main-repo"></strong></div><span aria-hidden="true" class="orb-icon">◎</span></div>
     <a id="main-link" class="primary-button" target="_blank" rel="noopener noreferrer"><span data-text="githubOpen">Открыть на GitHub</span> <span aria-hidden="true">↗</span></a>
     <a id="telegram-link" class="telegram-button" title="@slipcast666"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 3.5 2.9 10.7c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.5c.2.6.1.8.8.8.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3-14.2c.4-1.7-.6-2.5-1.8-2.3ZM8.1 13.4 19 6.5c.5-.3.9-.1.5.3L10.6 15l-.4 3.2-2.1-4.8Z"/></svg><span data-text="telegramWrite">Написать в Telegram</span><span aria-hidden="true" class="telegram-arrow">↗</span></a>
+  </template>
+  <template id="catalog-template">
+    <h1 id="panel-title" data-text="repositories">Репозитории</h1>
+    <div id="catalog-list" class="catalog-list"></div>
   </template>
   <template id="repo-template">
     <div class="panel-eyebrow"><span class="signal-dot"></span><span id="repo-system-label">РЕПОЗИТОРИЙ</span></div>

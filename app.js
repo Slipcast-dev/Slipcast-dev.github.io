@@ -28,6 +28,8 @@ const TRANSLATIONS = {
     intro: 'Спиральная галактика. Нажмите Enter или кликните по галактике, чтобы открыть звёзды.',
     scene: 'Галактика репозиториев. Перетаскивание или стрелки — вращение камеры, колесо или плюс и минус — масштаб, Home — исходный вид, Enter — профиль.',
     repositories: 'Репозитории', close: 'Закрыть',
+    cameraControls: 'Управление камерой', rotateLeft: 'Повернуть влево', rotateRight: 'Повернуть вправо',
+    rotateUp: 'Повернуть вверх', rotateDown: 'Повернуть вниз', zoomIn: 'Приблизить', zoomOut: 'Отдалить', resetView: 'Сбросить вид',
     developer: 'Разработчик · Открытый код', stack: 'Стек',
     githubOpen: 'Открыть на GitHub', telegramWrite: 'Написать в Telegram',
     stars: 'Звёзды', forks: 'Форки', updated: 'Обновлено', clone: 'Клонирование',
@@ -60,6 +62,8 @@ const TRANSLATIONS = {
     intro: 'Spiral galaxy. Press Enter or click the galaxy to reveal the stars.',
     scene: 'Repository galaxy. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, Home to reset, Enter for the profile.',
     repositories: 'Repositories', close: 'Close',
+    cameraControls: 'Camera controls', rotateLeft: 'Rotate left', rotateRight: 'Rotate right',
+    rotateUp: 'Rotate up', rotateDown: 'Rotate down', zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetView: 'Reset view',
     developer: 'Developer · Open source', stack: 'Tech stack',
     githubOpen: 'Open on GitHub', telegramWrite: 'Message on Telegram',
     stars: 'Stars', forks: 'Forks', updated: 'Updated', clone: 'Clone',
@@ -612,7 +616,7 @@ class CosmicRenderer {
   }
 
   /** Все репозитории отображаются; многочисленные спутники делят близкие орбиты. */
-  draw({cx, cy, progress, stars, hovered, time, yaw = 0, pitch = 0, zoom = 1}) {
+  draw({cx, cy, progress, stars, hovered, time, yaw = 0, pitch = 0, zoom = 1, mobile = false}) {
     const ctx = this.ctx;
     // Неподвижный фон остаётся отдельным слоем, динамический холст очищается.
     if (this.backgroundContext) ctx.clearRect(0, 0, this.width, this.height);
@@ -653,7 +657,7 @@ class CosmicRenderer {
       const z = (a[2] * c + b[2] * s) * pop;
       const perspective = 1 + 0.16 * z / Math.max(1, basis.radius * this.scale * zoom);
       const mindNotes = star.mindNotes === true;
-      const baseRadius = mindNotes ? 23 : sizes[slot % sizes.length];
+      const baseRadius = mindNotes ? 23 : sizes[slot % sizes.length] * (mobile ? 1.3 : 1);
       const r = Math.max(2.4, baseRadius * Math.max(0.56, this.scale) * zoom * crowd * perspective)
         * Math.min(1, progress * 1.45) * pop;
       if (x + r * 3.2 < 0 || y + r * 3.2 < 0 || x - r * 3.2 > this.width || y - r * 3.2 > this.height) continue;
@@ -913,11 +917,12 @@ class AmbientSound {
 }
 
 const sound = new AmbientSound();
+const mobileLayout = window.matchMedia('(pointer: coarse), (max-width: 600px)');
 const state = {
   revealed: false, progress: 0, openedAt: 0,
   width: 0, height: 0, cx: 0, cy: 0,
   yaw: 0, pitch: 0, zoom: 1, zoomTarget: 1,
-  vx: 0, vy: 0, returning: false, pointer: null, pinch: null,
+  vx: 0, vy: 0, returning: false, pointer: null, pinch: null, cameraGoal: null, mobile: mobileLayout.matches,
   mouse: null, hovered: -1, hits: [], repos: [], stars: [],
   redraw: true,
 };
@@ -971,6 +976,7 @@ function replaceRepos(repos) {
   state.hits = [];
   invalidateScene();
   $('tooltip').hidden = true;
+  if (panel.open && panel.dataset.kind === 'catalog') openCatalog();
   if (sameOrder) return;
   const fragment = document.createDocumentFragment();
   for (const repo of repos) {
@@ -984,6 +990,12 @@ function replaceRepos(repos) {
 }
 replaceRepos(CONFIG.username ? [] : demoRepos);
 
+function updateTouchControls() {
+  state.mobile = mobileLayout.matches;
+  $('touch-controls').hidden = !state.revealed || !state.mobile;
+  state.cy = state.height / 2 - (state.revealed && state.mobile ? Math.min(24, state.height * 0.04) : 0);
+}
+
 function resize() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -992,6 +1004,7 @@ function resize() {
   state.cy = height / 2;
   state.width = width;
   state.height = height;
+  updateTouchControls();
   const pixelBudget = 3_500_000;
   const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixelBudget / (width * height)));
   renderer.resize(width, height, density);
@@ -1024,6 +1037,7 @@ function applyLanguage() {
   if (lastAnnouncement) $('announcement').textContent = t(...lastAnnouncement);
   if (panel.open) {
     if (panel.dataset.kind === 'about') openAbout(false);
+    else if (panel.dataset.kind === 'catalog') openCatalog();
     else if (activeRepo) {
       const index = state.repos.findIndex(repo => repoKey(repo) === repoKey(activeRepo));
       openRepo(index, false, activeRepo);
@@ -1077,6 +1091,7 @@ function reveal(restored = false) {
   state.progress = restored ? 1 : 0;
   $('hud').hidden = false;
   $('keyboard-repos').hidden = false;
+  updateTouchControls();
   canvas.classList.add('orbiting');
   invalidateScene();
   canvas.setAttribute('aria-label', t('scene'));
@@ -1112,14 +1127,16 @@ function displayPanel(templateId, populate) {
   $('tooltip').hidden = true;
   state.vx = state.vy = 0;
   state.returning = false;
+  state.cameraGoal = null;
   state.zoomTarget = state.zoom;
   state.redraw = true;
   pauseScene();
-  panel.dataset.kind = templateId === 'about-template' ? 'about' : 'default';
+  panel.dataset.kind = templateId === 'about-template' ? 'about' : templateId === 'catalog-template' ? 'catalog' : 'default';
   const container = $('panel-content');
   container.replaceChildren(content);
   container.scrollTop = 0;
   if (!panel.open) panel.showModal();
+  else $('close').focus({preventScroll: true});
 }
 function createTags(element, tags) {
   element.replaceChildren(...tags.map((tag) => {
@@ -1129,6 +1146,41 @@ function createTags(element, tags) {
     return span;
   }));
 }
+
+// Мобильный список позволяет открыть конкретный проект, даже если его звезда перекрыта другой.
+function openCatalog() {
+  activeRepo = null;
+  displayPanel('catalog-template', (field) => {
+    const list = field('catalog-list');
+    if (!state.repos.length) {
+      const empty = document.createElement('p');
+      empty.className = 'description';
+      empty.textContent = t('noRepos');
+      list.append(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    for (const repo of state.repos) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'catalog-item';
+      const dot = document.createElement('span');
+      dot.className = `catalog-dot${isMindNotes(repo) ? ' mindnotes' : ''}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span');
+      name.className = 'catalog-name';
+      name.textContent = repo.name;
+      const stars = document.createElement('span');
+      stars.className = 'catalog-stars';
+      stars.textContent = `★ ${formatNumber(repo.stars)}`;
+      button.append(dot, name, stars);
+      button.addEventListener('click', () => openRepo(state.repos.findIndex(item => repoKey(item) === repoKey(repo))));
+      fragment.append(button);
+    }
+    list.append(fragment);
+  });
+}
+$('catalog-toggle').addEventListener('click', openCatalog);
 
 function openAbout(chime = true) {
   activeRepo = null;
@@ -1381,23 +1433,33 @@ panel.addEventListener('click', (event) => {
   if (event.target === panel) closePanel();
 });
 
-/** Геометрия попадания учитывает порядок перекрытия звёзд центральной звездой. */
-function targetAt(x, y) {
+/** Видимые диски имеют приоритет; для пальца дополнительно выбирается ближайшая открытая звезда. */
+function targetAt(x, y, touch = false) {
   if (!state.revealed) {
     if (typeof renderer.entryHit === 'function') return renderer.entryHit(x, y, state.cx, state.cy) ? -2 : -1;
     return Math.hypot(x - state.cx, y - state.cy) <= (renderer.entryRadius || Math.min(state.width, state.height) * 0.33) ? -2 : -1;
   }
   const core = Math.hypot(x - state.cx, y - state.cy) <= renderer.sunRadius;
-  // Список уже отсортирован по глубине. Сначала проверяем ближайшие тела.
+  let nearest = -1;
+  let nearestDistance = Infinity;
   for (let i = state.hits.length - 1; i >= 0; i--) {
     const hit = state.hits[i];
     if (core && hit.z < 0) break;
+    if (hit.z < 0 && Math.hypot(hit.x - state.cx, hit.y - state.cy) + hit.r <= renderer.sunRadius) continue;
     const dx = x - hit.x;
     const dy = y - hit.y;
-    const r = Math.max(hit.r, 7);
-    if (dx * dx + dy * dy <= r * r) return hit.index;
+    const distance = dx * dx + dy * dy;
+    const exactRadius = touch ? hit.r : Math.max(hit.r, 7);
+    if (distance <= exactRadius * exactRadius) return hit.index;
+    if (touch && !core) {
+      const radius = Math.max(22, hit.r + 4);
+      if (distance <= radius * radius && distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = hit.index;
+      }
+    }
   }
-  return core ? -2 : -1;
+  return core ? -2 : nearest;
 }
 
 const tooltip = $('tooltip');
@@ -1438,8 +1500,8 @@ function updateTooltip() {
 
 // Камера вращается вокруг неподвижного ядра. Колесо и щипок меняют масштаб.
 const activePointers = new Map();
-const rotateSensitivity = 0.005;
 const pitchLimit = Math.PI / 2 - 0.015;
+const useTouchEvents = 'ontouchstart' in window || navigator.maxTouchPoints > 0 && typeof window.TouchEvent === 'function';
 function changeZoom(value) {
   state.zoomTarget = clamp(value, 0.55, 3);
   state.returning = false;
@@ -1447,6 +1509,7 @@ function changeZoom(value) {
 }
 function resetCamera() {
   state.returning = true;
+  state.cameraGoal = null;
   state.yaw = Math.atan2(Math.sin(state.yaw), Math.cos(state.yaw));
   state.zoomTarget = 1;
   state.vx = state.vy = 0;
@@ -1456,74 +1519,102 @@ function pinchDistance() {
   const [a, b] = activePointers.values();
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
-
-canvas.addEventListener('pointerdown', (event) => {
-  if (event.button !== 0) return;
-  activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  canvas.setPointerCapture(event.pointerId);
-  state.returning = false;
+function rebasePinch() {
+  state.pointer = null;
+  state.pinch = state.revealed ? { distance: Math.max(1, pinchDistance()), zoom: state.zoomTarget } : null;
   state.vx = state.vy = 0;
-  if (activePointers.size > 1) {
-    if (state.revealed && activePointers.size === 2) {
-      state.pointer = null;
-      state.pinch = { distance: Math.max(1, pinchDistance()), zoom: state.zoomTarget };
-      setHover(-1);
-    }
-    return;
-  }
-  const target = targetAt(event.clientX, event.clientY);
-  state.pointer = {
-    id: event.pointerId, x: event.clientX, y: event.clientY,
-    lastX: event.clientX, lastY: event.clientY,
+  setHover(-1);
+}
+function makePointer(id, x, y, touch, target, dragged = false) {
+  return {
+    id, x, y, touch, lastX: x, lastY: y,
     yaw: state.yaw, pitch: state.pitch, time: performance.now(), target,
     repo: target >= 0 ? repoKey(state.repos[target]) : null,
-    dragged: false,
+    dragged,
   };
-});
-
-canvas.addEventListener('pointermove', (event) => {
-  const point = { x: event.clientX, y: event.clientY };
-  if (event.pointerType === 'mouse') state.mouse = point;
-  if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, point);
+}
+function beginGesture(id, x, y, touch) {
+  activePointers.set(id, { x, y, touch });
+  state.returning = false;
+  state.cameraGoal = null;
+  state.vx = state.vy = 0;
+  if (touch) {
+    state.mouse = null;
+    setHover(-1);
+  }
+  if (activePointers.size > 1) {
+    rebasePinch();
+    return;
+  }
+  state.pointer = makePointer(id, x, y, touch, targetAt(x, y, touch));
+}
+function moveGesture(id, x, y) {
+  const point = activePointers.get(id);
+  if (!point) return;
+  point.x = x;
+  point.y = y;
   if (state.pinch && activePointers.size >= 2) {
     changeZoom(state.pinch.zoom * pinchDistance() / state.pinch.distance);
     return;
   }
   const p = state.pointer;
-  if (!p || p.id !== event.pointerId) {
-    if (event.pointerType === 'mouse' && !state.pinch) setHover(targetAt(point.x, point.y));
-    return;
-  }
-  const dx = point.x - p.x;
-  const dy = point.y - p.y;
-  if (Math.hypot(dx, dy) > 6) p.dragged = true;
+  if (!p || p.id !== id) return;
+  const dx = x - p.x;
+  const dy = y - p.y;
+  if (Math.hypot(dx, dy) > (p.touch ? 9 : 6)) p.dragged = true;
   if (!state.revealed || !p.dragged) return;
   canvas.classList.add('grabbing');
   setHover(-1);
   const now = performance.now();
   const dt = Math.max(8, now - p.time) / 1000;
-  state.vx = clamp((point.x - p.lastX) * rotateSensitivity / dt, -3, 3);
-  state.vy = clamp((point.y - p.lastY) * rotateSensitivity / dt, -3, 3);
-  state.yaw = p.yaw + dx * rotateSensitivity;
-  state.pitch = clamp(p.pitch + dy * rotateSensitivity, -pitchLimit, pitchLimit);
-  p.lastX = point.x;
-  p.lastY = point.y;
+  const sensitivity = p.touch ? 0.0037 : 0.005;
+  // На телефоне камера сразу останавливается после отпускания пальца.
+  state.vx = p.touch ? 0 : clamp((x - p.lastX) * sensitivity / dt, -3, 3);
+  state.vy = p.touch ? 0 : clamp((y - p.lastY) * sensitivity / dt, -3, 3);
+  state.yaw = p.yaw + dx * sensitivity;
+  state.pitch = clamp(p.pitch + dy * sensitivity, -pitchLimit, pitchLimit);
+  p.lastX = x;
+  p.lastY = y;
   p.time = now;
   invalidateScene();
-});
-
-function endPointer(event, cancelled = false) {
-  activePointers.delete(event.pointerId);
+}
+function cancelGestures() {
+  activePointers.clear();
+  state.pointer = state.pinch = null;
+  state.mouse = null;
+  state.vx = state.vy = 0;
+  canvas.classList.remove('grabbing');
+  setHover(-1);
+}
+function endGesture(id, cancelled = false) {
+  if (!activePointers.has(id)) return;
+  if (cancelled) {
+    cancelGestures();
+    return;
+  }
+  activePointers.delete(id);
   if (state.pinch) {
-    if (!activePointers.size) state.pinch = null;
+    if (activePointers.size >= 2) {
+      rebasePinch();
+      return;
+    }
+    state.pinch = null;
+    if (activePointers.size === 1 && state.revealed) {
+      const [remainingId, point] = activePointers.entries().next().value;
+      // После щипка можно продолжить вращение одним пальцем без случайного открытия карточки.
+      state.pointer = makePointer(remainingId, point.x, point.y, point.touch, -1, true);
+    } else {
+      state.pointer = null;
+      canvas.classList.remove('grabbing');
+    }
     return;
   }
   const p = state.pointer;
-  if (!p || p.id !== event.pointerId) return;
+  if (!p || p.id !== id) return;
   state.pointer = null;
   canvas.classList.remove('grabbing');
-  if (cancelled || p.dragged) {
-    if (cancelled || performance.now() - p.time > 100 || reducedMotion.matches) state.vx = state.vy = 0;
+  if (p.dragged) {
+    if (p.touch || performance.now() - p.time > 100 || reducedMotion.matches) state.vx = state.vy = 0;
     return;
   }
   if (p.target === -2) {
@@ -1533,9 +1624,102 @@ function endPointer(event, cancelled = false) {
     if (index >= 0) openRepo(index);
   }
 }
-canvas.addEventListener('pointerup', (event) => endPointer(event));
-canvas.addEventListener('pointercancel', (event) => endPointer(event, true));
-canvas.addEventListener('lostpointercapture', (event) => endPointer(event, true));
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || event.pointerType === 'touch' && useTouchEvents) return;
+  canvas.setPointerCapture(event.pointerId);
+  beginGesture(event.pointerId, event.clientX, event.clientY, event.pointerType === 'touch');
+});
+canvas.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch' && useTouchEvents) return;
+  if (event.pointerType === 'mouse') {
+    state.mouse = {x: event.clientX, y: event.clientY};
+    if (!activePointers.has(event.pointerId)) setHover(targetAt(event.clientX, event.clientY));
+  }
+  moveGesture(event.pointerId, event.clientX, event.clientY);
+});
+canvas.addEventListener('pointerup', (event) => {
+  if (event.pointerType === 'touch' && useTouchEvents) return;
+  moveGesture(event.pointerId, event.clientX, event.clientY);
+  endGesture(event.pointerId);
+});
+canvas.addEventListener('pointercancel', (event) => endGesture(event.pointerId, true));
+canvas.addEventListener('lostpointercapture', (event) => endGesture(event.pointerId, true));
+
+if (useTouchEvents) {
+  // iOS/WebKit должен получить явную отмену нативного скролла в начале касания.
+  const touchOptions = { passive: false };
+  canvas.addEventListener('touchstart', (event) => {
+    if (event.cancelable) event.preventDefault();
+    for (const touch of Array.from(event.changedTouches)) beginGesture(`touch:${touch.identifier}`, touch.clientX, touch.clientY, true);
+  }, touchOptions);
+  canvas.addEventListener('touchmove', (event) => {
+    if (event.cancelable) event.preventDefault();
+    for (const touch of Array.from(event.changedTouches)) moveGesture(`touch:${touch.identifier}`, touch.clientX, touch.clientY);
+  }, touchOptions);
+  canvas.addEventListener('touchend', (event) => {
+    if (event.cancelable) event.preventDefault();
+    for (const touch of Array.from(event.changedTouches)) moveGesture(`touch:${touch.identifier}`, touch.clientX, touch.clientY);
+    for (const touch of Array.from(event.changedTouches)) endGesture(`touch:${touch.identifier}`);
+  }, touchOptions);
+  canvas.addEventListener('touchcancel', (event) => {
+    if (event.cancelable) event.preventDefault();
+    cancelGestures();
+  }, touchOptions);
+}
+window.addEventListener('blur', cancelGestures);
+
+// Кнопки позволяют управлять видом даже во встроенном браузере с собственными свайпами.
+function applyCameraAction(action) {
+  if (!state.revealed || panel.open) return;
+  cancelGestures();
+  if (action === 'reset') { resetCamera(); return; }
+  if (action === 'zoomIn' || action === 'zoomOut') {
+    changeZoom(state.zoomTarget * (action === 'zoomIn' ? 1.18 : 1 / 1.18));
+    return;
+  }
+  const goal = state.cameraGoal || {yaw: state.yaw, pitch: state.pitch};
+  const turn = 0.24;
+  state.returning = false;
+  if (action === 'left') goal.yaw -= turn;
+  if (action === 'right') goal.yaw += turn;
+  if (action === 'up') goal.pitch = clamp(goal.pitch - turn, -pitchLimit, pitchLimit);
+  if (action === 'down') goal.pitch = clamp(goal.pitch + turn, -pitchLimit, pitchLimit);
+  state.cameraGoal = goal;
+  invalidateScene();
+}
+// Удержание стрелки или масштаба повторяет шаги, одиночное касание выполняет один шаг.
+for (const button of $('touch-controls').querySelectorAll('[data-camera]')) {
+  const action = button.dataset.camera;
+  let holdTimer = null;
+  let repeatTimer = null;
+  let repeated = false;
+  function stopHold() {
+    clearTimeout(holdTimer);
+    clearInterval(repeatTimer);
+    holdTimer = repeatTimer = null;
+  }
+  function cancelHold() { stopHold(); repeated = false; }
+  button.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || action === 'reset') return;
+    cancelHold();
+    button.setPointerCapture(event.pointerId);
+    holdTimer = setTimeout(() => {
+      repeated = true;
+      applyCameraAction(action);
+      repeatTimer = setInterval(() => applyCameraAction(action), 140);
+    }, 350);
+  });
+  button.addEventListener('pointerup', stopHold);
+  button.addEventListener('pointercancel', cancelHold);
+  button.addEventListener('lostpointercapture', stopHold);
+  window.addEventListener('blur', cancelHold);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelHold(); });
+  button.addEventListener('click', () => {
+    if (repeated) { repeated = false; return; }
+    applyCameraAction(action);
+  });
+}
 canvas.addEventListener('pointerleave', () => {
   state.mouse = null;
   setHover(-1);
@@ -1557,6 +1741,11 @@ canvas.addEventListener('keydown', (event) => {
   }
   if (!state.revealed) return;
   const turn = 0.12;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Home'].includes(event.key)) {
+    state.cameraGoal = null;
+    state.returning = false;
+    state.vx = state.vy = 0;
+  }
   switch (event.key) {
     case 'ArrowLeft': state.yaw -= turn; break;
     case 'ArrowRight': state.yaw += turn; break;
@@ -1596,13 +1785,25 @@ function frame(now) {
     if (!instant && !panel.open) {
       for (let index = 0; index < state.stars.length; index++) {
         const star = state.stars[index];
-        const targetSpeed = index === state.hovered || state.pointer?.target === index ? 0.015 : 1;
+        const touching = state.pointer?.touch || state.pinch;
+        const targetSpeed = touching || index === state.hovered || state.pointer?.target === index ? 0.015 : 1;
         star.speed += (targetSpeed - star.speed) * Math.min(1, dt * 10);
-        star.angle = (star.angle + 0.075 / (1 + Math.sqrt(star.slot) * 0.18) * star.speed * dt) % (2 * Math.PI);
+        star.angle = (star.angle + (state.mobile ? 0.033 : 0.075) / (1 + Math.sqrt(star.slot) * 0.18) * star.speed * dt) % (2 * Math.PI);
       }
     }
   }
-  if (state.returning) {
+  if (state.cameraGoal) {
+    const goal = state.cameraGoal;
+    const factor = instant ? 1 : 1 - Math.exp(-dt * 11);
+    state.yaw += (goal.yaw - state.yaw) * factor;
+    state.pitch += (goal.pitch - state.pitch) * factor;
+    state.redraw = true;
+    if (Math.hypot(goal.yaw - state.yaw, goal.pitch - state.pitch) < 0.002) {
+      state.yaw = goal.yaw;
+      state.pitch = goal.pitch;
+      state.cameraGoal = null;
+    }
+  } else if (state.returning) {
     const factor = instant ? 1 : 1 - Math.exp(-dt * 7);
     state.yaw *= 1 - factor;
     state.pitch *= 1 - factor;
@@ -1629,20 +1830,23 @@ function renderScene(now, instant) {
   state.hits = renderer.draw({
     cx: state.cx, cy: state.cy, progress: state.progress, stars: state.stars,
     hovered: state.hovered, time: instant ? 0 : now / 1000,
-    yaw: state.yaw, pitch: state.pitch, zoom: state.zoom,
+    yaw: state.yaw, pitch: state.pitch, zoom: state.zoom, mobile: state.mobile,
   }) || [];
   if (state.mouse && !state.pointer && !state.pinch && !panel.open) setHover(targetAt(state.mouse.x, state.mouse.y));
   updateTooltip();
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pauseScene();
-  else {
+  if (document.hidden) {
+    cancelGestures();
+    pauseScene();
+  } else {
     lastTime = performance.now();
     invalidateScene();
   }
 });
 reducedMotion.addEventListener('change', () => { invalidateScene(); });
+mobileLayout.addEventListener('change', () => { updateTouchControls(); invalidateScene(); });
 applyLanguage();
 if (returningVisitor) reveal(true);
 scheduleFrame();
