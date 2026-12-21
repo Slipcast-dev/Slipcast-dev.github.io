@@ -8,9 +8,9 @@
   <title>Галактика разработчика</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="assets/deep-space.jpg" as="image" type="image/jpeg">
-  <link rel="stylesheet" href="style.css?v=20261221-gestures">
+  <link rel="stylesheet" href="style.css?v=20261221-nebula">
   <script defer src="repo-descriptions.js"></script>
-  <script defer src="app.js?v=20261221-gestures"></script>
+  <script defer src="app.js?v=20261221-nebula"></script>
 </head>
 <body>
   <main id="universe" data-aria="universe" aria-label="Орбитальная система проектов">
@@ -28,6 +28,32 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg>
       </button>
     </nav>
+    <section class="faq" id="faq">
+      <div class="faq-content" id="faq-content" role="region" aria-labelledby="faq-toggle" inert>
+        <div class="faq-item">
+          <span class="faq-symbol faq-symbol-star" aria-hidden="true">✦</span>
+          <div>
+            <h2 data-text="faqStarTitle">Звёзды</h2>
+            <p data-text="faqStarText">Каждая звезда представляет один публичный репозиторий на GitHub. Нажмите на неё, чтобы узнать о проекте.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <span class="faq-symbol faq-symbol-sun" aria-hidden="true">☉</span>
+          <div>
+            <h2 data-text="faqSunTitle">Солнце</h2>
+            <p data-text="faqSunText">Солнце в центре галактики представляет разработчика. Нажмите на него, чтобы открыть профиль.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <span class="faq-symbol faq-symbol-size" aria-hidden="true">✧</span>
+          <div>
+            <h2 data-text="faqSizeTitle">Размер звёзд</h2>
+            <p data-text="faqSizeText">Чем больше звёзд получил репозиторий на GitHub, тем крупнее его звезда в галактике.</p>
+          </div>
+        </div>
+      </div>
+      <button id="faq-toggle" class="faq-toggle" type="button" aria-expanded="false" aria-controls="faq-content"><span>FAQ</span><span class="faq-chevron" aria-hidden="true"></span></button>
+    </section>
     <div id="tooltip" class="tooltip" role="status" hidden><span id="tooltip-name"></span><span id="tooltip-stars"></span></div>
     <div id="keyboard-repos" data-aria="repositories" class="keyboard-repos" hidden aria-label="Репозитории"></div>
     <div id="announcement" class="sr-only" aria-live="polite"></div>

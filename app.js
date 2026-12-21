@@ -28,6 +28,9 @@ const TRANSLATIONS = {
     intro: 'Спиральная галактика. Нажмите Enter или кликните по галактике, чтобы открыть звёзды.',
     scene: 'Галактика репозиториев. Перетаскивание или стрелки — вращение камеры, колесо или плюс и минус — масштаб, Home — исходный вид, Enter — профиль.',
     repositories: 'Репозитории', close: 'Закрыть',
+    faqStarTitle: 'Звёзды — репозитории', faqStarText: 'Каждая звезда представляет один публичный проект на GitHub. Нажмите на звезду, чтобы открыть карточку проекта. Новые репозитории автоматически появляются в галактике.',
+    faqSunTitle: 'Солнце — разработчик', faqSunText: 'Центральное солнце представляет автора галактики. Нажмите на него, чтобы узнать обо мне, моём стеке и способах связи.',
+    faqSizeTitle: 'Размер звёзд', faqSizeText: 'Чем больше звёздочек на GitHub у проекта, тем крупнее его звезда. Фиолетовая звезда MindNotes выделена отдельно.',
     developer: 'Разработчик · Открытый код', stack: 'Стек',
     githubOpen: 'Открыть на GitHub', telegramWrite: 'Написать в Telegram',
     stars: 'Звёзды', forks: 'Форки', updated: 'Обновлено', clone: 'Клонирование',
@@ -60,6 +63,9 @@ const TRANSLATIONS = {
     intro: 'Spiral galaxy. Press Enter or click the galaxy to reveal the stars.',
     scene: 'Repository galaxy. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, Home to reset, Enter for the profile.',
     repositories: 'Repositories', close: 'Close',
+    faqStarTitle: 'Stars are repositories', faqStarText: 'Each star represents one public project on GitHub. Select a star to open its project card. New repositories appear in the galaxy automatically.',
+    faqSunTitle: 'The Sun is the developer', faqSunText: 'The central Sun represents the creator of the galaxy. Select it to learn about me, my tech stack and how to get in touch.',
+    faqSizeTitle: 'Star sizes', faqSizeText: 'The more GitHub stars a project receives, the larger its star becomes. The purple MindNotes star has its own distinctive appearance.',
     developer: 'Developer · Open source', stack: 'Tech stack',
     githubOpen: 'Open on GitHub', telegramWrite: 'Message on Telegram',
     stars: 'Stars', forks: 'Forks', updated: 'Updated', clone: 'Clone',
@@ -161,6 +167,7 @@ class CosmicRenderer {
     this.starSprites = this.spectralColors.map((color, index) => this.makeStar(color, index));
     this.mindNotesSprite = this.makeStar([143, 47, 237], 7, true);
     this.corona = this.makeCorona();
+    this.nebula = null;
     this.galaxyStart = null;
     this.basisCache = new Map();
     this.orbits = Array.from({ length: 36 }, (_, slot) => this.makeOrbit(slot));
@@ -253,7 +260,7 @@ class CosmicRenderer {
     this.scale = Math.min(width / 790, height / 690, 1.4);
     this.baseSunRadius = Math.max(23, this.scale * 61);
     this.sunRadius = this.baseSunRadius;
-    this.entryRadius = Math.max(76, Math.min(width, height) * 0.40);
+    this.entryRadius = Math.max(76, Math.min(width, height) * 0.43);
     if (this.backgroundContext) {
       this.backgroundCanvas.width = this.canvas.width;
       this.backgroundCanvas.height = this.canvas.height;
@@ -421,8 +428,57 @@ class CosmicRenderer {
     if (time > 0 && this.galaxyStart === null) this.galaxyStart = time;
     const angle = time === 0 ? 0 : (time - this.galaxyStart) * 0.022;
     ctx.translate(cx, cy);
+    ctx.scale(1.12, 1);
     ctx.rotate(angle);
     ctx.drawImage(image, -r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  entryHit(x, y, cx, cy) {
+    return Math.hypot((x - cx) / 1.12, y - cy) <= this.entryRadius;
+  }
+
+  /** Текстура газового облака создаётся однократно при первом приближении. */
+  makeNebula() {
+    const width = 360, height = 240;
+    const image = this.buffer(width, height), ctx = image.getContext('2d');
+    const pixels = ctx.createImageData(width, height);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const u = (x + 0.5) / width * 2 - 1, v = (y + 0.5) / height * 2 - 1;
+      const edge = Math.max(0, 1 - u * u - v * v);
+      if (!edge) continue;
+      const warp = this.fbm(u * 3, v * 3, 123, 3);
+      const gas = this.fbm(u * 5 + warp * 2.4, v * 5 - warp * 1.8, 47, 4);
+      const dust = this.fbm(u * 18 + warp, v * 18, 81, 3);
+      const band = Math.exp(-((v - 0.3 * Math.sin(u * 4) - 0.25 * u) ** 2) * 3.8);
+      const density = Math.max(0, gas - 0.22) ** 1.5 * (0.5 + dust) * band * edge;
+      const tint = this.noise(u * 3, v * 3, 99);
+      const k = (y * width + x) * 4;
+      pixels.data[k] = 82 + tint * 82;
+      pixels.data[k + 1] = 105 + tint * 25;
+      pixels.data[k + 2] = 168 + tint * 57;
+      pixels.data[k + 3] = Math.min(255, density * 460);
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return image;
+  }
+
+  drawNebula(cx, cy, progress, yaw, pitch, zoom) {
+    // При приближении облако разрастается, проходит мимо камеры и растворяется.
+    const approach = Math.max(0, Math.min(1, (zoom - 1.04) / 0.7));
+    const departure = Math.max(0, Math.min(1, (zoom - 2.25) / 0.75));
+    const opacity = approach * approach * (1 - departure * 0.7) * progress;
+    if (opacity < 0.012) return;
+    this.nebula ??= this.makeNebula();
+    const ctx = this.ctx;
+    const size = Math.max(this.width, this.height) * (0.8 + zoom * 0.52);
+    const x = cx + (zoom - 1.6) * this.width * 0.26 - Math.sin(yaw) * this.width * 0.16;
+    const y = cy - Math.sin(pitch) * this.height * 0.14;
+    ctx.save();
+    ctx.globalAlpha = opacity * 0.86;
+    ctx.translate(x, y);
+    ctx.rotate(-0.27 + Math.sin(yaw) * 0.15);
+    ctx.drawImage(this.nebula, -size / 2, -size / 3, size, size * 2 / 3);
     ctx.restore();
   }
 
@@ -519,7 +575,7 @@ class CosmicRenderer {
     const rotate = (v) => {
       const x = v[0] * cosYaw + v[2] * sinYaw;
       const z = -v[0] * sinYaw + v[2] * cosYaw;
-      return [x * scale, (v[1] * cosPitch - z * sinPitch) * scale,
+      return [x * scale * 1.12, (v[1] * cosPitch - z * sinPitch) * scale,
         (v[1] * sinPitch + z * cosPitch) * scale];
     };
     return { a: rotate(orbit.a), b: rotate(orbit.b), radius: orbit.radius };
@@ -574,13 +630,19 @@ class CosmicRenderer {
     return image;
   }
 
-  drawSun(cx, cy, time, progress) {
+  drawSun(cx, cy, time, progress, highlighted) {
     const ctx = this.ctx, r = this.sunRadius;
     ctx.drawImage(this.corona, cx - r * 2.8, cy - r * 2.8, r * 5.6, r * 5.6);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(time * 0.011);
     ctx.drawImage(this.sun, -r, -r, r * 2, r * 2);
+    if (highlighted) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha *= 0.32;
+      ctx.drawImage(this.sun, -r, -r, r * 2, r * 2);
+      ctx.drawImage(this.corona, -r * 3.1, -r * 3.1, r * 6.2, r * 6.2);
+    }
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,174,62,0.72)';
     ctx.lineWidth = 0.7;
@@ -604,6 +666,13 @@ class CosmicRenderer {
     ctx.globalAlpha = Math.min(1, progress * 1.5) * alpha;
     ctx.drawImage(mindNotes ? this.mindNotesSprite : this.starSprites[spectrum], x - size / 2, y - size / 2, size, size);
     if (hovered === index) {
+      if (!mindNotes) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha *= 0.38;
+        ctx.drawImage(this.starSprites[spectrum], x - size / 2, y - size / 2, size, size);
+        ctx.restore();
+      }
       ctx.strokeStyle = mindNotes ? 'rgba(215,167,255,.94)' : 'rgba(198,224,255,.86)';
       ctx.lineWidth = 1.05;
       ctx.beginPath(); ctx.arc(x, y, r + 5, 0, Math.PI * 2); ctx.stroke();
@@ -629,9 +698,9 @@ class CosmicRenderer {
       this.basisUnit = unit;
     }
     const bases = new Map();
-    const sizes = [11, 7.5, 14, 10, 8, 9, 12];
     const crowd = Math.max(0.25, Math.min(1, (17 / Math.max(1, stars.length)) ** 0.38));
     const positions = [];
+    this.drawNebula(cx, cy, progress, yaw, pitch, zoom);
     for (let index = 0; index < stars.length; index++) {
       const star = stars[index], slot = star.slot ?? index, plane = slot % this.orbits.length;
       let basis = bases.get(plane);
@@ -653,7 +722,9 @@ class CosmicRenderer {
       const z = (a[2] * c + b[2] * s) * pop;
       const perspective = 1 + 0.16 * z / Math.max(1, basis.radius * this.scale * zoom);
       const mindNotes = star.mindNotes === true;
-      const baseRadius = mindNotes ? 23 : sizes[slot % sizes.length] * (mobile ? 1.3 : 1);
+      const githubStars = Math.max(0, Number(star.githubStars) || 0);
+      const popularity = Math.log1p(githubStars);
+      const baseRadius = mindNotes ? 23 : (13 + 12 * popularity / (popularity + 3)) * (mobile ? 1.3 : 1);
       const r = Math.max(2.4, baseRadius * Math.max(0.56, this.scale) * zoom * crowd * perspective)
         * Math.min(1, progress * 1.45) * pop;
       if (x + r * 3.2 < 0 || y + r * 3.2 < 0 || x - r * 3.2 > this.width || y - r * 3.2 > this.height) continue;
@@ -665,7 +736,7 @@ class CosmicRenderer {
     for (const point of positions) if (point.z < 0) this.drawStar(point, progress, hovered);
     ctx.save();
     ctx.globalAlpha = Math.min(1, progress * 1.5);
-    this.drawSun(cx, cy, time, progress);
+    this.drawSun(cx, cy, time, progress, hovered === -2);
     ctx.restore();
     for (const [plane, basis] of bases) this.drawArc(basis, true, progress, cx, cy, plane === highlighted, bases.size);
     for (const point of positions) if (point.z >= 0) this.drawStar(point, progress, hovered);
@@ -955,6 +1026,7 @@ function replaceRepos(repos) {
     const existing = previous.get(repoKey(repo));
     if (existing) {
       existing.mindNotes = isMindNotes(repo);
+      existing.githubStars = repo.stars;
       return existing;
     }
     while (occupied.has(freeSlot)) freeSlot++;
@@ -962,7 +1034,7 @@ function replaceRepos(repos) {
     occupied.add(slot);
     return {
       angle: defaultAngles[slot] ?? (-0.83 + slot * 2.399963), slot, speed: 1,
-      mindNotes: isMindNotes(repo),
+      mindNotes: isMindNotes(repo), githubStars: repo.stars,
       birth: state.revealed && !reducedMotion.matches ? performance.now() / 1000 : null,
     };
   });
@@ -1460,7 +1532,7 @@ let tooltipIndex = -1;
 let tooltipWidth = 0;
 let tooltipHeight = 0;
 function setHover(target) {
-  const hovered = state.revealed && target >= 0 ? target : -1;
+  const hovered = state.revealed ? target : -1;
   if (state.hovered !== hovered) {
     state.hovered = hovered;
     invalidateScene();
@@ -1775,6 +1847,25 @@ document.addEventListener('visibilitychange', () => {
 });
 reducedMotion.addEventListener('change', () => { invalidateScene(); });
 mobileLayout.addEventListener('change', () => { updateMobileLayout(); invalidateScene(); });
+const faq = $('faq');
+const faqToggle = $('faq-toggle');
+const faqContent = $('faq-content');
+
+function toggleFaq(open) {
+  faqToggle.setAttribute('aria-expanded', String(open));
+  faq.classList.toggle('is-open', open);
+  faqContent.inert = !open;
+}
+
+faqToggle.addEventListener('click', () => toggleFaq(faqToggle.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !panel.open && faqToggle.getAttribute('aria-expanded') === 'true') {
+    toggleFaq(false);
+    faqToggle.focus({preventScroll: true});
+  }
+});
+toggleFaq(false);
+
 applyLanguage();
 if (returningVisitor) reveal(true);
 scheduleFrame();
