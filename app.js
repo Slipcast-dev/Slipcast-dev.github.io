@@ -1,0 +1,1586 @@
+'use strict';
+
+// Настройки владельца сайта. Укажите свои данные и логин GitHub перед публикацией.
+const CONFIG = {
+  name: 'Александр',
+  bio: [
+    'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
+    'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
+    'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
+  ],
+  stack: ['JavaScript', 'Python', 'Swift', 'C++', 'HTML5 Canvas', 'Git'],
+  username: 'Slipcast-dev',
+  excludedRepos: ['Slipcast-dev/Slipcast-dev', 'Slipcast-dev/Slipcast-dev.github.io'],
+  telegramUrl: 'tg://resolve?domain=slipcast666',
+  mainRepo: { name: 'Slipcast-dev', url: 'https://github.com/Slipcast-dev' },
+  // Укажите 'ambient.mp3', чтобы заменить синтезатор локальной зацикленной записью.
+  ambientFile: '',
+};
+
+// Интерфейс переключается без перезагрузки и не зависит от данных GitHub.
+const LANGUAGE_KEY = 'cosmic.galaxy.language.v1';
+const TRANSLATIONS = {
+  ru: {
+    title: 'Галактика разработчика',
+    meta: 'Интерактивная галактика проектов разработчика',
+    universe: 'Галактика проектов разработчика', controls: 'Управление системой',
+    intro: 'Спиральная галактика. Нажмите Enter или кликните по галактике, чтобы открыть звёзды.',
+    scene: 'Галактика репозиториев. Перетаскивание или стрелки — вращение камеры, колесо или плюс и минус — масштаб, Home — исходный вид, Enter — профиль.',
+    desktopHint: 'Вращение мышью · Колесо — масштаб · Двойной клик — сброс',
+    touchHint: 'Свайп — вращение · Щипок — масштаб',
+    repositories: 'Репозитории', close: 'Закрыть',
+    developer: 'Разработчик · Открытый код', stack: 'Стек',
+    githubOpen: 'Открыть на GitHub', telegramWrite: 'Написать в Telegram',
+    stars: 'Звёзды', forks: 'Форки', updated: 'Обновлено', clone: 'Клонирование',
+    copy: 'Копировать команду', copied: 'Команда скопирована',
+    copyManual: 'Команда выделена. Скопируйте её вручную.',
+    repository: 'РЕПОЗИТОРИЙ', demoRepository: 'ДЕМО-РЕПОЗИТОРИЙ',
+    unknownLanguage: 'Язык не указан', noDescription: 'Описание отсутствует.',
+    name: CONFIG.name, bio: CONFIG.bio,
+    soundOn: 'Звук: ВКЛ', soundOff: 'Звук: ВЫКЛ', soundUnavailable: 'Звук недоступен.',
+    audioUnsupported: 'Web Audio не поддерживается этим браузером.',
+    languageLabel: 'Переключить язык на английский', languageNext: 'EN',
+    count: count => `Звёзд: ${formatNumber(count)}`,
+    demo: 'Демо-система', publicRepos: 'Публичные репозитории GitHub',
+    revealed: 'Система звёзд раскрыта.',
+    loading: 'Загрузка', autoSync: 'Автообновление', syncError: 'Ошибка синхронизации',
+    githubNotFound: 'Пользователь GitHub не найден.',
+    githubLimit: retry => `Лимит GitHub API временно исчерпан. Следующая проверка после ${new Date(retry).toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit'})}.`,
+    githubError: status => `GitHub вернул ошибку ${status}.`,
+    invalidLogin: 'Введите корректный логин GitHub.',
+    rateLimited: 'Лимит GitHub API временно исчерпан. Автоматическая проверка будет возобновлена.',
+    invalidCatalog: 'GitHub вернул некорректный каталог.',
+    noRepos: 'Публичных репозиториев пока нет. Автоматическое обновление включено.',
+    newRepos: (added, count) => `Новых звёзд: ${formatNumber(added)}. Всего репозиториев: ${formatNumber(count)}.`,
+    loaded: count => `Загружено: ${formatNumber(count)}. Автоматическое обновление включено.`,
+    timeout: 'Время ожидания GitHub истекло. Повторите запрос.',
+    networkError: 'Не удалось подключиться к GitHub. Проверьте сеть.',
+  },
+  en: {
+    title: 'Developer Galaxy',
+    meta: 'An interactive galaxy of developer projects',
+    universe: 'Developer project galaxy', controls: 'Galaxy controls',
+    intro: 'Spiral galaxy. Press Enter or click the galaxy to reveal the stars.',
+    scene: 'Repository galaxy. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, Home to reset, Enter for the profile.',
+    desktopHint: 'Drag to rotate · Scroll to zoom · Double-click to reset',
+    touchHint: 'Swipe to rotate · Pinch to zoom',
+    repositories: 'Repositories', close: 'Close',
+    developer: 'Developer · Open source', stack: 'Tech stack',
+    githubOpen: 'Open on GitHub', telegramWrite: 'Message on Telegram',
+    stars: 'Stars', forks: 'Forks', updated: 'Updated', clone: 'Clone',
+    copy: 'Copy command', copied: 'Command copied',
+    copyManual: 'Command selected. Copy it manually.',
+    repository: 'REPOSITORY', demoRepository: 'DEMO REPOSITORY',
+    unknownLanguage: 'Language unspecified', noDescription: 'No description available.',
+    name: 'Alexander',
+    bio: [
+      'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
+      'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
+      'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
+    ],
+    soundOn: 'Sound: ON', soundOff: 'Sound: OFF', soundUnavailable: 'Sound is unavailable.',
+    audioUnsupported: 'Web Audio is not supported by this browser.',
+    languageLabel: 'Switch language to Russian', languageNext: 'RU',
+    count: count => `Stars: ${formatNumber(count)}`,
+    demo: 'Demo galaxy', publicRepos: 'Public GitHub repositories',
+    revealed: 'The star system is revealed.',
+    loading: 'Loading', autoSync: 'Auto-sync', syncError: 'Sync error',
+    githubNotFound: 'GitHub user not found.',
+    githubLimit: retry => `GitHub API rate limit reached. Next check after ${new Date(retry).toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit'})}.`,
+    githubError: status => `GitHub returned error ${status}.`,
+    invalidLogin: 'Enter a valid GitHub username.',
+    rateLimited: 'GitHub API rate limit reached. Automatic checks will resume.',
+    invalidCatalog: 'GitHub returned an invalid repository list.',
+    noRepos: 'No public repositories yet. Auto-sync is enabled.',
+    newRepos: (added, count) => `New stars: ${formatNumber(added)}. Total repositories: ${formatNumber(count)}.`,
+    loaded: count => `Loaded: ${formatNumber(count)}. Auto-sync is enabled.`,
+    timeout: 'The GitHub request timed out. Please try again.',
+    networkError: 'Could not connect to GitHub. Check your network.',
+  },
+};
+
+function initialLanguage() {
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_KEY);
+    if (saved === 'ru' || saved === 'en') return saved;
+  } catch { /* Настройка недоступна в приватном режиме. */ }
+  const system = navigator.languages?.[0] || navigator.language || 'en';
+  return system.toLowerCase().split('-')[0] === 'ru' ? 'ru' : 'en';
+}
+
+let language = initialLanguage();
+let sourceStatus = null;
+let syncMessage = null;
+let lastAnnouncement = null;
+let activeRepo = null;
+const locale = () => language === 'ru' ? 'ru-RU' : 'en-US';
+let numberFormat = new Intl.NumberFormat(locale());
+const formatNumber = value => numberFormat.format(value);
+const t = (key, ...args) => {
+  const value = TRANSLATIONS[language][key];
+  return typeof value === 'function' ? value(...args) : value;
+};
+
+class LocalizedError extends Error {
+  constructor(key, ...args) {
+    super(t(key, ...args));
+    this.key = key;
+    this.args = args;
+  }
+}
+
+function translateElements(root) {
+  for (const [attribute, property] of [['data-text', 'textContent'], ['data-aria', 'aria-label'], ['data-title', 'title']]) {
+    root.querySelectorAll(`[${attribute}]`).forEach(element => {
+      const value = t(element.getAttribute(attribute));
+      if (property === 'textContent') element.textContent = value;
+      else element.setAttribute(property, value);
+    });
+  }
+}
+
+class CosmicRenderer {
+  constructor(canvas, backgroundCanvas = null, needsIntro = true) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.backgroundCanvas = backgroundCanvas;
+    this.backgroundContext = backgroundCanvas?.getContext('2d', { alpha: false }) || null;
+    this.seed = 12871;
+    this.photoBackground = null;
+    this.photoGalaxy = null;
+    this.onAssetReady = null;
+    this.loadAsset('assets/deep-space.jpg', (image) => {
+      this.photoBackground = image;
+      if (this.width && this.height) this.paintBackground();
+      this.onAssetReady?.();
+    });
+    if (needsIntro) {
+      this.loadAsset('assets/galaxy.webp', (image) => {
+        this.photoGalaxy = this.prepareGalaxyPhoto(image);
+        this.onAssetReady?.();
+      });
+    }
+    this.sun = this.makeSun();
+    this.galaxy = needsIntro ? this.makeGalaxy() : null;
+    // Кеш спектральных классов: каждая звезда рисуется одной текстурой.
+    this.spectralColors = [
+      [118, 183, 255], [255, 111, 81], [255, 212, 135],
+      [171, 222, 255], [255, 154, 76], [249, 240, 200], [132, 163, 255],
+    ];
+    this.starSprites = this.spectralColors.map((color, index) => this.makeStar(color, index));
+    this.mindNotesSprite = this.makeStar([143, 47, 237], 7, true);
+    this.corona = this.makeCorona();
+    this.galaxyStart = null;
+    this.basisCache = new Map();
+    this.orbits = Array.from({ length: 36 }, (_, slot) => this.makeOrbit(slot));
+    this.scale = 1;
+    this.sunRadius = 65;
+  }
+
+  /** Подготавливаем локальные изображения асинхронно, не блокируя интерфейс. */
+  loadAsset(url, onReady) {
+    if (typeof Image === 'undefined') return;
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = async () => {
+      try { if (image.decode) await image.decode(); } catch { /* Уже загруженное изображение пригодно для Canvas. */ }
+      if (image.naturalWidth > 0 && image.naturalHeight > 0) onReady(image);
+    };
+    image.onerror = () => {}; // Процедурные резервные изображения уже доступны.
+    image.src = url;
+  }
+
+  /** Ограничиваем размер спрайта и мягко растворяем края в прозрачности. */
+  prepareGalaxyPhoto(image) {
+    const side = Math.min(1440, Math.max(image.naturalWidth, image.naturalHeight));
+    const result = this.buffer(side, side);
+    const ctx = result.getContext('2d');
+    const scale = side / Math.max(image.naturalWidth, image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    ctx.drawImage(image, (side - w) / 2, (side - h) / 2, w, h);
+    const radius = side / 2;
+    const mask = ctx.createRadialGradient(radius, radius, radius * 0.86, radius, radius, radius);
+    mask.addColorStop(0, 'rgba(255,255,255,1)');
+    mask.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, side, side);
+    return result;
+  }
+
+  random() {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 4294967296;
+  }
+
+  buffer(width, height) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+
+  hash(x, y, seed = 0) {
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+
+  noise(x, y, seed = 0) {
+    const i = Math.floor(x), j = Math.floor(y);
+    const u = x - i, v = y - j;
+    const a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+    const l = this.hash(i, j, seed) * (1 - a) + this.hash(i + 1, j, seed) * a;
+    const r = this.hash(i, j + 1, seed) * (1 - a) + this.hash(i + 1, j + 1, seed) * a;
+    return l * (1 - b) + r * b;
+  }
+
+  fbm(x, y, seed = 0, octaves = 5) {
+    let result = 0, amplitude = 0.52, total = 0;
+    for (let i = 0; i < octaves; i++) {
+      result += this.noise(x, y, seed + i * 31) * amplitude;
+      total += amplitude;
+      x *= 2.09;
+      y *= 2.09;
+      amplitude *= 0.49;
+    }
+    return result / total;
+  }
+
+  blend(a, b, t) {
+    t = Math.max(0, Math.min(1, t));
+    return a.map((value, i) => value + (b[i] - value) * t);
+  }
+
+  resize(width, height, dpr = 1) {
+    this.width = width;
+    this.height = height;
+    this.dpr = dpr;
+    this.canvas.width = Math.round(width * dpr);
+    this.canvas.height = Math.round(height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.scale = Math.min(width / 790, height / 690, 1.4);
+    this.baseSunRadius = Math.max(23, this.scale * 61);
+    this.sunRadius = this.baseSunRadius;
+    this.entryRadius = Math.max(76, Math.min(width, height) * 0.40);
+    if (this.backgroundContext) {
+      this.backgroundCanvas.width = this.canvas.width;
+      this.backgroundCanvas.height = this.canvas.height;
+      this.backgroundContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    this.paintBackground();
+  }
+
+  /** Полноэкранное изображение с кадрированием cover. Фон обновляется лишь при resize/загрузке. */
+  paintBackground() {
+    const { width, height } = this;
+    const photo = this.photoBackground;
+    if (!photo) {
+      const fallback = this.makeBackground(width, height);
+      if (this.backgroundContext) {
+        this.backgroundContext.drawImage(fallback, 0, 0, width, height);
+        this.background = null;
+      } else this.background = fallback;
+      return;
+    }
+    const target = this.backgroundContext || this.buffer(Math.ceil(width), Math.ceil(height)).getContext('2d');
+    // Поворот широкого кадра на вертикальном экране сохраняет туманности в поле зрения.
+    const portrait = height > width * 1.1;
+    const renderWidth = portrait ? height : width;
+    const renderHeight = portrait ? width : height;
+    const scale = Math.max(renderWidth / photo.naturalWidth, renderHeight / photo.naturalHeight);
+    const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+    target.fillStyle = '#020306';
+    target.fillRect(0, 0, width, height);
+    target.save();
+    target.translate(width / 2, height / 2);
+    if (portrait) target.rotate(Math.PI / 2);
+    target.drawImage(photo, -w / 2, -h / 2, w, h);
+    target.restore();
+    // Нейтральная затемняющая вуаль сохраняет контраст звёзд и интерфейса.
+    target.fillStyle = 'rgba(1,3,8,0.06)';
+    target.fillRect(0, 0, width, height);
+    if (!this.backgroundContext) this.background = target.canvas;
+  }
+
+  makeBackground(width, height) {
+    const canvas = this.buffer(Math.ceil(width), Math.ceil(height));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#020306';
+    ctx.fillRect(0, 0, width, height);
+    // Облака газа, поглощающая пыль и звёздные скопления из многомасштабного шума.
+    const grain = this.buffer(750, Math.max(240, Math.min(800, Math.round(750 * height / Math.max(1, width)))));
+    const g = grain.getContext('2d');
+    const pixels = g.createImageData(grain.width, grain.height);
+    const aspect = width / Math.max(height, 1);
+    for (let y = 0; y < grain.height; y++) {
+      for (let x = 0; x < grain.width; x++) {
+        const u = x / grain.width, v = y / grain.height;
+        const X = u * Math.min(aspect, 2.5), Y = v;
+        const bend = 0.14 + u * 0.72 + Math.sin(u * 5) * 0.11;
+        const band = Math.exp(-Math.pow(v - bend, 2) * 20);
+        const dx = this.fbm(X * 3.4, Y * 3.4, 57, 3);
+        const dy = this.fbm(X * 2.9, Y * 2.9, 18, 3);
+        const gas = this.fbm(X * 4.8 + dx * 1.8, Y * 4.8 + dy * 1.8, 37, 5);
+        const dust = this.fbm(X * 12 + dy * 2.1, Y * 12 + dx * 2.1, 80, 5);
+        const filament = Math.pow(1 - Math.min(1, Math.abs(dust - 0.52) * 5.0), 2.5);
+        const emission = Math.pow(Math.max(0, gas - 0.24) * 1.8, 2.2) * band * (0.34 + filament * 0.8);
+        const extinction = Math.max(0.12, 1 - Math.pow(Math.max(0, 0.58 - dust) * 2.4, 1.6) * 1.45);
+        const wave = this.noise(X * 2.4 + 0.7, Y * 4, 31);
+        const cool = emission * extinction * (0.45 + wave * 0.72);
+        const warm = emission * extinction * Math.max(0, (1 - wave) * 1.4 - 0.32);
+        const vignette = 0.67 + Math.max(0, 1 - Math.hypot(u - .5, v - .5) * 1.6) * .33;
+        const k = (y * grain.width + x) * 4;
+        pixels.data[k] = (2 + cool * 73 + warm * 134) * vignette;
+        pixels.data[k + 1] = (3 + cool * 109 + warm * 50) * vignette;
+        pixels.data[k + 2] = (7 + cool * 173 + warm * 86) * vignette;
+        pixels.data[k + 3] = 255;
+      }
+    }
+    g.putImageData(pixels, 0, 0);
+    ctx.drawImage(grain, 0, 0, width, height);
+    this.seed = 11338;
+    const count = Math.min(10500, Math.max(1700, width * height / 190));
+    for (let i = 0; i < count; i++) {
+      const x = this.random() * width, y = this.random() * height;
+      const band = Math.exp(-Math.pow(y / height - (0.13 + x / width * 0.68), 2) * 42);
+      const chance = this.random();
+      if (chance > 0.65 + band * 0.35) continue;
+      const bright = this.random();
+      const radius = 0.12 + bright ** 10 * 1.25;
+      const alpha = 0.10 + bright ** 4 * 0.78;
+      const palette = ['184,207,255','225,230,248','255,221,177','169,190,231'];
+      const color = palette[Math.floor(this.random() * palette.length)];
+      if (bright > 0.995) {
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 5);
+        glow.addColorStop(0, `rgba(${color},${alpha * 0.38})`);
+        glow.addColorStop(1, `rgba(${color},0)`);
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - radius * 5, y - radius * 5, radius * 10, radius * 10);
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${color},${alpha})`;
+      ctx.fill();
+    }
+    return canvas;
+  }
+
+  /** Спиральная галактика: свет звёздных рукавов, пылевые полосы и плотное ядро. */
+  makeGalaxy() {
+    const side = 640;
+    const image = this.buffer(side, side), ctx = image.getContext('2d');
+    const pixels = ctx.createImageData(side, side);
+    const angle = -0.35, c = Math.cos(angle), s = Math.sin(angle);
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+      const dx = (x + 0.5) / side * 2 - 1, dy = (y + 0.5) / side * 2 - 1;
+      const X = dx * c + dy * s, Y = (-dx * s + dy * c) * 1.65;
+      const r = Math.hypot(X, Y);
+      if (r > 1) continue;
+      const phi = Math.atan2(Y, X);
+      const rough = this.fbm(X * 6, Y * 6, 44, 4);
+      const detail = this.fbm(X * 24, Y * 24, 87, 4);
+      const warp = (rough - 0.5) * 0.8;
+      const armPhase = 2 * (phi + 1.92 * Math.log(r + 0.10) + warp);
+      const arm = Math.exp(-(1 - Math.cos(armPhase)) * (4.9 + r * 2.7));
+      const branch = Math.exp(-(1 - Math.cos(armPhase + Math.sin(phi * 3) * 0.55 + 0.7)) * 6.5) * 0.4;
+      const lane = Math.exp(-(1 - Math.cos(armPhase - 0.65)) * 7.5);
+      const taper = Math.max(0, 1 - r) ** 1.2;
+      const haze = Math.exp(-r * 5.5) * 0.32;
+      const nucleus = Math.exp(-(r ** 1.15) * 13) * 2.1;
+      const spiral = (arm + branch) * taper * (0.24 + rough * 1.28) * (0.32 + detail * 0.75);
+      const dust = (0.94 - lane * 0.63) * (0.58 + detail * 0.57);
+      const clump = Math.max(0, detail - 0.55) * 1.6 * arm * taper;
+      const red = nucleus * 250 + haze * 186 + spiral * (82 + rough * 44) * dust + clump * 117;
+      const green = nucleus * 206 + haze * 157 + spiral * (105 + rough * 41) * dust + clump * 49;
+      const blue = nucleus * 150 + haze * 179 + spiral * (159 + rough * 54) * dust + clump * 105;
+      const k = (y * side + x) * 4;
+      const brightness = Math.max(red, green, blue);
+      const opacity = Math.min(1, brightness / 165);
+      if (opacity > 0.003) {
+        pixels.data[k] = red / opacity; pixels.data[k + 1] = green / opacity;
+        pixels.data[k + 2] = blue / opacity; pixels.data[k + 3] = opacity * 255;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    this.seed = 77111;
+    for (let i = 0; i < 14000; i++) {
+      const r = 0.045 + Math.pow(this.random(), 0.85) * 0.91;
+      const arm = (i % 2) * Math.PI;
+      const spread = (this.random() + this.random() + this.random() - 1.5) * (0.38 + r * 0.3);
+      const phi = arm - 1.92 * Math.log(r + 0.10) + spread;
+      const X = Math.cos(phi) * r, Y = Math.sin(phi) * r / 1.65;
+      const x = side / 2 * (1 + X * c - Y * s), y = side / 2 * (1 + X * s + Y * c);
+      const bright = this.random();
+      const radius = 0.24 + bright ** 12 * 1.15;
+      const alpha = (0.08 + bright ** 3 * 0.70) * Math.min(1, (1 - r) * 4);
+      const tone = this.random();
+      ctx.fillStyle = `rgba(${tone > 0.83 ? '255,198,160' : '176,211,255'},${alpha})`;
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    }
+    return image;
+  }
+
+  drawGalaxy(cx, cy, progress, time) {
+    const image = this.photoGalaxy || this.galaxy;
+    if (!image) return;
+    const ctx = this.ctx, r = this.entryRadius * (1 + progress * 0.33);
+    ctx.save();
+    ctx.globalAlpha = (1 - progress) ** 1.6;
+    if (time > 0 && this.galaxyStart === null) this.galaxyStart = time;
+    const angle = time === 0 ? 0 : (time - this.galaxyStart) * 0.022;
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.drawImage(image, -r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  makeSun() {
+    const side = 480;
+    const canvas = this.buffer(side, side), ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(side, side);
+    for (let y = 0; y < side; y++) {
+      for (let x = 0; x < side; x++) {
+        const u = (x + 0.5) / side * 2 - 1, v = (y + 0.5) / side * 2 - 1;
+        const r2 = u * u + v * v;
+        if (r2 >= 1) continue;
+        const z = Math.sqrt(1 - r2);
+        const lon = Math.atan2(u, z) / Math.PI, lat = Math.asin(v) / Math.PI;
+        const w = this.fbm(lon * 7, lat * 7, 51, 4);
+        const warp = this.noise(lon * 18, lat * 18, 29);
+        const fil = this.fbm(lon * 75 + warp * 3, lat * 75 + w * 3, 3, 5);
+        const gran = this.noise(lon * 146, lat * 146, 19);
+        const value = Math.max(0, Math.min(1, (fil * 0.69 + gran * 0.12 + w * 0.19 - 0.2) * 1.7));
+        const hot = this.blend([112, 13, 1], [255, 174, 33], value);
+        const color = this.blend(hot, [255, 237, 142], Math.max(0, value - 0.72) * 1.9);
+        const limb = 0.59 + 0.41 * z ** 0.52;
+        const k = (y * side + x) * 4;
+        for (let c = 0; c < 3; c++) img.data[k + c] = color[c] * limb;
+        img.data[k + 3] = Math.min(255, (1 - Math.sqrt(r2)) * side * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  /** Светящийся фотосферный диск, корона и слабые лучи дифракции. */
+  makeStar(spectrum, index, violet = false) {
+    const side = 280;
+    const canvas = this.buffer(side, side);
+    const ctx = canvas.getContext('2d');
+    const image = ctx.createImageData(side, side);
+    const disk = side / 6.4;
+    const seed = 339 + index * 71;
+    const coreColor = violet ? [159, 71, 225] : spectrum.map((channel) => channel * 0.35 + 255 * 0.65);
+    const theta = index * 0.48;
+    const cos = Math.cos(theta), sin = Math.sin(theta);
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+      const u = (x + 0.5 - side / 2) / disk, v = (y + 0.5 - side / 2) / disk;
+      const distance = Math.hypot(u, v);
+      if (distance > 3.2) continue;
+      const fade = Math.min(1, Math.max(0, (3.2 - distance) * 2.3));
+      // Экспоненциальная корона, отдельно узкий лучевой ореол оптического изображения.
+      const narrow = Math.exp(-Math.max(0, distance - 0.9) * 6.5) * (violet ? 0.76 : 0.43);
+      const glow = Math.exp(-Math.max(0, distance - 0.8) * 2.5) * (violet ? 0.56 : 0.32);
+      const halo = violet ? Math.exp(-Math.max(0, distance - 1) * 1.4) * 0.12 : 0;
+      const rx = Math.abs(u * cos + v * sin), ry = Math.abs(-u * sin + v * cos);
+      const diffraction = 0.17 * (Math.exp(-rx * 9) + Math.exp(-ry * 9)) * Math.exp(-distance * 0.68);
+      const k = (y * side + x) * 4;
+      const outside = Math.min(1, (narrow + glow + diffraction + halo) * fade);
+      let alpha = outside;
+      let thermal = 0.2;
+      let brightness = 1;
+      if (distance < 1) {
+        const mu = Math.sqrt(1 - distance * distance);
+        const longitude = Math.atan2(u, mu);
+        const latitude = Math.asin(v);
+        const broad = this.fbm(longitude * 5, latitude * 5, seed, 4);
+        const cells = this.fbm(longitude * 36 + broad * 2, latitude * 36, seed + 99, 4);
+        const grain = this.noise(longitude * 105, latitude * 105, seed + 9);
+        const granulation = broad * 0.18 + cells * 0.65 + grain * 0.17;
+        thermal = 0.42 + granulation * 0.56;
+        brightness = violet
+          ? 0.38 + granulation * 0.3 + Math.exp(-((distance - 0.93) ** 2) * 230) * 0.36
+          : (0.74 + 0.26 * Math.pow(mu, 0.45)) * (0.87 + granulation * 0.17);
+        alpha = outside + (1 - outside) * Math.min(1, (1 - distance) * disk);
+      }
+      image.data[k] = (spectrum[0] + (coreColor[0] - spectrum[0]) * thermal) * brightness;
+      image.data[k + 1] = (spectrum[1] + (coreColor[1] - spectrum[1]) * thermal) * brightness;
+      image.data[k + 2] = (spectrum[2] + (coreColor[2] - spectrum[2]) * thermal) * brightness;
+      image.data[k + 3] = alpha * 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    return canvas;
+  }
+
+  /** Нормаль плоскости и два ортогональных базисных вектора окружности. */
+  makeOrbit(slot) {
+    const tilts = [0.58, 0.93, 0.35, 1.25, 0.83, 1.48, 0.62];
+    const nodes = [-0.22, 0.37, -0.67, 1.24, -1.10, 0.14, 0.85];
+    const inclination = slot < 7 ? tilts[slot] : 0.36 + (slot % 6) * 0.23;
+    const node = slot < 7 ? nodes[slot] : slot * 2.399963;
+    const radius = slot < 7 ? 114 + slot * 32 : 123 + (slot % 8) * 29;
+    const n = Math.cos(node), m = Math.sin(node), c = Math.cos(inclination), s = Math.sin(inclination);
+    return { radius, a: [n, m, 0], b: [-m * c, n * c, s] };
+  }
+
+  projectBasis(orbit, cosYaw, sinYaw, cosPitch, sinPitch, scale) {
+    const rotate = (v) => {
+      const x = v[0] * cosYaw + v[2] * sinYaw;
+      const z = -v[0] * sinYaw + v[2] * cosYaw;
+      return [x * scale, (v[1] * cosPitch - z * sinPitch) * scale,
+        (v[1] * sinPitch + z * cosPitch) * scale];
+    };
+    return { a: rotate(orbit.a), b: rotate(orbit.b), radius: orbit.radius };
+  }
+
+  /** Полуокружности разделены в точках пересечения наблюдаемой плоскости z=0. */
+  drawArc(basis, front, progress, cx, cy, highlighted, density) {
+    const ctx = this.ctx;
+    const { a, b } = basis;
+    const midpoint = Math.atan2(b[2], a[2]);
+    const start = midpoint + (front ? -Math.PI / 2 : Math.PI / 2);
+    const steps = density > 22 ? 24 : 45;
+    const cacheKey = Number(front);
+    const cached = basis.paths?.[cacheKey];
+    const useCache = cached && cached.cx === cx && cached.cy === cy && cached.steps === steps;
+    let path = useCache ? cached.path : null;
+    if (!path) {
+      path = typeof Path2D === 'undefined' ? null : new Path2D();
+      const target = path || ctx;
+      if (!path) ctx.beginPath();
+      for (let j = 0; j <= steps; j++) {
+        const angle = start + j / steps * Math.PI;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const x = cx + a[0] * c + b[0] * s, y = cy + a[1] * c + b[1] * s;
+        if (j === 0) target.moveTo(x, y); else target.lineTo(x, y);
+      }
+      if (path) {
+        basis.paths ??= [];
+        basis.paths[cacheKey] = { path, cx, cy, steps };
+      }
+    }
+    ctx.strokeStyle = highlighted ? `rgba(197,227,255,${0.78 * progress})` :
+      `rgba(153,183,213,${(front ? 0.29 : 0.15) * progress * Math.min(1, 13 / density)})`;
+    ctx.lineWidth = highlighted ? 1.3 : 0.7;
+    if (path) ctx.stroke(path); else ctx.stroke();
+  }
+
+  makeCorona() {
+    const side = 512;
+    const image = this.buffer(side, side);
+    const ctx = image.getContext('2d');
+    const center = side / 2;
+    const r = center / 2.8;
+    const glow = ctx.createRadialGradient(center, center, r * 0.86, center, center, center);
+    glow.addColorStop(0, 'rgba(255,181,68,.72)');
+    glow.addColorStop(0.11, 'rgba(250,112,21,.32)');
+    glow.addColorStop(0.32, 'rgba(214,64,2,.11)');
+    glow.addColorStop(0.67, 'rgba(135,40,3,.035)');
+    glow.addColorStop(1, 'rgba(120,35,2,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, side, side);
+    return image;
+  }
+
+  drawSun(cx, cy, time, progress) {
+    const ctx = this.ctx, r = this.sunRadius;
+    ctx.drawImage(this.corona, cx - r * 2.8, cy - r * 2.8, r * 5.6, r * 5.6);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(time * 0.011);
+    ctx.drawImage(this.sun, -r, -r, r * 2, r * 2);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,174,62,0.72)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    if (progress > 0) {
+      ctx.save();
+      ctx.setLineDash([2, 7]);
+      ctx.strokeStyle = `rgba(255,188,92,${progress * 0.52})`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 9 * this.scale, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /** Самосветящиеся звёзды без фазового затенения; ореол включён в спрайт. */
+  drawStar(p, progress, hovered) {
+    const ctx = this.ctx, { x, y, r, index, slot, alpha, mindNotes } = p;
+    if (r < 0.15) return;
+    const spectrum = slot % this.starSprites.length;
+    const size = r * 6.4;
+    ctx.globalAlpha = Math.min(1, progress * 1.5) * alpha;
+    ctx.drawImage(mindNotes ? this.mindNotesSprite : this.starSprites[spectrum], x - size / 2, y - size / 2, size, size);
+    if (hovered === index) {
+      ctx.strokeStyle = mindNotes ? 'rgba(215,167,255,.94)' : 'rgba(198,224,255,.86)';
+      ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.arc(x, y, r + 5, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Все репозитории отображаются; многочисленные спутники делят близкие орбиты. */
+  draw({cx, cy, progress, stars, hovered, time, yaw = 0, pitch = 0, zoom = 1}) {
+    const ctx = this.ctx;
+    // Неподвижный фон остаётся отдельным слоем, динамический холст очищается.
+    if (this.backgroundContext) ctx.clearRect(0, 0, this.width, this.height);
+    else ctx.drawImage(this.background, 0, 0, this.width, this.height);
+    this.sunRadius = this.baseSunRadius * zoom;
+    if (progress < 1) this.drawGalaxy(cx, cy, progress, time);
+    if (progress <= 0.001) return [];
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const unit = this.scale * progress * zoom;
+    if (this.basisYaw !== yaw || this.basisPitch !== pitch || this.basisUnit !== unit) {
+      this.basisCache.clear();
+      this.basisYaw = yaw;
+      this.basisPitch = pitch;
+      this.basisUnit = unit;
+    }
+    const bases = new Map();
+    const sizes = [11, 7.5, 14, 10, 8, 9, 12];
+    const crowd = Math.max(0.25, Math.min(1, (17 / Math.max(1, stars.length)) ** 0.38));
+    const positions = [];
+    for (let index = 0; index < stars.length; index++) {
+      const star = stars[index], slot = star.slot ?? index, plane = slot % this.orbits.length;
+      let basis = bases.get(plane);
+      if (!basis) {
+        const orbit = this.orbits[plane];
+        basis = this.basisCache.get(plane);
+        if (!basis) {
+          basis = this.projectBasis(orbit, cyaw, syaw, cp, sp, orbit.radius * unit);
+          this.basisCache.set(plane, basis);
+        }
+        bases.set(plane, basis);
+      }
+      const c = Math.cos(star.angle), s = Math.sin(star.angle);
+      const {a, b} = basis;
+      const birth = star.birth;
+      const alpha = birth == null ? 1 : Math.max(0.07, Math.min(1, (time - birth) * 1.5));
+      const pop = 1 - (1 - alpha) ** 3;
+      const x = cx + (a[0] * c + b[0] * s) * pop, y = cy + (a[1] * c + b[1] * s) * pop;
+      const z = (a[2] * c + b[2] * s) * pop;
+      const perspective = 1 + 0.16 * z / Math.max(1, basis.radius * this.scale * zoom);
+      const mindNotes = star.mindNotes === true;
+      const baseRadius = mindNotes ? 23 : sizes[slot % sizes.length];
+      const r = Math.max(2.4, baseRadius * Math.max(0.56, this.scale) * zoom * crowd * perspective)
+        * Math.min(1, progress * 1.45) * pop;
+      if (x + r * 3.2 < 0 || y + r * 3.2 < 0 || x - r * 3.2 > this.width || y - r * 3.2 > this.height) continue;
+      positions.push({ x, y, z, r, slot, index, alpha, mindNotes });
+    }
+    positions.sort((a, b) => a.z - b.z);
+    const highlighted = hovered >= 0 ? (stars[hovered]?.slot ?? hovered) % this.orbits.length : -1;
+    for (const [plane, basis] of bases) this.drawArc(basis, false, progress, cx, cy, plane === highlighted, bases.size);
+    for (const point of positions) if (point.z < 0) this.drawStar(point, progress, hovered);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, progress * 1.5);
+    this.drawSun(cx, cy, time, progress);
+    ctx.restore();
+    for (const [plane, basis] of bases) this.drawArc(basis, true, progress, cx, cy, plane === highlighted, bases.size);
+    for (const point of positions) if (point.z >= 0) this.drawStar(point, progress, hovered);
+    return positions;
+  }
+}
+const $ = (id) => document.getElementById(id);
+const canvas = $('space');
+const panel = $('panel');
+const INTRO_KEY = 'cosmic.galaxy.entered.v1';
+
+function hasEnteredGalaxy() {
+  for (const storageName of ['localStorage', 'sessionStorage']) {
+    try {
+      if (window[storageName].getItem(INTRO_KEY) === '1') return true;
+    } catch {
+      // В приватном режиме хранилище может быть недоступно.
+    }
+  }
+  return false;
+}
+
+function rememberGalaxyEntry() {
+  for (const storageName of ['localStorage', 'sessionStorage']) {
+    try {
+      window[storageName].setItem(INTRO_KEY, '1');
+    } catch {
+      // При отключённом хранилище галактика остаётся доступна при новом входе.
+    }
+  }
+}
+
+const returningVisitor = hasEnteredGalaxy();
+const renderer = new CosmicRenderer(canvas, $('space-background'), !returningVisitor);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const demoData = [
+  ['orbit-ui', 'JavaScript', 'RU: Эксперименты с интерактивной графикой, геометрией и визуальными интерфейсами. | EN: Experiments with interactive graphics, geometry and visual interfaces.', 128, 14, ['canvas', 'creative-coding', 'ui']],
+  ['neural-toolkit', 'Python', 'RU: Набор инструментов для обработки данных и экспериментов с нейронными сетями. | EN: A toolkit for data processing and neural network experiments.', 96, 12, ['machine-learning', 'python']],
+  ['mac-automation', 'Swift', 'RU: Коллекция утилит и сценариев для автоматизации повседневных процессов macOS. | EN: A collection of utilities and scripts for automating everyday macOS workflows.', 74, 8, ['macos', 'automation']],
+  ['deep-space', 'JavaScript', 'RU: Процедурная генерация космических ландшафтов и динамические системы частиц. | EN: Procedural generation of cosmic landscapes and dynamic particle systems.', 51, 5, ['graphics', 'canvas']],
+  ['nexus-core', 'C++', 'RU: Исследовательское ядро для высокопроизводительных системных вычислений. | EN: An experimental core for high-performance systems computing.', 42, 6, ['cpp', 'systems']],
+  ['signal-lab', 'Python', 'RU: Визуализация сигналов, цифровая обработка звука и аналитические эксперименты. | EN: Signal visualization, digital audio processing and analytical experiments.', 33, 4, ['audio', 'dsp']],
+  ['zen-workspace', 'TypeScript', 'RU: Минималистичные инструменты для организации рабочего пространства и проектов. | EN: Minimalist tools for organizing workspaces and projects.', 19, 2, ['productivity', 'typescript']],
+];
+const demoRepos = demoData.map(([name, language, description, stars, forks, topics], index) => ({
+  name, language, description, stars, forks, topics, demo: true,
+  updated: new Date(Date.UTC(2026, 10, 22 - index * 3)).toISOString(),
+  url: `https://github.com/your-username/${name}`,
+  clone: `https://github.com/your-username/${name}.git`,
+}));
+
+/** Генеративный эмбиент. Осцилляторы запускаются только после действия пользователя. */
+class AmbientSound {
+  constructor() {
+    this.enabled = true;
+    this.context = null;
+    this.audio = null;
+    this.timer = null;
+  }
+
+  async start() {
+    if (!this.context) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) throw new LocalizedError('audioUnsupported');
+      this.context = new AudioContext();
+      const ac = this.context;
+      this.master = ac.createGain();
+      this.master.gain.value = 0;
+      this.master.connect(ac.destination);
+      if (CONFIG.ambientFile) {
+        this.audio = new Audio(CONFIG.ambientFile);
+        this.audio.loop = true;
+        ac.createMediaElementSource(this.audio).connect(this.master);
+      } else {
+        this.buildSynth();
+        this.timer = window.setInterval(() => this.arpeggio(), 230);
+      }
+    }
+    await this.context.resume();
+    if (this.audio) await this.audio.play();
+    this.fade(true, 3);
+  }
+
+  buildSynth() {
+    const ac = this.context;
+    const filter = ac.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 440;
+    filter.Q.value = 0.5;
+    const pad = ac.createGain();
+    pad.gain.value = 0.17;
+    filter.connect(pad).connect(this.master);
+    const lfo = ac.createOscillator();
+    const breathing = ac.createGain();
+    lfo.frequency.value = 0.04;
+    breathing.gain.value = 180;
+    lfo.connect(breathing).connect(filter.frequency);
+    lfo.start();
+    [55, 82.41, 110, 130.81, 164.81].forEach((frequency, index) => {
+      for (const detune of [-4, 4]) {
+        const oscillator = ac.createOscillator();
+        oscillator.type = index % 2 ? 'triangle' : 'sine';
+        oscillator.frequency.value = frequency;
+        oscillator.detune.value = detune;
+        const gain = ac.createGain();
+        gain.gain.value = 0.08;
+        oscillator.connect(gain).connect(filter);
+        oscillator.start();
+      }
+    });
+    this.delay = ac.createDelay(2);
+    this.delay.delayTime.value = 0.63;
+    const feedback = ac.createGain();
+    feedback.gain.value = 0.39;
+    const echoFilter = ac.createBiquadFilter();
+    echoFilter.type = 'lowpass';
+    echoFilter.frequency.value = 1300;
+    this.delay.connect(echoFilter).connect(feedback).connect(this.delay);
+    echoFilter.connect(this.master);
+    this.nextNote = ac.currentTime + 0.25;
+    this.step = 0;
+  }
+
+  arpeggio() {
+    if (!this.enabled || this.context.state !== 'running') return;
+    const ac = this.context;
+    if (this.nextNote < ac.currentTime) this.nextNote = ac.currentTime + 0.05;
+    const sequence = [0, 7, 12, 3, 10, 15, 7, 12, 0, 10, 7, 3, 12, 19, 15, 7];
+    while (this.nextNote < ac.currentTime + 0.35) {
+      const semitones = sequence[this.step++ % sequence.length];
+      this.note(220 * 2 ** (semitones / 12), this.nextNote, 0.64, 0.035, true);
+      this.nextNote += 0.48;
+    }
+  }
+
+  note(frequency, when, duration, volume, echo = false) {
+    const ac = this.context;
+    const oscillator = ac.createOscillator();
+    const envelope = ac.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frequency;
+    envelope.gain.setValueAtTime(0.0001, when);
+    envelope.gain.exponentialRampToValueAtTime(volume, when + 0.09);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    oscillator.connect(envelope).connect(this.master);
+    if (echo && this.delay) envelope.connect(this.delay);
+    oscillator.start(when);
+    oscillator.stop(when + duration + 0.02);
+  }
+
+  chime(index = 0) {
+    if (!this.enabled || !this.context || this.context.state !== 'running') return;
+    const semitones = [0, 3, 5, 7, 10, 12, 15, 19][index % 8];
+    const frequency = 330 * 2 ** (semitones / 12);
+    this.note(frequency, this.context.currentTime, 0.85, 0.055, true);
+    this.note(frequency * 2, this.context.currentTime + 0.04, 0.65, 0.022, true);
+  }
+
+  fade(enabled, duration = 0.7) {
+    this.enabled = enabled;
+    if (!this.context) return;
+    const now = this.context.currentTime;
+    const gain = this.master.gain;
+    if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now);
+    else {
+      const current = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(current, now);
+    }
+    gain.linearRampToValueAtTime(enabled ? 0.58 : 0, now + duration);
+  }
+}
+
+const sound = new AmbientSound();
+const state = {
+  revealed: false, progress: 0, openedAt: 0,
+  width: 0, height: 0, cx: 0, cy: 0,
+  yaw: 0, pitch: 0, zoom: 1, zoomTarget: 1,
+  vx: 0, vy: 0, returning: false, pointer: null, pinch: null,
+  mouse: null, hovered: -1, hits: [], repos: [], stars: [],
+  redraw: true,
+};
+
+let frameHandle = null;
+
+// При открытом диалоге и в скрытой вкладке цикл Canvas полностью останавливается.
+function scheduleFrame() {
+  if (frameHandle === null && !panel.open && !document.hidden) {
+    frameHandle = requestAnimationFrame(frame);
+  }
+}
+function invalidateScene() {
+  state.redraw = true;
+  scheduleFrame();
+}
+function pauseScene() {
+  if (frameHandle !== null) cancelAnimationFrame(frameHandle);
+  frameHandle = null;
+}
+renderer.onAssetReady = invalidateScene;
+
+const repoKey = (repo) => repo.id ?? repo.url;
+const isMindNotes = repo => Number(repo.id) === 1461694197 || repo.fullName?.toLowerCase() === 'slipcast-dev/mindnotes';
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const defaultAngles = [-0.83, 1.57, 3.97, 6.37, 8.77, 11.17, 13.57];
+
+// Стабильные идентификаторы сохраняют положение уже существующих звёзд.
+function replaceRepos(repos) {
+  const previous = new Map(state.repos.map((repo, index) => [repoKey(repo), state.stars[index]]));
+  const occupied = new Set(repos.map((repo) => previous.get(repoKey(repo))?.slot).filter(Number.isInteger));
+  let freeSlot = 0;
+  state.stars = repos.map((repo) => {
+    const existing = previous.get(repoKey(repo));
+    if (existing) {
+      existing.mindNotes = isMindNotes(repo);
+      return existing;
+    }
+    while (occupied.has(freeSlot)) freeSlot++;
+    const slot = freeSlot++;
+    occupied.add(slot);
+    return {
+      angle: defaultAngles[slot] ?? (-0.83 + slot * 2.399963), slot, speed: 1,
+      mindNotes: isMindNotes(repo),
+      birth: state.revealed && !reducedMotion.matches ? performance.now() / 1000 : null,
+    };
+  });
+  const sameOrder = state.repos.length === repos.length && repos.every((repo, i) => repoKey(repo) === repoKey(state.repos[i]));
+  state.repos = repos;
+  state.hovered = -1;
+  state.hits = [];
+  invalidateScene();
+  $('tooltip').hidden = true;
+  refreshCatalogLabels();
+  if (sameOrder) return;
+  const fragment = document.createDocumentFragment();
+  for (const repo of repos) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = repo.name;
+    button.addEventListener('click', () => openRepo(state.repos.findIndex((item) => repoKey(item) === repoKey(repo))));
+    fragment.append(button);
+  }
+  $('keyboard-repos').replaceChildren(fragment);
+}
+replaceRepos(CONFIG.username ? [] : demoRepos);
+
+function resize() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  state.cx = width / 2;
+  state.cy = height / 2;
+  state.width = width;
+  state.height = height;
+  const pixelBudget = 3_500_000;
+  const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixelBudget / (width * height)));
+  renderer.resize(width, height, density);
+  if (panel.open) renderScene(performance.now(), reducedMotion.matches);
+  else invalidateScene();
+}
+let resizeFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(resize);
+});
+resize();
+
+function announce(key, ...args) {
+  lastAnnouncement = [key, ...args];
+  $('announcement').textContent = t(key, ...args);
+}
+function refreshCatalogLabels() {
+  $('star-count').textContent = t('count', state.repos.length);
+  $('system-source').textContent = state.repos.some(repo => repo.demo) ? t('demo')
+    : CONFIG.username ? `@${CONFIG.username}${sourceStatus ? ' · ' + t(sourceStatus) : ''}` : t('publicRepos');
+}
+function setSourceStatus(key) {
+  sourceStatus = key;
+  refreshCatalogLabels();
+}
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.title = t('title');
+  document.querySelector('meta[name="description"]').content = t('meta');
+  translateElements(document);
+  canvas.setAttribute('aria-label', t(state.revealed ? 'scene' : 'intro'));
+  const toggle = $('language-toggle');
+  toggle.textContent = t('languageNext');
+  toggle.setAttribute('aria-label', t('languageLabel'));
+  toggle.title = t('languageLabel');
+  toggle.setAttribute('lang', language === 'ru' ? 'en' : 'ru');
+  updateSoundButton();
+  refreshCatalogLabels();
+  if (syncMessage) $('system-source').title = t(...syncMessage);
+  if (lastAnnouncement) $('announcement').textContent = t(...lastAnnouncement);
+  if (panel.open) {
+    if (panel.dataset.kind === 'about') openAbout(false);
+    else if (activeRepo) {
+      const index = state.repos.findIndex(repo => repoKey(repo) === repoKey(activeRepo));
+      openRepo(index, false, activeRepo);
+    }
+  }
+  tooltipIndex = -1;
+  invalidateScene();
+}
+$('language-toggle').addEventListener('click', () => {
+  language = language === 'ru' ? 'en' : 'ru';
+  numberFormat = new Intl.NumberFormat(locale());
+  try { window.localStorage.setItem(LANGUAGE_KEY, language); } catch { /* Хранилище недоступно. */ }
+  applyLanguage();
+});
+function updateSoundButton() {
+  $('sound').setAttribute('aria-pressed', String(sound.enabled));
+  $('sound-label').textContent = t(sound.enabled ? 'soundOn' : 'soundOff');
+}
+
+async function playSound() {
+  try {
+    await sound.start();
+    sound.chime();
+  } catch (error) {
+    sound.fade(false);
+    announce('soundUnavailable');
+  }
+  updateSoundButton();
+}
+
+function reveal(restored = false) {
+  if (state.revealed) return;
+  rememberGalaxyEntry();
+  state.revealed = true;
+  state.openedAt = performance.now() - (restored ? 1600 : 0);
+  state.progress = restored ? 1 : 0;
+  $('hud').hidden = false;
+  $('keyboard-repos').hidden = false;
+  $('scene-info').hidden = false;
+  canvas.classList.add('orbiting');
+  invalidateScene();
+  canvas.setAttribute('aria-label', t('scene'));
+  announce('revealed');
+  if (restored) {
+    // Автовоспроизведение звука требует нового действия пользователя после перезагрузки.
+    sound.enabled = false;
+    updateSoundButton();
+  } else {
+    void playSound();
+  }
+  startGithubSync();
+}
+
+$('sound').addEventListener('click', () => {
+  if (sound.enabled) {
+    sound.fade(false);
+    updateSoundButton();
+  } else if (sound.context?.state === 'running') {
+    sound.fade(true);
+    updateSoundButton();
+  } else {
+    void playSound();
+  }
+});
+
+function displayPanel(templateId, populate) {
+  const content = $(templateId).content.cloneNode(true);
+  translateElements(content);
+  populate((id) => content.getElementById(id));
+  state.hovered = -1;
+  $('tooltip').hidden = true;
+  state.vx = state.vy = 0;
+  state.returning = false;
+  state.zoomTarget = state.zoom;
+  state.redraw = true;
+  pauseScene();
+  panel.dataset.kind = templateId === 'about-template' ? 'about' : 'default';
+  const container = $('panel-content');
+  container.replaceChildren(content);
+  container.scrollTop = 0;
+  if (!panel.open) panel.showModal();
+}
+function createTags(element, tags) {
+  element.replaceChildren(...tags.map((tag) => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.textContent = tag;
+    return span;
+  }));
+}
+
+function openAbout(chime = true) {
+  activeRepo = null;
+  if (chime) sound.chime();
+  displayPanel('about-template', (field) => {
+    field('panel-title').textContent = t('name');
+    field('bio').replaceChildren(...t('bio').map((text) => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      return paragraph;
+    }));
+    field('main-repo').textContent = CONFIG.mainRepo.name;
+    field('main-link').href = CONFIG.mainRepo.url;
+    field('telegram-link').href = CONFIG.telegramUrl;
+    createTags(field('stack'), CONFIG.stack);
+  });
+}
+
+function openRepo(index, chime = true, fallback = null) {
+  const repo = state.repos[index] || fallback;
+  if (!repo) return;
+  activeRepo = repo;
+  if (chime) sound.chime(index + 1);
+  displayPanel('repo-template', (field) => {
+    field('repo-system-label').textContent = t(repo.demo ? 'demoRepository' : 'repository');
+    field('panel-title').textContent = repo.name;
+    field('repo-language').textContent = repo.language || t('unknownLanguage');
+    field('repo-description').textContent = getRepoDescription(repo, language) || t('noDescription');
+    field('repo-stars').textContent = numberFormat.format(repo.stars);
+    field('repo-forks').textContent = numberFormat.format(repo.forks);
+    field('repo-date').textContent = new Date(repo.updated).toLocaleDateString(locale());
+    const command = field('clone-command');
+    const status = field('copy-status');
+    command.textContent = `git clone ${repo.clone}`;
+    field('repo-link').href = repo.url;
+    createTags(field('repo-tags'), repo.topics);
+    field('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(command.textContent);
+        status.textContent = t('copied');
+      } catch {
+        if (!command.isConnected) return;
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(command);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = t('copyManual');
+      }
+    });
+  });
+}
+
+// Обновление каталога GitHub: полная пагинация, атомарная замена и контроль лимитов API.
+const excludedRepos = new Set(CONFIG.excludedRepos.map((name) => name.toLowerCase()));
+let syncRequest = null;
+let syncTimer = null;
+let nextSyncAt = 0;
+let rateLimitUntil = 0;
+let syncStarted = false;
+
+function validGithubUsername(username) {
+  return /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username);
+}
+
+function githubResponseError(response) {
+  if (response.status === 404) return new LocalizedError('githubNotFound');
+  if ([403, 429].includes(response.status)) {
+    const retryAfter = Number(response.headers.get('retry-after'));
+    const remaining = response.headers.get('x-ratelimit-remaining');
+    const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+    const delay = retryAfter > 0 ? retryAfter * 1000 : 60_000;
+    rateLimitUntil = Math.max(Date.now() + delay, remaining === '0' ? reset + 1000 : 0);
+    return new LocalizedError('githubLimit', rateLimitUntil);
+  }
+  return new LocalizedError('githubError', response.status);
+}
+
+function normalizeGithubRepo(repo) {
+  const url = `https://github.com/${encodeURIComponent(repo.owner.login)}/${encodeURIComponent(repo.name)}`;
+  return {
+    id: repo.id,
+    name: repo.name,
+    fullName: repo.full_name || `${repo.owner.login}/${repo.name}`,
+    language: repo.language,
+    description: repo.description,
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    updated: repo.updated_at,
+    topics: Array.isArray(repo.topics) ? repo.topics : [],
+    url,
+    clone: `${url}.git`,
+  };
+}
+
+function updateGithubStatus(key, ...args) {
+  syncMessage = [key, ...args];
+  $('system-source').title = t(key, ...args);
+  if (state.revealed) announce(key, ...args);
+}
+
+function queueGithubSync(delay) {
+  clearTimeout(syncTimer);
+  syncTimer = null;
+  nextSyncAt = Math.max(Date.now() + delay, rateLimitUntil);
+  if (syncStarted && CONFIG.username && !document.hidden) {
+    syncTimer = setTimeout(() => void refreshGithub(), Math.max(0, nextSyncAt - Date.now()));
+  }
+}
+
+async function refreshGithub() {
+  if (!syncStarted || !CONFIG.username || document.hidden || syncRequest) return;
+  if (Date.now() < nextSyncAt) {
+    queueGithubSync(nextSyncAt - Date.now());
+    return;
+  }
+  try {
+    await loadRepos();
+  } catch (error) {
+    // При временном сбое уже загруженные звёзды остаются доступными.
+    if (!syncRequest) {
+      setSourceStatus('syncError');
+      updateGithubStatus(error.key || 'networkError', ...(error.args || []));
+    }
+  }
+}
+
+function startGithubSync() {
+  if (syncStarted) return;
+  syncStarted = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+    } else {
+      void refreshGithub();
+    }
+  });
+  if (CONFIG.username) {
+    setSourceStatus('loading');
+    queueGithubSync(0);
+  }
+}
+
+async function loadRepos() {
+  const username = CONFIG.username.trim();
+  if (!validGithubUsername(username)) throw new LocalizedError('invalidLogin');
+  if (Date.now() < rateLimitUntil) throw new LocalizedError('rateLimited');
+  if (syncRequest) return state.repos.length;
+
+  clearTimeout(syncTimer);
+  const controller = new AbortController();
+  syncRequest = controller;
+  const reposById = new Map();
+  let page = 1;
+  let interval = 75_000;
+  let timeout;
+  try {
+    while (true) {
+      // Сортировка по созданию снижает риск смещения страниц при обновлении проектов.
+      const query = new URLSearchParams({ type: 'owner', sort: 'created', direction: 'asc', per_page: '100', page: String(page) });
+      timeout = setTimeout(() => controller.abort(), 20_000);
+      const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?${query}`, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: controller.signal,
+      });
+      if (!response.ok) throw githubResponseError(response);
+      const data = await response.json();
+      clearTimeout(timeout);
+      if (!Array.isArray(data)) throw new LocalizedError('invalidCatalog');
+      for (const repo of data) {
+        const fullName = `${repo.owner.login}/${repo.name}`.toLowerCase();
+        if (!repo.private && repo.visibility !== 'private' && !excludedRepos.has(fullName)) {
+          reposById.set(repo.id, normalizeGithubRepo(repo));
+        }
+      }
+
+      const link = response.headers.get('link');
+      const hasNext = link ? /;\s*rel="next"/.test(link) : data.length === 100;
+      if (!hasNext) {
+        // Адаптивное расписание оставляет запас общего часового лимита GitHub API.
+        const remainingHeader = response.headers.get('x-ratelimit-remaining');
+        const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+        interval = Math.max(75_000, page * 75_000);
+        if (remainingHeader !== null && reset > Date.now()) {
+          const remaining = Number(remainingHeader);
+          const reserve = 5;
+          interval = Math.max(interval, Math.ceil((reset - Date.now()) * page / Math.max(1, remaining - reserve)));
+          if (remaining < page + reserve) interval = Math.max(interval, reset - Date.now() + 1000);
+        }
+        break;
+      }
+      page++;
+    }
+
+    if (controller.signal.aborted || syncRequest !== controller) throw new DOMException('Cancelled', 'AbortError');
+    const repos = [...reposById.values()];
+    const previous = new Set(state.repos.filter((repo) => !repo.demo).map((repo) => repo.id));
+    const added = repos.filter((repo) => !previous.has(repo.id)).length;
+    // Не перестраиваем интерфейс при получении неизменного списка данных.
+    if (JSON.stringify(state.repos) !== JSON.stringify(repos)) replaceRepos(repos);
+    setSourceStatus('autoSync');
+    if (!repos.length) updateGithubStatus('noRepos');
+    else if (previous.size > 0 && added > 0) updateGithubStatus('newRepos', added, repos.length);
+    else updateGithubStatus('loaded', repos.length);
+    return repos.length;
+  } catch (error) {
+    interval = Math.max(interval, 90_000);
+    if (error.name === 'AbortError') throw new LocalizedError('timeout');
+    if (error instanceof TypeError) throw new LocalizedError('networkError');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+    if (syncRequest === controller) {
+      syncRequest = null;
+      queueGithubSync(interval);
+    }
+  }
+}
+
+let closeTimer = null;
+function finishClose() {
+  if (!panel.classList.contains('closing')) return;
+  clearTimeout(closeTimer);
+  closeTimer = null;
+  panel.classList.remove('closing');
+  if (panel.open) panel.close();
+}
+function closePanel() {
+  if (!panel.open || panel.classList.contains('closing')) return;
+  panel.classList.add('closing');
+  if (reducedMotion.matches) {
+    finishClose();
+    return;
+  }
+  closeTimer = setTimeout(finishClose, 180);
+}
+$('close').addEventListener('click', closePanel);
+panel.addEventListener('animationend', (event) => {
+  if (event.animationName === 'panel-out') finishClose();
+});
+panel.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closePanel();
+});
+panel.addEventListener('close', () => {
+  if (panel.open) return;
+  clearTimeout(closeTimer);
+  closeTimer = null;
+  panel.classList.remove('closing');
+  lastTime = performance.now();
+  invalidateScene();
+});
+panel.addEventListener('click', (event) => {
+  if (event.target === panel) closePanel();
+});
+
+/** Геометрия попадания учитывает порядок перекрытия звёзд центральной звездой. */
+function targetAt(x, y) {
+  if (!state.revealed) {
+    if (typeof renderer.entryHit === 'function') return renderer.entryHit(x, y, state.cx, state.cy) ? -2 : -1;
+    return Math.hypot(x - state.cx, y - state.cy) <= (renderer.entryRadius || Math.min(state.width, state.height) * 0.33) ? -2 : -1;
+  }
+  const core = Math.hypot(x - state.cx, y - state.cy) <= renderer.sunRadius;
+  // Список уже отсортирован по глубине. Сначала проверяем ближайшие тела.
+  for (let i = state.hits.length - 1; i >= 0; i--) {
+    const hit = state.hits[i];
+    if (core && hit.z < 0) break;
+    const dx = x - hit.x;
+    const dy = y - hit.y;
+    const r = Math.max(hit.r, 7);
+    if (dx * dx + dy * dy <= r * r) return hit.index;
+  }
+  return core ? -2 : -1;
+}
+
+const tooltip = $('tooltip');
+let tooltipIndex = -1;
+let tooltipWidth = 0;
+let tooltipHeight = 0;
+function setHover(target) {
+  const hovered = state.revealed && target >= 0 ? target : -1;
+  if (state.hovered !== hovered) {
+    state.hovered = hovered;
+    invalidateScene();
+  }
+  canvas.classList.toggle('hot', target !== -1);
+  if (hovered < 0) tooltip.hidden = true;
+}
+
+function updateTooltip() {
+  const hit = state.hovered >= 0 ? state.hits.find((item) => item.index === state.hovered) : null;
+  if (!hit || panel.open || state.pointer?.dragged || state.pinch) {
+    tooltip.hidden = true;
+    tooltipIndex = -1;
+    return;
+  }
+  const repo = state.repos[hit.index];
+  if (tooltipIndex !== hit.index || tooltip.hidden) {
+    $('tooltip-name').textContent = repo.name;
+    $('tooltip-stars').textContent = `★ ${numberFormat.format(repo.stars)}`;
+    tooltip.hidden = false;
+    tooltipWidth = tooltip.offsetWidth;
+    tooltipHeight = tooltip.offsetHeight;
+    tooltipIndex = hit.index;
+  }
+  const gap = hit.r + 13;
+  const x = clamp(hit.x + gap, 10, state.width - tooltipWidth - 10);
+  const y = clamp(hit.y - tooltipHeight - gap, 10, state.height - tooltipHeight - 10);
+  tooltip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+
+// Камера вращается вокруг неподвижного ядра. Колесо и щипок меняют масштаб.
+const activePointers = new Map();
+const rotateSensitivity = 0.005;
+const pitchLimit = Math.PI / 2 - 0.015;
+function changeZoom(value) {
+  state.zoomTarget = clamp(value, 0.55, 3);
+  state.returning = false;
+  invalidateScene();
+}
+function resetCamera() {
+  state.returning = true;
+  state.yaw = Math.atan2(Math.sin(state.yaw), Math.cos(state.yaw));
+  state.zoomTarget = 1;
+  state.vx = state.vy = 0;
+  invalidateScene();
+}
+function pinchDistance() {
+  const [a, b] = activePointers.values();
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  canvas.setPointerCapture(event.pointerId);
+  state.returning = false;
+  state.vx = state.vy = 0;
+  if (activePointers.size > 1) {
+    if (state.revealed && activePointers.size === 2) {
+      state.pointer = null;
+      state.pinch = { distance: Math.max(1, pinchDistance()), zoom: state.zoomTarget };
+      setHover(-1);
+    }
+    return;
+  }
+  const target = targetAt(event.clientX, event.clientY);
+  state.pointer = {
+    id: event.pointerId, x: event.clientX, y: event.clientY,
+    lastX: event.clientX, lastY: event.clientY,
+    yaw: state.yaw, pitch: state.pitch, time: performance.now(), target,
+    repo: target >= 0 ? repoKey(state.repos[target]) : null,
+    dragged: false,
+  };
+});
+
+canvas.addEventListener('pointermove', (event) => {
+  const point = { x: event.clientX, y: event.clientY };
+  if (event.pointerType === 'mouse') state.mouse = point;
+  if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, point);
+  if (state.pinch && activePointers.size >= 2) {
+    changeZoom(state.pinch.zoom * pinchDistance() / state.pinch.distance);
+    return;
+  }
+  const p = state.pointer;
+  if (!p || p.id !== event.pointerId) {
+    if (event.pointerType === 'mouse' && !state.pinch) setHover(targetAt(point.x, point.y));
+    return;
+  }
+  const dx = point.x - p.x;
+  const dy = point.y - p.y;
+  if (Math.hypot(dx, dy) > 6) p.dragged = true;
+  if (!state.revealed || !p.dragged) return;
+  canvas.classList.add('grabbing');
+  setHover(-1);
+  const now = performance.now();
+  const dt = Math.max(8, now - p.time) / 1000;
+  state.vx = clamp((point.x - p.lastX) * rotateSensitivity / dt, -3, 3);
+  state.vy = clamp((point.y - p.lastY) * rotateSensitivity / dt, -3, 3);
+  state.yaw = p.yaw + dx * rotateSensitivity;
+  state.pitch = clamp(p.pitch + dy * rotateSensitivity, -pitchLimit, pitchLimit);
+  p.lastX = point.x;
+  p.lastY = point.y;
+  p.time = now;
+  invalidateScene();
+});
+
+function endPointer(event, cancelled = false) {
+  activePointers.delete(event.pointerId);
+  if (state.pinch) {
+    if (!activePointers.size) state.pinch = null;
+    return;
+  }
+  const p = state.pointer;
+  if (!p || p.id !== event.pointerId) return;
+  state.pointer = null;
+  canvas.classList.remove('grabbing');
+  if (cancelled || p.dragged) {
+    if (cancelled || performance.now() - p.time > 100 || reducedMotion.matches) state.vx = state.vy = 0;
+    return;
+  }
+  if (p.target === -2) {
+    if (state.revealed) openAbout(); else reveal();
+  } else if (state.revealed && p.target >= 0) {
+    const index = state.repos.findIndex((repo) => repoKey(repo) === p.repo);
+    if (index >= 0) openRepo(index);
+  }
+}
+canvas.addEventListener('pointerup', (event) => endPointer(event));
+canvas.addEventListener('pointercancel', (event) => endPointer(event, true));
+canvas.addEventListener('lostpointercapture', (event) => endPointer(event, true));
+canvas.addEventListener('pointerleave', () => {
+  state.mouse = null;
+  setHover(-1);
+});
+canvas.addEventListener('wheel', (event) => {
+  if (!state.revealed) return;
+  event.preventDefault();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? state.height : 1);
+  changeZoom(state.zoomTarget * Math.exp(-clamp(delta, -500, 500) * 0.0015));
+}, { passive: false });
+canvas.addEventListener('dblclick', (event) => {
+  if (state.revealed && targetAt(event.clientX, event.clientY) === -1) resetCamera();
+});
+canvas.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    if (state.revealed) openAbout(); else reveal();
+    return;
+  }
+  if (!state.revealed) return;
+  const turn = 0.12;
+  switch (event.key) {
+    case 'ArrowLeft': state.yaw -= turn; break;
+    case 'ArrowRight': state.yaw += turn; break;
+    case 'ArrowUp': state.pitch = clamp(state.pitch - turn, -pitchLimit, pitchLimit); break;
+    case 'ArrowDown': state.pitch = clamp(state.pitch + turn, -pitchLimit, pitchLimit); break;
+    case '+': case '=': changeZoom(state.zoomTarget * 1.15); break;
+    case '-': changeZoom(state.zoomTarget / 1.15); break;
+    case 'Home': resetCamera(); break;
+    default: return;
+  }
+  event.preventDefault();
+  invalidateScene();
+});
+
+let lastTime = performance.now();
+function frame(now) {
+  frameHandle = null;
+  if (panel.open || document.hidden) return;
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  const instant = reducedMotion.matches;
+  if (instant && state.stars.some((star) => star.birth != null)) {
+    for (const star of state.stars) star.birth = null;
+    state.redraw = true;
+  }
+  const scaleFactor = instant ? 1 : 1 - Math.exp(-dt * 13);
+  const zoom = state.zoom + (state.zoomTarget - state.zoom) * scaleFactor;
+  if (Math.abs(zoom - state.zoom) > 0.0001) state.redraw = true;
+  state.zoom = Math.abs(state.zoomTarget - zoom) < 0.001 ? state.zoomTarget : zoom;
+  if (state.revealed) {
+    if (state.progress < 1) {
+      const fraction = instant ? 1 : clamp((now - state.openedAt) / 1600, 0, 1);
+      const progress = 1 - (1 - fraction) ** 3;
+      if (progress !== state.progress) state.redraw = true;
+      state.progress = progress;
+    }
+    if (!instant && !panel.open) {
+      for (let index = 0; index < state.stars.length; index++) {
+        const star = state.stars[index];
+        const targetSpeed = index === state.hovered || state.pointer?.target === index ? 0.015 : 1;
+        star.speed += (targetSpeed - star.speed) * Math.min(1, dt * 10);
+        star.angle = (star.angle + 0.075 / (1 + Math.sqrt(star.slot) * 0.18) * star.speed * dt) % (2 * Math.PI);
+      }
+    }
+  }
+  if (state.returning) {
+    const factor = instant ? 1 : 1 - Math.exp(-dt * 7);
+    state.yaw *= 1 - factor;
+    state.pitch *= 1 - factor;
+    state.vx = state.vy = 0;
+    state.redraw = true;
+    if (Math.hypot(state.yaw, state.pitch) < 0.002 && Math.abs(state.zoom - 1) < 0.002) {
+      state.yaw = state.pitch = 0;
+      state.returning = false;
+    }
+  } else if (!state.pointer && !state.pinch && !instant && Math.abs(state.vx) + Math.abs(state.vy) > 0.001) {
+    state.yaw += state.vx * dt;
+    state.pitch = clamp(state.pitch + state.vy * dt, -pitchLimit, pitchLimit);
+    const friction = Math.exp(-dt * 7);
+    state.vx *= friction;
+    state.vy *= friction;
+    state.redraw = true;
+  }
+  if (state.redraw || !instant) renderScene(now, instant);
+  if (!instant || state.redraw) scheduleFrame();
+}
+
+function renderScene(now, instant) {
+  state.redraw = false;
+  state.hits = renderer.draw({
+    cx: state.cx, cy: state.cy, progress: state.progress, stars: state.stars,
+    hovered: state.hovered, time: instant ? 0 : now / 1000,
+    yaw: state.yaw, pitch: state.pitch, zoom: state.zoom,
+  }) || [];
+  if (state.mouse && !state.pointer && !state.pinch && !panel.open) setHover(targetAt(state.mouse.x, state.mouse.y));
+  updateTooltip();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseScene();
+  else {
+    lastTime = performance.now();
+    invalidateScene();
+  }
+});
+reducedMotion.addEventListener('change', () => { invalidateScene(); });
+applyLanguage();
+if (returningVisitor) reveal(true);
+scheduleFrame();
