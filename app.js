@@ -28,8 +28,6 @@ const TRANSLATIONS = {
     intro: 'Спиральная галактика. Нажмите Enter или кликните по галактике, чтобы открыть звёзды.',
     scene: 'Галактика репозиториев. Перетаскивание или стрелки — вращение камеры, колесо или плюс и минус — масштаб, Home — исходный вид, Enter — профиль.',
     repositories: 'Репозитории', close: 'Закрыть',
-    cameraControls: 'Управление камерой', rotateLeft: 'Повернуть влево', rotateRight: 'Повернуть вправо',
-    rotateUp: 'Повернуть вверх', rotateDown: 'Повернуть вниз', zoomIn: 'Приблизить', zoomOut: 'Отдалить', resetView: 'Сбросить вид',
     developer: 'Разработчик · Открытый код', stack: 'Стек',
     githubOpen: 'Открыть на GitHub', telegramWrite: 'Написать в Telegram',
     stars: 'Звёзды', forks: 'Форки', updated: 'Обновлено', clone: 'Клонирование',
@@ -62,8 +60,6 @@ const TRANSLATIONS = {
     intro: 'Spiral galaxy. Press Enter or click the galaxy to reveal the stars.',
     scene: 'Repository galaxy. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, Home to reset, Enter for the profile.',
     repositories: 'Repositories', close: 'Close',
-    cameraControls: 'Camera controls', rotateLeft: 'Rotate left', rotateRight: 'Rotate right',
-    rotateUp: 'Rotate up', rotateDown: 'Rotate down', zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetView: 'Reset view',
     developer: 'Developer · Open source', stack: 'Tech stack',
     githubOpen: 'Open on GitHub', telegramWrite: 'Message on Telegram',
     stars: 'Stars', forks: 'Forks', updated: 'Updated', clone: 'Clone',
@@ -922,7 +918,7 @@ const state = {
   revealed: false, progress: 0, openedAt: 0,
   width: 0, height: 0, cx: 0, cy: 0,
   yaw: 0, pitch: 0, zoom: 1, zoomTarget: 1,
-  vx: 0, vy: 0, returning: false, pointer: null, pinch: null, cameraGoal: null, mobile: mobileLayout.matches,
+  vx: 0, vy: 0, returning: false, pointer: null, pinch: null, mobile: mobileLayout.matches,
   mouse: null, hovered: -1, hits: [], repos: [], stars: [],
   redraw: true,
 };
@@ -990,10 +986,8 @@ function replaceRepos(repos) {
 }
 replaceRepos(CONFIG.username ? [] : demoRepos);
 
-function updateTouchControls() {
+function updateMobileLayout() {
   state.mobile = mobileLayout.matches;
-  $('touch-controls').hidden = !state.revealed || !state.mobile;
-  state.cy = state.height / 2 - (state.revealed && state.mobile ? Math.min(24, state.height * 0.04) : 0);
 }
 
 function resize() {
@@ -1004,7 +998,7 @@ function resize() {
   state.cy = height / 2;
   state.width = width;
   state.height = height;
-  updateTouchControls();
+  updateMobileLayout();
   const pixelBudget = 3_500_000;
   const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixelBudget / (width * height)));
   renderer.resize(width, height, density);
@@ -1091,7 +1085,7 @@ function reveal(restored = false) {
   state.progress = restored ? 1 : 0;
   $('hud').hidden = false;
   $('keyboard-repos').hidden = false;
-  updateTouchControls();
+  updateMobileLayout();
   canvas.classList.add('orbiting');
   invalidateScene();
   canvas.setAttribute('aria-label', t('scene'));
@@ -1127,7 +1121,6 @@ function displayPanel(templateId, populate) {
   $('tooltip').hidden = true;
   state.vx = state.vy = 0;
   state.returning = false;
-  state.cameraGoal = null;
   state.zoomTarget = state.zoom;
   state.redraw = true;
   pauseScene();
@@ -1509,7 +1502,6 @@ function changeZoom(value) {
 }
 function resetCamera() {
   state.returning = true;
-  state.cameraGoal = null;
   state.yaw = Math.atan2(Math.sin(state.yaw), Math.cos(state.yaw));
   state.zoomTarget = 1;
   state.vx = state.vy = 0;
@@ -1536,7 +1528,6 @@ function makePointer(id, x, y, touch, target, dragged = false) {
 function beginGesture(id, x, y, touch) {
   activePointers.set(id, { x, y, touch });
   state.returning = false;
-  state.cameraGoal = null;
   state.vx = state.vy = 0;
   if (touch) {
     state.mouse = null;
@@ -1669,57 +1660,6 @@ if (useTouchEvents) {
 }
 window.addEventListener('blur', cancelGestures);
 
-// Кнопки позволяют управлять видом даже во встроенном браузере с собственными свайпами.
-function applyCameraAction(action) {
-  if (!state.revealed || panel.open) return;
-  cancelGestures();
-  if (action === 'reset') { resetCamera(); return; }
-  if (action === 'zoomIn' || action === 'zoomOut') {
-    changeZoom(state.zoomTarget * (action === 'zoomIn' ? 1.18 : 1 / 1.18));
-    return;
-  }
-  const goal = state.cameraGoal || {yaw: state.yaw, pitch: state.pitch};
-  const turn = 0.24;
-  state.returning = false;
-  if (action === 'left') goal.yaw -= turn;
-  if (action === 'right') goal.yaw += turn;
-  if (action === 'up') goal.pitch = clamp(goal.pitch - turn, -pitchLimit, pitchLimit);
-  if (action === 'down') goal.pitch = clamp(goal.pitch + turn, -pitchLimit, pitchLimit);
-  state.cameraGoal = goal;
-  invalidateScene();
-}
-// Удержание стрелки или масштаба повторяет шаги, одиночное касание выполняет один шаг.
-for (const button of $('touch-controls').querySelectorAll('[data-camera]')) {
-  const action = button.dataset.camera;
-  let holdTimer = null;
-  let repeatTimer = null;
-  let repeated = false;
-  function stopHold() {
-    clearTimeout(holdTimer);
-    clearInterval(repeatTimer);
-    holdTimer = repeatTimer = null;
-  }
-  function cancelHold() { stopHold(); repeated = false; }
-  button.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || action === 'reset') return;
-    cancelHold();
-    button.setPointerCapture(event.pointerId);
-    holdTimer = setTimeout(() => {
-      repeated = true;
-      applyCameraAction(action);
-      repeatTimer = setInterval(() => applyCameraAction(action), 140);
-    }, 350);
-  });
-  button.addEventListener('pointerup', stopHold);
-  button.addEventListener('pointercancel', cancelHold);
-  button.addEventListener('lostpointercapture', stopHold);
-  window.addEventListener('blur', cancelHold);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelHold(); });
-  button.addEventListener('click', () => {
-    if (repeated) { repeated = false; return; }
-    applyCameraAction(action);
-  });
-}
 canvas.addEventListener('pointerleave', () => {
   state.mouse = null;
   setHover(-1);
@@ -1742,7 +1682,6 @@ canvas.addEventListener('keydown', (event) => {
   if (!state.revealed) return;
   const turn = 0.12;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Home'].includes(event.key)) {
-    state.cameraGoal = null;
     state.returning = false;
     state.vx = state.vy = 0;
   }
@@ -1792,18 +1731,7 @@ function frame(now) {
       }
     }
   }
-  if (state.cameraGoal) {
-    const goal = state.cameraGoal;
-    const factor = instant ? 1 : 1 - Math.exp(-dt * 11);
-    state.yaw += (goal.yaw - state.yaw) * factor;
-    state.pitch += (goal.pitch - state.pitch) * factor;
-    state.redraw = true;
-    if (Math.hypot(goal.yaw - state.yaw, goal.pitch - state.pitch) < 0.002) {
-      state.yaw = goal.yaw;
-      state.pitch = goal.pitch;
-      state.cameraGoal = null;
-    }
-  } else if (state.returning) {
+  if (state.returning) {
     const factor = instant ? 1 : 1 - Math.exp(-dt * 7);
     state.yaw *= 1 - factor;
     state.pitch *= 1 - factor;
@@ -1846,7 +1774,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 reducedMotion.addEventListener('change', () => { invalidateScene(); });
-mobileLayout.addEventListener('change', () => { updateTouchControls(); invalidateScene(); });
+mobileLayout.addEventListener('change', () => { updateMobileLayout(); invalidateScene(); });
 applyLanguage();
 if (returningVisitor) reveal(true);
 scheduleFrame();

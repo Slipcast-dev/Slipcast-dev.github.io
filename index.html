@@ -8,9 +8,9 @@
   <title>Галактика разработчика</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="assets/deep-space.jpg" as="image" type="image/jpeg">
-  <link rel="stylesheet" href="style.css?v=20261221-touch">
+  <link rel="stylesheet" href="style.css?v=20261221-gestures">
   <script defer src="repo-descriptions.js"></script>
-  <script defer src="app.js?v=20261221-touch"></script>
+  <script defer src="app.js?v=20261221-gestures"></script>
 </head>
 <body>
   <main id="universe" data-aria="universe" aria-label="Орбитальная система проектов">
@@ -27,15 +27,6 @@
       <button class="glass-button catalog-toggle" id="catalog-toggle" type="button" data-aria="repositories" data-title="repositories" aria-label="Репозитории" title="Репозитории">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg>
       </button>
-    </nav>
-    <nav id="touch-controls" class="touch-controls" hidden data-aria="cameraControls" aria-label="Управление камерой">
-      <button class="camera-button" type="button" data-camera="left" data-aria="rotateLeft" data-title="rotateLeft" aria-label="Повернуть влево" title="Повернуть влево"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg></button>
-      <button class="camera-button" type="button" data-camera="up" data-aria="rotateUp" data-title="rotateUp" aria-label="Повернуть вверх" title="Повернуть вверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg></button>
-      <button class="camera-button" type="button" data-camera="down" data-aria="rotateDown" data-title="rotateDown" aria-label="Повернуть вниз" title="Повернуть вниз"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 7 7 7-7M12 4v13"/></svg></button>
-      <button class="camera-button" type="button" data-camera="right" data-aria="rotateRight" data-title="rotateRight" aria-label="Повернуть вправо" title="Повернуть вправо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7M4 12h13"/></svg></button>
-      <button class="camera-button" type="button" data-camera="zoomOut" data-aria="zoomOut" data-title="zoomOut" aria-label="Отдалить" title="Отдалить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <button class="camera-button" type="button" data-camera="zoomIn" data-aria="zoomIn" data-title="zoomIn" aria-label="Приблизить" title="Приблизить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-      <button class="camera-button" type="button" data-camera="reset" data-aria="resetView" data-title="resetView" aria-label="Сбросить вид" title="Сбросить вид"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7.3M4 4v6h6"/></svg></button>
     </nav>
     <div id="tooltip" class="tooltip" role="status" hidden><span id="tooltip-name"></span><span id="tooltip-stars"></span></div>
     <div id="keyboard-repos" data-aria="repositories" class="keyboard-repos" hidden aria-label="Репозитории"></div>

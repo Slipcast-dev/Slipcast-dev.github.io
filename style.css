@@ -103,8 +103,8 @@ h2 { font-size: 12px; font-weight: 600; color: #b3c0d1; margin: 22px 0 10px; }
 .telegram-arrow { margin-left: auto; }
 
 
-/* На сенсорном экране жесты камеры дублируются компактными кнопками. */
-.touch-controls, .catalog-toggle { display: none; }
+/* Список помогает выбрать репозиторий на сенсорном экране. */
+.catalog-toggle { display: none; }
 .catalog-list { display: grid; gap: 8px; margin-top: 24px; }
 .catalog-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid #a5b4c728; border-radius: 10px; background: #121927; color: #e5edff; text-align: left; transition: background .18s, border-color .18s; touch-action: manipulation; }
 .catalog-item:active, .catalog-item:hover { background: #253248; border-color: #a5b4c758; }
@@ -118,10 +118,6 @@ h2 { font-size: 12px; font-weight: 600; color: #b3c0d1; margin: 22px 0 10px; }
   .catalog-toggle { display: flex; width: 44px; min-width: 44px; min-height: 44px; padding: 0; touch-action: manipulation; pointer-events: auto; }
   .catalog-toggle svg { width: 20px; height: 20px; }
   .hud .glass-button { min-height: 44px; }
-  .touch-controls { position: absolute; z-index: 3; bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; width: fit-content; max-width: calc(100% - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right))); margin-inline: auto; border: 1px solid #99b1d336; border-radius: 14px; background: #0b111de0; box-shadow: 0 8px 28px #0007; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-  .camera-button { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #d5deed; touch-action: manipulation; transition: background .15s, color .15s; }
-  .camera-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-  .camera-button:active { background: #2b3548; color: #ffcd98; }
   .close-button, .copy-button { width: 44px; height: 44px; touch-action: manipulation; }
-  .keyboard-repos:focus-within { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 104px); }
+  .keyboard-repos:focus-within { bottom: max(16px, env(safe-area-inset-bottom)); }
 }
