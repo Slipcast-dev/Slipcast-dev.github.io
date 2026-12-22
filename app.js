@@ -82,7 +82,6 @@ function makeNode(repo,index){
  const button=document.createElement('button'); button.className='node'+(repo?'':' core');button.type='button';
  const color=repo?(projectStyle(repo)?.color||colors[index%colors.length]):'#66eff2';
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
- if(!repo){const logo=document.createElement('span');logo.className='core-icon';logo.textContent='S';button.append(logo)}
  const node={repo,index,color,button,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
  button.addEventListener('click',()=>select(node));nodes.append(button);primary.push(node);return node;
 }
@@ -213,19 +212,10 @@ function drawCortex(){
    }
  }
 }
-function drawCoreVolume(){
- // Три меридиана вокруг ядра вращаются вместе с трёхмерной сетью.
- const radius=(view.mobile?.235:.20)*Math.sqrt(camera.zoom);
- for(let plane=0;plane<3;plane++){
-   ctx.beginPath();
-   for(let step=0;step<=40;step++){
-     const a=step/40*2*Math.PI,c=Math.cos(a)*radius,s=Math.sin(a)*radius;
-     const p=point(plane===0?{x:c,y:s,z:0}:plane===1?{x:c,y:0,z:s}:{x:0,y:c,z:s});
-     if(step===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
-   }
-   ctx.strokeStyle=plane===0?'rgba(85,222,232,.38)':'rgba(75,199,216,.20)';
-   ctx.lineWidth=plane===0?1:.8;ctx.stroke();
- }
+const centralBrain=new HolographicBrain();
+function coreDiameter(){
+ const base=view.mobile?116:148;
+ return Math.min(view.mobile?164:206,base*Math.sqrt(camera.zoom));
 }
 function stroke(c,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(c.a.x,c.a.y);ctx.quadraticCurveTo(c.c.x,c.c.y,c.b.x,c.b.y);ctx.stroke()}
 function resize(){
@@ -265,9 +255,10 @@ function paint(){
    ctx.fillStyle=rgba(d.color,.85*brightness);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
    if(p.depth>.1){ctx.fillStyle='rgba(200,252,255,.57)';ctx.beginPath();ctx.arc(p.x-r*.22,p.y-r*.22,r*.36,0,Math.PI*2);ctx.fill()}
  }
- drawCoreVolume();
+ const brainSize=coreDiameter();
+ centralBrain.paint(ctx,point(core),brainSize,orientation,view.mobile);
  const projected=primary.map(node=>({node,p:point(node)})).sort((a,b)=>a.p.depth-b.p.depth);
- for(let i=0;i<projected.length;i++){const {node,p}=projected[i];node.button.style.left=p.x+'px';node.button.style.top=p.y+'px';node.button.style.zIndex=String(i+2);node.button.style.opacity=String(.76+.24*Math.max(0,Math.min(1,.5+p.depth*.6)));const base=node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4)):80;node.button.style.setProperty('--size',Math.max(25,Math.min(105,base*(view.mobile?.8:1)*Math.sqrt(camera.zoom)*p.perspective))+'px')}
+ for(let i=0;i<projected.length;i++){const {node,p}=projected[i];node.button.style.left=p.x+'px';node.button.style.top=p.y+'px';node.button.style.zIndex=String(i+2);node.button.style.opacity=String(.76+.24*Math.max(0,Math.min(1,.5+p.depth*.6)));const base=node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4)):0;const size=node.repo?Math.max(25,Math.min(105,base*(view.mobile?.8:1)*Math.sqrt(camera.zoom)*p.perspective)):brainSize;node.button.style.setProperty('--size',size+'px')}
  dirty=false;
 }
 function frame(now){
@@ -276,6 +267,7 @@ function frame(now){
    for(let i=0;i<Math.min(routes.length,view.mobile?14:24);i++){const route=routes[i],c=route.projected;const phase=(now*.00025+i*.161)%1;const u=1-phase,x=u*u*c.a.x+2*u*phase*c.c.x+phase*phase*c.b.x,y=u*u*c.a.y+2*u*phase*c.c.y+phase*phase*c.b.y;
     const alpha=Math.sin(phase*Math.PI)*.9;fx.fillStyle=rgba(route.color,alpha*.18);fx.beginPath();fx.arc(x,y,7.5,0,Math.PI*2);fx.fill();fx.fillStyle=rgba(route.color,alpha);fx.beginPath();fx.arc(x,y,2.3,0,Math.PI*2);fx.fill();
    }
+   centralBrain.animate(fx,now);
    requestFrame();
  }
 }

@@ -27,11 +27,12 @@ jobs:
       - name: Validate and package static site
         run: |
           node --check app.js
+          node --check brain-core.js
           node --check neural-catalog.js
           node --check repo-descriptions.js
           node --check repo-catalog.js
           mkdir dist
-          cp index.html style.css app.js neural-catalog.js repo-descriptions.js repo-catalog.js dist/
+          cp index.html style.css app.js brain-core.js neural-catalog.js repo-descriptions.js repo-catalog.js dist/
           cp -R assets dist/assets
           test -s dist/index.html
           test -s dist/assets/favicon.svg
