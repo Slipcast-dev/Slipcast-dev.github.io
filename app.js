@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид'},
-en:{title:'Developer neural network',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -64,8 +64,9 @@ const view={width:0,height:0,dpr:1,scale:1,cx:0,cy:0,mobile:false};
 let chosen=null,raf=null,dirty=true,catalogOpen=false,fromCatalog=false;
 const colors=['#6bd4fe','#69e6db','#8fb5ff','#51d6c5','#8ad2ff','#71c7f2','#61d9e8','#8dd6ed'];
 const labels=new Map([[1428347734,'K530 Lighting'],[1428396071,'Koto']]);
-const mindNotesId=1461694197;
-function isMindNotes(repo){return Number(repo?.id)===mindNotesId}
+// Особые проекты используют одинаковый размер нейрона и собственный цвет связей.
+const featuredNodes=new Map([[1461694197,'#b48cfb'],[1428396071,'#ffdc63']]);
+function featuredColor(repo){return featuredNodes.get(Number(repo?.id))}
 function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73]];
 const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39];
@@ -74,7 +75,7 @@ function rgba(hex,a){return 'rgba('+parseInt(hex.slice(1,3),16)+','+parseInt(hex
 function random(seed){const n=Math.sin(seed*127.1+311.7)*43758.5453123;return n-Math.floor(n)}
 function makeNode(repo,index){
  const button=document.createElement('button'); button.className='node'+(repo?'':' core');button.type='button';
- const color=repo?(isMindNotes(repo)?'#b48cfb':colors[index%colors.length]):'#66eff2';
+ const color=repo?(featuredColor(repo)||colors[index%colors.length]):'#66eff2';
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
  if(!repo){const logo=document.createElement('span');logo.className='core-icon';logo.textContent='S';button.append(logo)}
  const node={repo,index,color,button,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
@@ -109,6 +110,7 @@ function replaceRepos(next){
 
 function updateLabels(){
  document.documentElement.lang=lang;document.title=t('title')+' · Slipcast-dev';
+ document.querySelector('meta[name=description]').content=t('siteDescription');
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
  $('language').textContent=lang==='ru'?'EN':'RU';$('language').ariaLabel=lang==='ru'?'English':'Русский';
  $('close').ariaLabel=t('close');updateSoundButton();
@@ -260,7 +262,7 @@ function paint(){
  }
  drawCoreVolume();
  const projected=primary.map(node=>({node,p:point(node)})).sort((a,b)=>a.p.depth-b.p.depth);
- for(let i=0;i<projected.length;i++){const {node,p}=projected[i];node.button.style.left=p.x+'px';node.button.style.top=p.y+'px';node.button.style.zIndex=String(i+2);node.button.style.opacity=String(.76+.24*Math.max(0,Math.min(1,.5+p.depth*.6)));const base=node.repo?(isMindNotes(node.repo)?46:34+Math.log1p(node.repo.stars)*4):80;node.button.style.setProperty('--size',Math.max(25,Math.min(105,base*(view.mobile?.8:1)*Math.sqrt(camera.zoom)*p.perspective))+'px')}
+ for(let i=0;i<projected.length;i++){const {node,p}=projected[i];node.button.style.left=p.x+'px';node.button.style.top=p.y+'px';node.button.style.zIndex=String(i+2);node.button.style.opacity=String(.76+.24*Math.max(0,Math.min(1,.5+p.depth*.6)));const base=node.repo?(featuredColor(node.repo)?46:34+Math.log1p(node.repo.stars)*4):80;node.button.style.setProperty('--size',Math.max(25,Math.min(105,base*(view.mobile?.8:1)*Math.sqrt(camera.zoom)*p.perspective))+'px')}
  dirty=false;
 }
 function frame(now){

@@ -37,6 +37,7 @@ jobs:
           test -s dist/assets/favicon.svg
           test -s dist/assets/favicon.png
           test -s dist/assets/apple-touch-icon.png
+          test -s dist/assets/neural-social.png
           test -s dist/assets/neural-ambient.m4a
           # Старые ссылки на предпросмотр ведут на единственный действующий сайт.
           mkdir -p dist/neural-preview
