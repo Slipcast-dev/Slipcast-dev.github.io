@@ -34,8 +34,10 @@ jobs:
           cp -R assets dist/assets
           mkdir -p dist/neural-preview
           cp 'Neural Graph Preview/index.html' dist/neural-preview/index.html
+          cp -R 'Neural Graph Preview/assets' dist/neural-preview/assets
           test -s dist/index.html
           test -s dist/neural-preview/index.html
+          test -s dist/neural-preview/assets/neural-ambient.m4a
           test -s dist/assets/favicon.svg
           test -s dist/assets/galaxy.webp
           test -s dist/assets/deep-space.jpg
