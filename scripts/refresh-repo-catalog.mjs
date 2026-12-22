@@ -40,5 +40,5 @@ const repos = sourceFile ? JSON.parse(await readFile(sourceFile, 'utf8')) : awai
 if (!Array.isArray(repos)) throw new Error('Неверный каталог');
 const records = repos.map(publicRecord).filter(Boolean);
 const catalog = { generatedAt: Date.now(), repos: records };
-await writeFile(output, `'use strict';\n// Автоматически сформированный публичный каталог GitHub.\nwindow.GALAXY_REPOSITORY_CATALOG = ${JSON.stringify(catalog, null, 2)};\n`, 'utf8');
+await writeFile(output, `'use strict';\n// Автоматически сформированный публичный каталог GitHub.\nwindow.NEURAL_REPOSITORY_CATALOG = ${JSON.stringify(catalog, null, 2)};\n`, 'utf8');
 console.log(`Публичных проектов: ${records.length}`);

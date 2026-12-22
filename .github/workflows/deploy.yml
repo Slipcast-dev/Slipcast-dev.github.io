@@ -1,4 +1,4 @@
-name: Deploy Developer Galaxy
+name: Deploy Developer Neural Network
 
 on:
   push:
@@ -27,21 +27,18 @@ jobs:
       - name: Validate and package static site
         run: |
           node --check app.js
+          node --check neural-catalog.js
           node --check repo-descriptions.js
           node --check repo-catalog.js
           mkdir dist
-          cp index.html style.css app.js repo-descriptions.js repo-catalog.js dist/
+          cp index.html style.css app.js neural-catalog.js repo-descriptions.js repo-catalog.js dist/
           cp -R assets dist/assets
-          mkdir -p dist/neural-preview
-          cp 'Neural Graph Preview/index.html' dist/neural-preview/index.html
-          cp -R 'Neural Graph Preview/assets' dist/neural-preview/assets
           test -s dist/index.html
-          test -s dist/neural-preview/index.html
-          test -s dist/neural-preview/assets/neural-ambient.m4a
           test -s dist/assets/favicon.svg
-          test -s dist/assets/galaxy.webp
-          test -s dist/assets/deep-space.jpg
-          test -s dist/assets/ambient.m4a
+          test -s dist/assets/neural-ambient.m4a
+          # Старые ссылки на предпросмотр ведут на единственный действующий сайт.
+          mkdir -p dist/neural-preview
+          printf '%s' '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="/"></head><body><a href="/">Developer Neural Network</a></body></html>' > dist/neural-preview/index.html
       - name: Refresh public repository catalog
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

@@ -1,6 +1,6 @@
 'use strict';
 // Автоматически сформированный публичный каталог GitHub.
-window.GALAXY_REPOSITORY_CATALOG = {
+window.NEURAL_REPOSITORY_CATALOG = {
   "generatedAt": 1797951557772,
   "repos": [
     {
