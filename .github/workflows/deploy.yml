@@ -32,7 +32,10 @@ jobs:
           mkdir dist
           cp index.html style.css app.js repo-descriptions.js repo-catalog.js dist/
           cp -R assets dist/assets
+          mkdir -p dist/neural-preview
+          cp 'Neural Graph Preview/index.html' dist/neural-preview/index.html
           test -s dist/index.html
+          test -s dist/neural-preview/index.html
           test -s dist/assets/favicon.svg
           test -s dist/assets/galaxy.webp
           test -s dist/assets/deep-space.jpg
