@@ -70,6 +70,9 @@ const projectStyles=new Map([
  [1428396071,{color:'#ffdc63',radius:46}], // Koto
  [1439219299,{color:'#ff6677'}], // DragonMacros
  [1435902203,{color:'#71ec97'}], // Grizzly
+ [1490513068,{color:'#c3f7b7'}], // VetPassport
+ [1451826712,{color:'#e4c4f4'}], // VibeWave
+ [1479942732,{color:'#dce2e7'}], // HYDRA
 ]);
 function projectStyle(repo){return projectStyles.get(Number(repo?.id))}
 function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
