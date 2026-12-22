@@ -279,6 +279,7 @@ function invalidate(){dirty=true;requestFrame()}
 function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function link(text,url,secondary=false){const a=element('a',text,secondary?'out secondary':'out');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(element('span','↗'));return a}
 function renderPanel(node){
+ $('panel').style.setProperty('--panel-tone',node.color);
  const content=$('content');content.replaceChildren();const repo=node.repo;
  content.append(element('div',repo?(repo.demo?t('demoRepository'):t('repo').toUpperCase()):t('profile'),'eyebrow'),
    element('h2',repo?repo.name:t('author')),
@@ -347,6 +348,7 @@ function select(node,viaCatalog=false){
  setPanelVisible(true);$('content').scrollTop=0;$('close').focus({preventScroll:true});requestFrame();
 }
 function openCatalog(focus=true){
+ $('panel').style.removeProperty('--panel-tone');
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
  const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
  const list=element('div',null,'catalog-list');

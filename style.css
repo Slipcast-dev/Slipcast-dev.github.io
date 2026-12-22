@@ -45,3 +45,14 @@
 .panel-scroll{min-height:0;flex:1 1 auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 24px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .panel-scroll:focus{outline:none}
 @media(pointer:coarse),(max-width:640px){.panel-dismiss{padding:10px 12px 6px}.panel-scroll{padding:0 22px 22px}}
+
+/* Цвет карточки повторяет цвет активного нейрона, сохраняя контраст текста. */
+.panel{--panel-tone:#66eff2;background:linear-gradient(150deg,color-mix(in srgb,var(--panel-tone) 15%,#101620) 0%,#0a111c 65%);border-color:color-mix(in srgb,var(--panel-tone) 42%,#263544);box-shadow:0 12px 54px #000a,0 0 35px color-mix(in srgb,var(--panel-tone) 18%,transparent)}
+.panel .eyebrow,.panel .repo-main>span,.panel .copy-status{color:var(--panel-tone)}
+.panel .close,.panel .stats>div,.panel .repo-main,.panel .code,.panel .tag,.panel .repo-actions .control,.panel .catalog-back,.panel .secondary{border-color:color-mix(in srgb,var(--panel-tone) 35%,#233440)}
+.panel .tag,.panel .repo-actions .control,.panel .catalog-back,.panel .secondary{background:color-mix(in srgb,var(--panel-tone) 13%,#0d1923);color:color-mix(in srgb,var(--panel-tone) 45%,#e8f4fa)}
+.panel .stats>div{background:color-mix(in srgb,var(--panel-tone) 5%,#09131d)}
+.panel .stats strong,.panel .repo-main strong{color:color-mix(in srgb,var(--panel-tone) 40%,#e8f4fa)}
+.panel .out:not(.secondary){background:linear-gradient(110deg,color-mix(in srgb,var(--panel-tone) 64%,#eaffff),var(--panel-tone));border-color:color-mix(in srgb,var(--panel-tone) 76%,#ffffff);color:#07151e}
+.panel .close:hover,.panel .repo-actions .control:hover,.panel .catalog-back:hover{background:color-mix(in srgb,var(--panel-tone) 23%,#0c1720)}
+.panel button:focus-visible,.panel a:focus-visible{outline-color:var(--panel-tone)}
