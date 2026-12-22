@@ -168,6 +168,10 @@ class CosmicRenderer {
     this.mindNotesSprite = this.makeStar([143, 47, 237], 7, true);
     this.corona = this.makeCorona();
     this.nebula = null;
+    this.effectsStart = null;
+    this.cometSprite = null;
+    this.flareSprite = null;
+    this.lastParallax = '';
     this.galaxyStart = null;
     this.basisCache = new Map();
     this.orbits = Array.from({ length: 36 }, (_, slot) => this.makeOrbit(slot));
@@ -482,6 +486,131 @@ class CosmicRenderer {
     ctx.restore();
   }
 
+  /** Отдельный фоновый холст перемещается композитором без перерисовки фотографии. */
+  drawBackground(yaw, pitch, zoom) {
+    const driftX = Math.sin(yaw) * this.width * -0.035;
+    const driftY = Math.sin(pitch) * this.height * -0.035;
+    const scale = 1 + Math.max(Math.abs(driftX) / this.width, Math.abs(driftY) / this.height) * 2
+      + Math.max(0, Math.min(2, zoom - 1)) * 0.04;
+    if (this.backgroundContext) {
+      this.ctx.clearRect(0, 0, this.width, this.height);
+      const transform = `translate(${driftX.toFixed(2)}px, ${driftY.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+      if (this.backgroundCanvas && transform !== this.lastParallax) {
+        this.backgroundCanvas.style.transform = transform;
+        this.lastParallax = transform;
+      }
+    } else {
+      const w = this.width * scale, h = this.height * scale;
+      this.ctx.drawImage(this.background, (this.width - w) / 2 + driftX, (this.height - h) / 2 + driftY, w, h);
+    }
+  }
+
+  /** Спрайт кометы с рассеянным хвостом, узким ионным следом и ярким ядром. */
+  makeComet() {
+    const image = this.buffer(240, 52), ctx = image.getContext('2d');
+    const tail = ctx.createLinearGradient(0, 0, 214, 0);
+    tail.addColorStop(0, 'rgba(130,172,255,0)');
+    tail.addColorStop(.45, 'rgba(114,176,255,.10)');
+    tail.addColorStop(.85, 'rgba(165,206,255,.38)');
+    tail.addColorStop(1, 'rgba(245,252,255,.90)');
+    ctx.fillStyle = tail;
+    ctx.beginPath(); ctx.moveTo(0, 15); ctx.quadraticCurveTo(140, 21, 214, 25);
+    ctx.quadraticCurveTo(140, 35, 0, 37); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = tail;
+    ctx.fillRect(4, 25, 210, 2);
+    const glow = ctx.createRadialGradient(214, 26, 0, 214, 26, 24);
+    glow.addColorStop(0, 'rgba(255,255,255,1)');
+    glow.addColorStop(.15, 'rgba(223,245,255,.94)');
+    glow.addColorStop(.4, 'rgba(126,195,255,.35)');
+    glow.addColorStop(1, 'rgba(86,159,255,0)');
+    ctx.fillStyle = glow; ctx.fillRect(190, 2, 48, 48);
+    return image;
+  }
+
+  drawComet(time, mobile) {
+    if (!time) return;
+    const elapsed = time - this.effectsStart;
+    const interval = 31;
+    const cycle = Math.floor(elapsed / interval);
+    const phase = (elapsed % interval - 6) / 2.8;
+    if (phase <= 0 || phase >= 1) return;
+    this.cometSprite ??= this.makeComet();
+    const ctx = this.ctx;
+    const reverse = cycle % 2 ? -1 : 1;
+    const x = this.width * (reverse > 0 ? -0.12 + phase * 1.24 : 1.12 - phase * 1.24);
+    const startY = this.height * (0.12 + this.hash(cycle, 7, 91) * 0.23);
+    const dy = this.height * (0.19 + this.hash(cycle, 17, 91) * .2);
+    const tailLength = Math.min(mobile ? 126 : 232, Math.max(80, this.width * .23));
+    ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * phase) ** .65 * .9;
+    ctx.translate(x, startY + dy * phase);
+    ctx.rotate(Math.atan2(dy, reverse * this.width * 1.24));
+    const h = tailLength * 52 / 240;
+    ctx.drawImage(this.cometSprite, -tailLength * 214 / 240, -h / 2, tailLength, h);
+    ctx.restore();
+  }
+
+  /** Корональная петля с несколькими нитями плазмы рисуется один раз в текстуру. */
+  makeFlare() {
+    const image = this.buffer(160, 112), ctx = image.getContext('2d');
+    const glow = ctx.createLinearGradient(0, 112, 0, 0);
+    glow.addColorStop(0, 'rgba(255,94,28,.9)');
+    glow.addColorStop(.55, 'rgba(255,160,56,.9)');
+    glow.addColorStop(1, 'rgba(255,226,149,.25)');
+    ctx.lineCap = 'round';
+    for (let layer = 0; layer < 4; layer++) {
+      ctx.strokeStyle = glow;
+      ctx.globalAlpha = [.10, .22, .42, .74][layer];
+      ctx.lineWidth = [16, 8, 3.2, 1.1][layer];
+      for (let strand = 0; strand < 3; strand++) {
+        const o = strand * 8;
+        ctx.beginPath(); ctx.moveTo(36 + o, 111);
+        ctx.bezierCurveTo(8 + o, 40 - o, 118 - o, 5 + o, 123 + o, 103);
+        ctx.stroke();
+      }
+    }
+    return image;
+  }
+
+  drawFlare(cx, cy, time) {
+    if (!time) return;
+    const elapsed = time - this.effectsStart;
+    const interval = 14;
+    const cycle = Math.floor(elapsed / interval);
+    const phase = (elapsed % interval - 3) / 3.2;
+    if (phase <= 0 || phase >= 1) return;
+    this.flareSprite ??= this.makeFlare();
+    const ctx = this.ctx, r = this.sunRadius;
+    const intensity = Math.sin(Math.PI * phase);
+    const w = r * .78, h = r * (.24 + intensity * .35);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(cycle * 2.4 + .48);
+    ctx.globalAlpha *= intensity * .9;
+    ctx.drawImage(this.flareSprite, -w / 2, -r - h * .92, w, h);
+    ctx.restore();
+  }
+
+  /** При увеличении видна мелкая пыль; фиксированный бюджет и без хранения траекторий. */
+  drawDust(time, yaw, pitch, zoom, mobile) {
+    if (zoom < 1.25) return;
+    const strength = Math.min(1, (zoom - 1.25) / 1.25);
+    const ctx = this.ctx, count = mobile ? 18 : 36;
+    ctx.save();
+    ctx.fillStyle = '#c7e1ff';
+    for (let i = 0; i < count; i++) {
+      const depth = .35 + this.hash(i, 31, 68) * .65;
+      const u = this.hash(i, 21, 68) + Math.sin(yaw) * depth * .13 + time * .002 * depth;
+      const v = this.hash(i, 25, 68) + Math.sin(pitch) * depth * .14 + time * .001 * depth;
+      const x = (((u % 1 + 1) % 1 - .5) * zoom * depth + .5) * this.width;
+      const y = (((v % 1 + 1) % 1 - .5) * zoom * depth + .5) * this.height;
+      if (x < 0 || y < 0 || x > this.width || y > this.height) continue;
+      ctx.globalAlpha = strength * (.12 + depth * .35);
+      const size = .7 + depth * zoom * .5;
+      ctx.fillRect(x, y, size, size);
+    }
+    ctx.restore();
+  }
+
   makeSun() {
     const side = 480;
     const canvas = this.buffer(side, side), ctx = canvas.getContext('2d');
@@ -633,6 +762,7 @@ class CosmicRenderer {
   drawSun(cx, cy, time, progress, highlighted) {
     const ctx = this.ctx, r = this.sunRadius;
     ctx.drawImage(this.corona, cx - r * 2.8, cy - r * 2.8, r * 5.6, r * 5.6);
+    this.drawFlare(cx, cy, time);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(time * 0.011);
@@ -658,13 +788,24 @@ class CosmicRenderer {
   }
 
   /** Самосветящиеся звёзды без фазового затенения; ореол включён в спрайт. */
-  drawStar(p, progress, hovered) {
+  drawStar(p, progress, hovered, time = 0) {
     const ctx = this.ctx, { x, y, r, index, slot, alpha, mindNotes } = p;
     if (r < 0.15) return;
     const spectrum = slot % this.starSprites.length;
     const size = r * 6.4;
-    ctx.globalAlpha = Math.min(1, progress * 1.5) * alpha;
+    const shimmer = time && !mindNotes ? .92 + .08 * Math.sin(time * .84 + slot * 2.4) : 1;
+    ctx.globalAlpha = Math.min(1, progress * 1.5) * alpha * shimmer;
     ctx.drawImage(mindNotes ? this.mindNotesSprite : this.starSprites[spectrum], x - size / 2, y - size / 2, size, size);
+    if (!mindNotes && p.birthAge >= 0 && p.birthAge < 2.4) {
+      // Расширяющийся световой фронт рождения, без изменения размера области клика.
+      const phase = p.birthAge / 2.4;
+      ctx.save();
+      ctx.globalAlpha = (1 - phase) ** 2 * .6;
+      ctx.strokeStyle = 'rgba(196,226,255,.8)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, r * (1.1 + phase * 4), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     if (hovered === index) {
       if (!mindNotes) {
         ctx.save();
@@ -683,9 +824,9 @@ class CosmicRenderer {
   /** Все репозитории отображаются; многочисленные спутники делят близкие орбиты. */
   draw({cx, cy, progress, stars, hovered, time, yaw = 0, pitch = 0, zoom = 1, mobile = false}) {
     const ctx = this.ctx;
-    // Неподвижный фон остаётся отдельным слоем, динамический холст очищается.
-    if (this.backgroundContext) ctx.clearRect(0, 0, this.width, this.height);
-    else ctx.drawImage(this.background, 0, 0, this.width, this.height);
+    this.drawBackground(yaw, pitch, zoom);
+    if (time && this.effectsStart == null) this.effectsStart = time;
+    this.drawComet(time, mobile);
     this.sunRadius = this.baseSunRadius * zoom;
     if (progress < 1) this.drawGalaxy(cx, cy, progress, time);
     if (progress <= 0.001) return [];
@@ -701,6 +842,7 @@ class CosmicRenderer {
     const crowd = Math.max(0.25, Math.min(1, (17 / Math.max(1, stars.length)) ** 0.38));
     const positions = [];
     this.drawNebula(cx, cy, progress, yaw, pitch, zoom);
+    this.drawDust(time, yaw, pitch, zoom, mobile);
     for (let index = 0; index < stars.length; index++) {
       const star = stars[index], slot = star.slot ?? index, plane = slot % this.orbits.length;
       let basis = bases.get(plane);
@@ -716,7 +858,8 @@ class CosmicRenderer {
       const c = Math.cos(star.angle), s = Math.sin(star.angle);
       const {a, b} = basis;
       const birth = star.birth;
-      const alpha = birth == null ? 1 : Math.max(0.07, Math.min(1, (time - birth) * 1.5));
+      const birthAge = birth == null || !time ? -1 : time - birth;
+      const alpha = birthAge < 0 ? 1 : Math.max(0.07, Math.min(1, birthAge * .85));
       const pop = 1 - (1 - alpha) ** 3;
       const x = cx + (a[0] * c + b[0] * s) * pop, y = cy + (a[1] * c + b[1] * s) * pop;
       const z = (a[2] * c + b[2] * s) * pop;
@@ -728,18 +871,18 @@ class CosmicRenderer {
       const r = Math.max(2.4, baseRadius * Math.max(0.56, this.scale) * zoom * crowd * perspective)
         * Math.min(1, progress * 1.45) * pop;
       if (x + r * 3.2 < 0 || y + r * 3.2 < 0 || x - r * 3.2 > this.width || y - r * 3.2 > this.height) continue;
-      positions.push({ x, y, z, r, slot, index, alpha, mindNotes });
+      positions.push({ x, y, z, r, slot, index, alpha, mindNotes, birthAge });
     }
     positions.sort((a, b) => a.z - b.z);
     const highlighted = hovered >= 0 ? (stars[hovered]?.slot ?? hovered) % this.orbits.length : -1;
     for (const [plane, basis] of bases) this.drawArc(basis, false, progress, cx, cy, plane === highlighted, bases.size);
-    for (const point of positions) if (point.z < 0) this.drawStar(point, progress, hovered);
+    for (const point of positions) if (point.z < 0) this.drawStar(point, progress, hovered, time);
     ctx.save();
     ctx.globalAlpha = Math.min(1, progress * 1.5);
     this.drawSun(cx, cy, time, progress, hovered === -2);
     ctx.restore();
     for (const [plane, basis] of bases) this.drawArc(basis, true, progress, cx, cy, plane === highlighted, bases.size);
-    for (const point of positions) if (point.z >= 0) this.drawStar(point, progress, hovered);
+    for (const point of positions) if (point.z >= 0) this.drawStar(point, progress, hovered, time);
     return positions;
   }
 }
@@ -990,6 +1133,7 @@ const state = {
   width: 0, height: 0, cx: 0, cy: 0,
   yaw: 0, pitch: 0, zoom: 1, zoomTarget: 1,
   vx: 0, vy: 0, returning: false, pointer: null, pinch: null, mobile: mobileLayout.matches,
+  flight: null,
   mouse: null, hovered: -1, hits: [], repos: [], stars: [],
   redraw: true,
 };
@@ -1012,10 +1156,64 @@ function pauseScene() {
 }
 renderer.onAssetReady = invalidateScene;
 
+// Подлёт меняет только ракурс отрисовки. Пользовательская камера сохраняется для возврата.
+function cancelFlight() {
+  if (!state.flight) return;
+  state.flight = null;
+  invalidateScene();
+}
+
+function startFlight(repo, index) {
+  if (!state.revealed || state.progress < 0.95 || panel.open || reducedMotion.matches || document.hidden) return false;
+  const hit = state.hits.find(item => item.index === index);
+  if (!hit || hit.alpha < 0.99 || hit.x < 0 || hit.x > state.width || hit.y < 0 || hit.y > state.height) return false;
+  state.flight = {
+    key: repoKey(repo), dx: state.cx - hit.x, dy: state.cy - hit.y,
+    magnification: Math.min(1.32, Math.max(1, 3.25 / state.zoom)),
+    phase: 'approach', startedAt: performance.now(), progress: 0,
+  };
+  state.returning = false;
+  state.vx = state.vy = 0;
+  state.zoomTarget = state.zoom;
+  state.mouse = null;
+  state.hovered = -1;
+  $('tooltip').hidden = true;
+  invalidateScene();
+  return true;
+}
+
+function advanceFlight(now, instant) {
+  const flight = state.flight;
+  if (!flight || flight.phase === 'arrived') return false;
+  const returning = flight.phase === 'return';
+  const duration = returning ? 260 : 380;
+  const fraction = instant ? 1 : clamp((now - flight.startedAt) / duration, 0, 1);
+  const eased = fraction * fraction * (3 - 2 * fraction);
+  flight.progress = returning ? 1 - eased : eased;
+  state.redraw = true;
+  if (fraction < 1) return false;
+  if (returning) state.flight = null;
+  else flight.phase = 'arrived';
+  return !returning;
+}
+
 const repoKey = (repo) => repo.id ?? repo.url;
 const isMindNotes = repo => Number(repo.id) === 1461694197 || repo.fullName?.toLowerCase() === 'slipcast-dev/mindnotes';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const defaultAngles = [-0.83, 1.57, 3.97, 6.37, 8.77, 11.17, 13.57];
+const KNOWN_REPOS_KEY = 'cosmic.galaxy.known-repos.v1';
+let knownRepoKeys = null;
+try {
+  const stored = JSON.parse(window.localStorage.getItem(KNOWN_REPOS_KEY));
+  if (Array.isArray(stored)) knownRepoKeys = new Set(stored.filter(key => typeof key === 'string'));
+} catch { /* При недоступном хранилище отслеживаем новые звёзды в пределах сеанса. */ }
+
+function rememberRepos(repos) {
+  const keys = new Set(repos.map(repo => String(repoKey(repo))));
+  if (knownRepoKeys && keys.size === knownRepoKeys.size && [...keys].every(key => knownRepoKeys.has(key))) return;
+  knownRepoKeys = keys;
+  try { window.localStorage.setItem(KNOWN_REPOS_KEY, JSON.stringify([...keys])); } catch { /* Сеанс остаётся рабочим. */ }
+}
 
 // Стабильные идентификаторы сохраняют положение уже существующих звёзд.
 function replaceRepos(repos) {
@@ -1035,11 +1233,14 @@ function replaceRepos(repos) {
     return {
       angle: defaultAngles[slot] ?? (-0.83 + slot * 2.399963), slot, speed: 1,
       mindNotes: isMindNotes(repo), githubStars: repo.stars,
-      birth: state.revealed && !reducedMotion.matches ? performance.now() / 1000 : null,
+      // -1 откладывает рождение до первого видимого кадра, если карточка открыта.
+      birth: state.revealed && !reducedMotion.matches && knownRepoKeys && !knownRepoKeys.has(String(repoKey(repo)))
+        ? -1 : null,
     };
   });
   const sameOrder = state.repos.length === repos.length && repos.every((repo, i) => repoKey(repo) === repoKey(state.repos[i]));
   state.repos = repos;
+  if (state.flight && !repos.some(repo => repoKey(repo) === state.flight.key)) cancelFlight();
   state.hovered = -1;
   state.hits = [];
   invalidateScene();
@@ -1066,6 +1267,7 @@ function resize() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!width || !height) return;
+  if (state.flight && (width !== state.width || height !== state.height)) cancelFlight();
   state.cx = width / 2;
   state.cy = height / 2;
   state.width = width;
@@ -1214,6 +1416,7 @@ function createTags(element, tags) {
 
 // Мобильный список позволяет открыть конкретный проект, даже если его звезда перекрыта другой.
 function openCatalog() {
+  if (!panel.open) cancelFlight();
   activeRepo = null;
   displayPanel('catalog-template', (field) => {
     const list = field('catalog-list');
@@ -1248,6 +1451,7 @@ function openCatalog() {
 $('catalog-toggle').addEventListener('click', openCatalog);
 
 function openAbout(chime = true) {
+  if (!panel.open) cancelFlight();
   activeRepo = null;
   if (chime) sound.chime();
   displayPanel('about-template', (field) => {
@@ -1267,6 +1471,13 @@ function openAbout(chime = true) {
 function openRepo(index, chime = true, fallback = null) {
   const repo = state.repos[index] || fallback;
   if (!repo) return;
+  if (chime && !panel.open) {
+    if (state.flight) cancelFlight();
+    else if (startFlight(repo, index)) {
+      sound.chime(index + 1);
+      return;
+    }
+  }
   activeRepo = repo;
   if (chime) sound.chime(index + 1);
   displayPanel('repo-template', (field) => {
@@ -1443,6 +1654,7 @@ async function loadRepos() {
     const added = repos.filter((repo) => !previous.has(repo.id)).length;
     // Не перестраиваем интерфейс при получении неизменного списка данных.
     if (JSON.stringify(state.repos) !== JSON.stringify(repos)) replaceRepos(repos);
+    rememberRepos(repos);
     if (!repos.length) updateGithubStatus('noRepos');
     else if (previous.size > 0 && added > 0) updateGithubStatus('newRepos', added, repos.length);
     else updateGithubStatus('loaded', repos.length);
@@ -1492,6 +1704,10 @@ panel.addEventListener('close', () => {
   closeTimer = null;
   panel.classList.remove('closing');
   lastTime = performance.now();
+  if (state.flight?.phase === 'arrived') {
+    state.flight.phase = 'return';
+    state.flight.startedAt = lastTime;
+  }
   invalidateScene();
 });
 panel.addEventListener('click', (event) => {
@@ -1568,11 +1784,13 @@ const activePointers = new Map();
 const pitchLimit = Math.PI / 2 - 0.015;
 const useTouchEvents = 'ontouchstart' in window || navigator.maxTouchPoints > 0 && typeof window.TouchEvent === 'function';
 function changeZoom(value) {
+  if (state.flight) cancelFlight();
   state.zoomTarget = clamp(value, 0.55, 3);
   state.returning = false;
   invalidateScene();
 }
 function resetCamera() {
+  if (state.flight) cancelFlight();
   state.returning = true;
   state.yaw = Math.atan2(Math.sin(state.yaw), Math.cos(state.yaw));
   state.zoomTarget = 1;
@@ -1598,6 +1816,8 @@ function makePointer(id, x, y, touch, target, dragged = false) {
   };
 }
 function beginGesture(id, x, y, touch) {
+  const interruptedFlight = Boolean(state.flight);
+  if (interruptedFlight) cancelFlight();
   activePointers.set(id, { x, y, touch });
   state.returning = false;
   state.vx = state.vy = 0;
@@ -1609,7 +1829,7 @@ function beginGesture(id, x, y, touch) {
     rebasePinch();
     return;
   }
-  state.pointer = makePointer(id, x, y, touch, targetAt(x, y, touch));
+  state.pointer = makePointer(id, x, y, touch, interruptedFlight ? -1 : targetAt(x, y, touch));
 }
 function moveGesture(id, x, y) {
   const point = activePointers.get(id);
@@ -1697,7 +1917,7 @@ canvas.addEventListener('pointermove', (event) => {
   if (event.pointerType === 'touch' && useTouchEvents) return;
   if (event.pointerType === 'mouse') {
     state.mouse = {x: event.clientX, y: event.clientY};
-    if (!activePointers.has(event.pointerId)) setHover(targetAt(event.clientX, event.clientY));
+    if (!state.flight && !activePointers.has(event.pointerId)) setHover(targetAt(event.clientX, event.clientY));
   }
   moveGesture(event.pointerId, event.clientX, event.clientY);
 });
@@ -1754,6 +1974,7 @@ canvas.addEventListener('keydown', (event) => {
   if (!state.revealed) return;
   const turn = 0.12;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Home'].includes(event.key)) {
+    if (state.flight) cancelFlight();
     state.returning = false;
     state.vx = state.vy = 0;
   }
@@ -1778,6 +1999,7 @@ function frame(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   const instant = reducedMotion.matches;
+  const arrived = advanceFlight(now, instant);
   if (instant && state.stars.some((star) => star.birth != null)) {
     for (const star of state.stars) star.birth = null;
     state.redraw = true;
@@ -1793,9 +2015,12 @@ function frame(now) {
       if (progress !== state.progress) state.redraw = true;
       state.progress = progress;
     }
-    if (!instant && !panel.open) {
+    if (!instant) {
       for (let index = 0; index < state.stars.length; index++) {
         const star = state.stars[index];
+        if (star.birth === -1) star.birth = now / 1000;
+        else if (star.birth != null && now / 1000 - star.birth >= 2.4) star.birth = null;
+        if (state.flight) continue;
         const touching = state.pointer?.touch || state.pinch;
         const targetSpeed = touching || index === state.hovered || state.pointer?.target === index ? 0.015 : 1;
         star.speed += (targetSpeed - star.speed) * Math.min(1, dt * 10);
@@ -1822,22 +2047,33 @@ function frame(now) {
     state.redraw = true;
   }
   if (state.redraw || !instant) renderScene(now, instant);
+  if (arrived) {
+    const index = state.repos.findIndex(repo => repoKey(repo) === state.flight?.key);
+    if (index >= 0) openRepo(index, false);
+    else cancelFlight();
+  }
   if (!instant || state.redraw) scheduleFrame();
 }
 
 function renderScene(now, instant) {
   state.redraw = false;
+  const flight = state.flight;
+  const progress = flight?.progress || 0;
+  const magnification = 1 + ((flight?.magnification || 1) - 1) * progress;
   state.hits = renderer.draw({
-    cx: state.cx, cy: state.cy, progress: state.progress, stars: state.stars,
+    cx: state.cx + (flight?.dx || 0) * progress * magnification,
+    cy: state.cy + (flight?.dy || 0) * progress * magnification,
+    progress: state.progress, stars: state.stars,
     hovered: state.hovered, time: instant ? 0 : now / 1000,
-    yaw: state.yaw, pitch: state.pitch, zoom: state.zoom, mobile: state.mobile,
+    yaw: state.yaw, pitch: state.pitch, zoom: state.zoom * magnification, mobile: state.mobile,
   }) || [];
-  if (state.mouse && !state.pointer && !state.pinch && !panel.open) setHover(targetAt(state.mouse.x, state.mouse.y));
+  if (state.mouse && !state.pointer && !state.pinch && !panel.open && !flight) setHover(targetAt(state.mouse.x, state.mouse.y));
   updateTooltip();
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    if (!panel.open) cancelFlight();
     cancelGestures();
     pauseScene();
   } else {
@@ -1852,6 +2088,7 @@ const faqToggle = $('faq-toggle');
 const faqContent = $('faq-content');
 
 function toggleFaq(open) {
+  if (open && state.flight && !panel.open) cancelFlight();
   faqToggle.setAttribute('aria-expanded', String(open));
   faq.classList.toggle('is-open', open);
   faqContent.inert = !open;
@@ -1859,6 +2096,7 @@ function toggleFaq(open) {
 
 faqToggle.addEventListener('click', () => toggleFaq(faqToggle.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !panel.open && state.flight) cancelFlight();
   if (event.key === 'Escape' && !panel.open && faqToggle.getAttribute('aria-expanded') === 'true') {
     toggleFaq(false);
     faqToggle.focus({preventScroll: true});
