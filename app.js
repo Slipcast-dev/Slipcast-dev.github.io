@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',synapse:'Синапс',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид'},
-en:{title:'Developer neural network',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',synapse:'Synapse',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -330,30 +330,38 @@ function renderPanel(node){
    back.addEventListener('click',()=>openCatalog());content.append(back);
  }
 }
+// Отдельный слой перехватывает касания вне карточки, а прокрутка остаётся внутри неё.
+function setPanelVisible(visible){
+ $('panel-backdrop').hidden=!visible;
+ $('panel').hidden=!visible;
+ graph.inert=visible;
+ document.querySelector('.topbar').inert=visible;
+ document.querySelector('.bottom').inert=visible;
+}
 function select(node,viaCatalog=false){
  if(chosen)chosen.button.classList.remove('selected');
  chosen=node;catalogOpen=false;fromCatalog=viaCatalog;chosen.button.classList.add('selected');
  renderPanel(node);
- $('panel').hidden=false;$('panel').scrollTop=0;$('close').focus({preventScroll:true});requestFrame();
+ setPanelVisible(true);$('content').scrollTop=0;$('close').focus({preventScroll:true});requestFrame();
 }
 function openCatalog(focus=true){
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
- const content=$('content');content.replaceChildren(element('h2',t('catalog')));
+ const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
  const list=element('div',null,'catalog-list');
  for(const node of primary.slice(1)){
    const button=element('button',null,'catalog-item');button.type='button';const dot=element('span',null,'catalog-dot');dot.style.setProperty('--tone',node.color);
    button.append(dot,element('strong',node.repo.name),element('small','★ '+node.repo.stars));
    button.addEventListener('click',()=>select(node,true));list.append(button);
  }
- content.append(list);$('panel').hidden=false;$('panel').scrollTop=0;
+ content.append(list);setPanelVisible(true);content.scrollTop=scroll;
  if(focus)$('close').focus({preventScroll:true});requestFrame();
 }
 function close(){
  const restore=catalogOpen||fromCatalog?$('catalog'):chosen?.button;
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=false;fromCatalog=false;
- $('panel').hidden=true;restore?.focus({preventScroll:true});requestFrame();
+ setPanelVisible(false);if(restore?.isConnected)restore.focus({preventScroll:true});else graph.focus({preventScroll:true});requestFrame();
 }
-$('close').addEventListener('click',close);$('catalog').addEventListener('click',()=>openCatalog());
+$('close').addEventListener('click',close);$('panel-backdrop').addEventListener('click',close);$('catalog').addEventListener('click',()=>openCatalog());
 $('language').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{/* Хранилище недоступно. */}if(chosen){const node=chosen,viaCatalog=fromCatalog;updateLabels();select(node,viaCatalog)}else updateLabels()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)close()});
 function zoom(factor,x=view.cx,y=view.cy){const old=camera.zoom;camera.zoom=Math.min(2.6,Math.max(.6,camera.zoom*factor));const ratio=camera.zoom/old;camera.x=x-view.cx-(x-view.cx-camera.x)*ratio;camera.y=y-view.cy-(y-view.cy-camera.y)*ratio;invalidate()}
