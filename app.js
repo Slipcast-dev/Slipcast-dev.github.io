@@ -258,7 +258,7 @@ function drawCortex(){
  }
  ctx.strokeStyle='rgba(61,138,154,.11)';ctx.lineWidth=.65;ctx.stroke();
 }
-const centralBrain=new HolographicBrain();
+const centralReactor=new QuantumReactor($('reactor'));
 function coreDiameter(){
  const base=view.mobile?116:148;
  return Math.min(view.mobile?164:206,base*Math.sqrt(camera.zoom));
@@ -333,13 +333,13 @@ function drawDust(fast){
    for(const d of decorations){const p=d.projected;if(p.depth>.1){const r=d.r*p.perspective;appendDisc(p.x-r*.22,p.y-r*.22,r*.36)}}ctx.fill();
  }
 }
-function positionNodes(brainSize){
+function positionNodes(reactorSize){
  const projected=primary.slice().sort((a,b)=>a.projected.depth-b.projected.depth),zoom=Math.sqrt(camera.zoom);
  const mobileScale=view.mobile?.8:1;
  for(let i=0;i<projected.length;i++){
    const node=projected[i],p=node.projected,style=node.button.style;
    const base=node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4))*mobileScale:(view.mobile?116:148);
-   const size=node.repo?Math.max(25,Math.min(105,base*zoom*p.perspective)):brainSize;
+   const size=node.repo?Math.max(25,Math.min(105,base*zoom*p.perspective)):reactorSize;
    // Масштаб ядра выполняется композитором; текст компенсирует масштаб и сохраняет размер.
    const baseSize=Math.round(base),scale=size/baseSize;
    const transform='translate3d('+Math.round(p.x*10)/10+'px,'+Math.round(p.y*10)/10+'px,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
@@ -352,16 +352,16 @@ function positionNodes(brainSize){
    if(node.screenOpacity!==opacity){style.opacity=opacity;node.screenOpacity=opacity}
  }
 }
-function paint(fast){
+function paint(fast,now=performance.now()){
  prepareNetworkBuffer(fast);
  ctx.clearRect(0,0,view.width,view.height);
  orientation.cy=Math.cos(camera.yaw);orientation.sy=Math.sin(camera.yaw);orientation.cp=Math.cos(camera.pitch);orientation.sp=Math.sin(camera.pitch);
  for(const node of primary)point(node,node.projected);
  for(const d of decorations)point(d,d.projected);
  drawCortex();drawLinks();drawRoutes(fast);drawDust(fast);
- const brainSize=coreDiameter();
- centralBrain.paint(ctx,core.projected,brainSize,orientation,view.mobile,fast);
- positionNodes(brainSize);
+ const reactorSize=coreDiameter();
+ centralReactor.setView(core.projected,reactorSize,orientation,view.mobile,fast,now);
+ positionNodes(reactorSize);
  dirty=false;lastPaintFast=fast;
 }
 function clearSignals(){
@@ -383,7 +383,7 @@ function drawSignals(now){
    fx.fillStyle=rgba(route.color,alpha);fx.beginPath();fx.arc(x,y,2.3,0,Math.PI*2);fx.fill();
    rememberSignal(x,y,8);
  }
- centralBrain.animate(fx,now);rememberSignal(core.projected.x,core.projected.y,coreDiameter()*.85+6);
+ centralReactor.animate(now);
  lastSignalPaint=now;
 }
 function frame(now){
@@ -392,7 +392,7 @@ function frame(now){
  if(!view.width||!view.height)return;
  const moving=cameraDirty||now-cameraChangedAt<110;
  const repaint=dirty||(lastPaintFast&&!moving);
- if(repaint)paint(moving);
+ if(repaint)paint(moving,now);
  cameraDirty=false;
  const animate=!reduced.matches&&panel.hidden;
  // Во время жеста не конкурируем с обновлением камеры за GPU.
@@ -618,5 +618,5 @@ window.addEventListener('resize',queueResize);coarse.addEventListener('change',q
    if(raf!==null){cancelAnimationFrame(raf);raf=null}
    if(signalWake!==null){clearTimeout(signalWake);signalWake=null}
  }else requestFrame();
-});reduced.addEventListener('change',requestFrame);
+});reduced.addEventListener('change',invalidate);
 updateLabels();resize();requestFrame();playAmbient();window.NeuralCatalog.start(replaceRepos);
