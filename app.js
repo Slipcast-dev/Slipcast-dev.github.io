@@ -1202,11 +1202,50 @@ const isMindNotes = repo => Number(repo.id) === 1461694197 || repo.fullName?.toL
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const defaultAngles = [-0.83, 1.57, 3.97, 6.37, 8.77, 11.17, 13.57];
 const KNOWN_REPOS_KEY = 'cosmic.galaxy.known-repos.v1';
+const REPO_CATALOG_KEY = 'cosmic.galaxy.catalog.v1';
+const excludedRepos = new Set(CONFIG.excludedRepos.map((name) => name.toLowerCase()));
 let knownRepoKeys = null;
 try {
   const stored = JSON.parse(window.localStorage.getItem(KNOWN_REPOS_KEY));
   if (Array.isArray(stored)) knownRepoKeys = new Set(stored.filter(key => typeof key === 'string'));
 } catch { /* При недоступном хранилище отслеживаем новые звёзды в пределах сеанса. */ }
+
+// Резервный каталог содержит только публичные проекты владельца и те же поля, что GitHub API.
+function publicRepoRecord(repo) {
+  if (!repo || repo.private !== false || repo.visibility !== 'public' ||
+      typeof repo.owner?.login !== 'string' || repo.owner.login.toLowerCase() !== CONFIG.username.toLowerCase() ||
+      !Number.isSafeInteger(repo.id) || typeof repo.name !== 'string' || !/^[\w.-]+$/.test(repo.name) ||
+      excludedRepos.has(`${repo.owner.login}/${repo.name}`.toLowerCase())) return null;
+  return {
+    id: repo.id, name: repo.name, owner: { login: repo.owner.login },
+    private: false, visibility: 'public',
+    language: typeof repo.language === 'string' ? repo.language : null,
+    description: typeof repo.description === 'string' ? repo.description : null,
+    stargazers_count: Number.isSafeInteger(repo.stargazers_count) ? Math.max(0, repo.stargazers_count) : 0,
+    forks_count: Number.isSafeInteger(repo.forks_count) ? Math.max(0, repo.forks_count) : 0,
+    updated_at: typeof repo.updated_at === 'string' && Number.isFinite(Date.parse(repo.updated_at)) ? repo.updated_at : null,
+    topics: Array.isArray(repo.topics) ? repo.topics.filter(topic => typeof topic === 'string') : [],
+  };
+}
+
+function readRepoCatalog() {
+  let cached = null;
+  try { cached = JSON.parse(window.localStorage.getItem(REPO_CATALOG_KEY)); } catch { /* Хранилище недоступно. */ }
+  const valid = [window.GALAXY_REPOSITORY_CATALOG, cached]
+    .filter(item => item && Number.isFinite(item.generatedAt) && Array.isArray(item.repos))
+    .sort((a, b) => b.generatedAt - a.generatedAt);
+  for (const catalog of valid) {
+    const records = catalog.repos.map(publicRepoRecord);
+    if (records.every(Boolean)) return records.map(normalizeGithubRepo);
+  }
+  return [];
+}
+
+function saveRepoCatalog(records) {
+  try {
+    window.localStorage.setItem(REPO_CATALOG_KEY, JSON.stringify({ generatedAt: Date.now(), repos: records }));
+  } catch { /* Сайт продолжает использовать встроенный каталог. */ }
+}
 
 function rememberRepos(repos) {
   const keys = new Set(repos.map(repo => String(repoKey(repo))));
@@ -1234,7 +1273,7 @@ function replaceRepos(repos) {
       angle: defaultAngles[slot] ?? (-0.83 + slot * 2.399963), slot, speed: 1,
       mindNotes: isMindNotes(repo), githubStars: repo.stars,
       // -1 откладывает рождение до первого видимого кадра, если карточка открыта.
-      birth: state.revealed && !reducedMotion.matches && knownRepoKeys && !knownRepoKeys.has(String(repoKey(repo)))
+      birth: !reducedMotion.matches && knownRepoKeys && !knownRepoKeys.has(String(repoKey(repo)))
         ? -1 : null,
     };
   });
@@ -1257,7 +1296,7 @@ function replaceRepos(repos) {
   }
   $('keyboard-repos').replaceChildren(fragment);
 }
-replaceRepos(CONFIG.username ? [] : demoRepos);
+replaceRepos(CONFIG.username ? readRepoCatalog() : demoRepos);
 
 function updateMobileLayout() {
   state.mobile = mobileLayout.matches;
@@ -1511,7 +1550,6 @@ function openRepo(index, chime = true, fallback = null) {
 }
 
 // Обновление каталога GitHub: полная пагинация, атомарная замена и контроль лимитов API.
-const excludedRepos = new Set(CONFIG.excludedRepos.map((name) => name.toLowerCase()));
 let syncRequest = null;
 let syncTimer = null;
 let nextSyncAt = 0;
@@ -1624,10 +1662,8 @@ async function loadRepos() {
       clearTimeout(timeout);
       if (!Array.isArray(data)) throw new LocalizedError('invalidCatalog');
       for (const repo of data) {
-        const fullName = `${repo.owner.login}/${repo.name}`.toLowerCase();
-        if (!repo.private && repo.visibility !== 'private' && !excludedRepos.has(fullName)) {
-          reposById.set(repo.id, normalizeGithubRepo(repo));
-        }
+        const record = publicRepoRecord(repo);
+        if (record) reposById.set(record.id, record);
       }
 
       const link = response.headers.get('link');
@@ -1649,12 +1685,14 @@ async function loadRepos() {
     }
 
     if (controller.signal.aborted || syncRequest !== controller) throw new DOMException('Cancelled', 'AbortError');
-    const repos = [...reposById.values()];
+    const records = [...reposById.values()];
+    const repos = records.map(normalizeGithubRepo);
     const previous = new Set(state.repos.filter((repo) => !repo.demo).map((repo) => repo.id));
     const added = repos.filter((repo) => !previous.has(repo.id)).length;
     // Не перестраиваем интерфейс при получении неизменного списка данных.
     if (JSON.stringify(state.repos) !== JSON.stringify(repos)) replaceRepos(repos);
     rememberRepos(repos);
+    saveRepoCatalog(records);
     if (!repos.length) updateGithubStatus('noRepos');
     else if (previous.size > 0 && added > 0) updateGithubStatus('newRepos', added, repos.length);
     else updateGithubStatus('loaded', repos.length);

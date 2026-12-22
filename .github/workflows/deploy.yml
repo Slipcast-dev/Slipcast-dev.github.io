@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
@@ -26,14 +28,24 @@ jobs:
         run: |
           node --check app.js
           node --check repo-descriptions.js
+          node --check repo-catalog.js
           mkdir dist
-          cp index.html style.css app.js repo-descriptions.js dist/
+          cp index.html style.css app.js repo-descriptions.js repo-catalog.js dist/
           cp -R assets dist/assets
           test -s dist/index.html
           test -s dist/assets/favicon.svg
           test -s dist/assets/galaxy.webp
           test -s dist/assets/deep-space.jpg
           test -s dist/assets/ambient.m4a
+      - name: Refresh public repository catalog
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if ! node scripts/refresh-repo-catalog.mjs dist/repo-catalog.js; then
+            echo 'GitHub API unavailable. Using the checked-in catalog.'
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then exit 1; fi
+          fi
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
