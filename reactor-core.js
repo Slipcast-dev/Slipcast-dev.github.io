@@ -29,6 +29,11 @@ class QuantumReactor {
     this.lastFrame=null;
     this.ready=false;
     this.fast=false;
+    // Фрактальная нейросфера (сфера Фибоначчи внутри центрального ядра).
+    this.coreNodes=Array.from({length:22},(_,i)=>{
+      const y=1-(i/21)*2,r=Math.sqrt(1-y*y),a=i*2.399963;
+      return {x:Math.cos(a)*r*31,y:y*31,z:Math.sin(a)*r*31};
+    });
   }
 
   sprite(size) {
@@ -186,6 +191,42 @@ class QuantumReactor {
     }
   }
 
+  drawNeuralCore(pulse) {
+    const ctx=this.ctx,t=this.time;
+    const spin=t*.45,cs=Math.cos(spin),sn=Math.sin(spin);
+    const {cy,sy,cp,sp}=this.orientation;
+    const pts=this.coreNodes.map((n,i)=>{
+      const rx=n.x*cs-n.z*sn,rz=n.x*sn+n.z*cs;
+      const bx=rx*cy+rz*sy,bz=-rx*sy+rz*cy;
+      const by=n.y*cp-bz*sp,z=n.y*sp+bz*cp;
+      const p=330/(330-z);
+      return {x:110+bx*p,y:110+by*p,z,i};
+    });
+    if(!this.fast) {
+      ctx.lineWidth=.85;
+      for(let i=0;i<pts.length;i++) {
+        for(let j=i+1;j<pts.length;j++) {
+          const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+          if(dx*dx+dy*dy<680) {
+            const depth=(pts[i].z+pts[j].z+64)/128;
+            ctx.strokeStyle=`rgba(116,242,255,${(.1+depth*.34).toFixed(2)})`;
+            ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
+          }
+        }
+      }
+    }
+    const active=Math.floor(t*4.5)%pts.length;
+    pts.sort((a,b)=>a.z-b.z);
+    for(const p of pts) {
+      const front=(p.z+32)/64;
+      const isHot=p.i===active||p.i===(active+7)%pts.length;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,isHot?2.9*pulse:1.1+front*1.1,0,Math.PI*2);
+      ctx.fillStyle=isHot?'#ffffff':`rgba(145,246,255,${(.35+front*.65).toFixed(2)})`;
+      ctx.fill();
+    }
+  }
+
   render(now) {
     // Для компактной сферы 32 сегмента дают плавный контур на обеих платформах.
     const ctx=this.ctx,stride=this.fast?4:2;
@@ -197,7 +238,7 @@ class QuantumReactor {
     this.drawRingHalf(false,stride);
     const pulse=.87+.13*Math.sin(this.time*1.45);
     ctx.globalAlpha=pulse;ctx.drawImage(this.pulseGlow,78,78);ctx.globalAlpha=1;
-    ctx.beginPath();ctx.arc(110,110,5.2*pulse,0,Math.PI*2);ctx.fillStyle='#edffff';ctx.fill();
+    this.drawNeuralCore(pulse);
     this.drawRingHalf(true,stride);
     ctx.restore();
     ctx.drawImage(this.rim,30,30);

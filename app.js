@@ -364,8 +364,8 @@ function drawCortex(fast){
  ctx.strokeStyle='rgba(61,138,154,.11)';ctx.lineWidth=.65;ctx.stroke();
 }
 const centralReactor=new QuantumReactor($('reactor'));
-function coreBaseSize(){return view.mobile?92:118}
-function coreDiameter(){return Math.min(view.mobile?130:164,coreBaseSize()*Math.sqrt(camera.zoom))}
+function coreBaseSize(){return view.mobile?78:100}
+function coreDiameter(){return Math.min(view.mobile?112:140,coreBaseSize()*Math.sqrt(camera.zoom))}
 function appendCurve(c){ctx.moveTo(c.a.x,c.a.y);ctx.quadraticCurveTo(c.c.x,c.c.y,c.b.x,c.b.y)}
 function stroke(c,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();appendCurve(c);ctx.stroke()}
 function resize(){
