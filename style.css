@@ -64,7 +64,7 @@
 .node.service-node{
  background:radial-gradient(circle at 31% 24%,color-mix(in srgb,var(--tone) 28%,#23313b),color-mix(in srgb,var(--tone) 12%,#121923) 43%,#080e16 79%);
 }
-.node.service-node:before{content:none}
+.node.service-node:before,.node.repo-logo-node:before{content:none}
 .service-icon{
  display:block;
  width:66%;height:66%;
@@ -81,7 +81,7 @@
 .service-icon[src$="claude-mark.svg"]{animation-duration:15s}
 .service-icon[src$="openai-mark.svg"]{animation-duration:12s}
 @keyframes service-logo-turn{to{transform:rotate(360deg)}}
-.graph.dragging .service-icon,.graph[inert] .service-icon{animation-play-state:paused}
+.graph.dragging .service-icon,.graph.moving .service-icon,.graph.inactive .service-icon,.graph[inert] .service-icon{animation-play-state:paused}
 .node.service-node .label strong{
  color:color-mix(in srgb,var(--tone) 72%,#f5f7ff);
  border-color:color-mix(in srgb,var(--tone) 34%,#22323e);
@@ -128,3 +128,9 @@
  .service-card-logo{width:76px;height:76px;padding:15px}
  .service-card-hero h2{margin-top:16px}
 }
+
+/* Слои появляются вместе после первой корректной проекции. Новые узлы
+   также ждут своих фактических координат вместо краткого появления в углу. */
+.graph:not([data-ready]) canvas,.graph:not([data-ready]) .nodes,.graph:not([data-ready]) .signals,.node:not([data-positioned]){visibility:hidden}
+.repo-icon{width:74%;height:74%;padding:0;background:transparent;border-radius:0;animation-duration:14s}
+.node:not(.repo-logo-node) .repo-icon{display:none}

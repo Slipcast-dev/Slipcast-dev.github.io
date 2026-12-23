@@ -64,21 +64,22 @@ const initialCamera={x:0,y:0,zoom:1,yaw:-.16,pitch:.12};
 const camera={...initialCamera};
 const orientation={cy:1,sy:0,cp:1,sp:0};
 const view={width:0,height:0,dpr:1,scale:1,cx:0,cy:0,mobile:false};
-let chosen=null,raf=null,dirty=true,resizePending=false,catalogOpen=false,fromCatalog=false;
-let cameraChangedAt=-Infinity,cameraDirty=false,lastPaintFast=false,nextReactorFrame=0;
+let chosen=null,raf=null,dirty=true,resizePending=true,catalogOpen=false,fromCatalog=false;
+let cameraChangedAt=-Infinity,cameraDirty=false,lastPaintFast=false,nextReactorFrame=0,graphMoving=false;
 const runningPulses=[],pulseElements=[];
 const REACTOR_INTERVAL=1000/30;
 const colors=['#6bd4fe','#69e6db','#8fb5ff','#51d6c5','#8ad2ff','#71c7f2','#61d9e8','#8dd6ed'];
 const labels=new Map([[1428347734,'K530 Lighting'],[1428396071,'Koto']]);
 // Именованные проекты сохраняют индивидуальные цвета после синхронизации каталога.
 const projectStyles=new Map([
- [1461694197,{color:'#b48cfb',radius:46}], // MindNotes
- [1428396071,{color:'#ffdc63',radius:46}], // Koto
- [1439219299,{color:'#ff6677'}], // DragonMacros
- [1435902203,{color:'#71ec97'}], // Grizzly
- [1490513068,{color:'#c3f7b7'}], // VetPassport
- [1451826712,{color:'#e4c4f4'}], // VibeWave
- [1479942732,{color:'#dce2e7'}], // HYDRA
+ [1428347734,{slot:0,logo:'assets/repo-k530.png'}], // K530 Lighting
+ [1428396071,{slot:1,color:'#ffdc63',radius:46,logo:'assets/repo-koto.png'}], // Koto
+ [1435902203,{slot:2,color:'#71ec97',logo:'assets/repo-grizzly.png'}], // Grizzly
+ [1439219299,{slot:3,color:'#ff6677',logo:'assets/repo-dragonmacros.png'}], // DragonMacros
+ [1451826712,{slot:4,color:'#e4c4f4',logo:'assets/repo-vibewave.png'}], // VibeWave
+ [1461694197,{slot:5,color:'#b48cfb',radius:46,logo:'assets/repo-mindnotes.png'}], // MindNotes
+ [1479942732,{slot:6,color:'#dce2e7',logo:'assets/repo-hydra.png'}], // HYDRA
+ [1490513068,{slot:7,color:'#c3f7b7',logo:'assets/repo-vetpassport.png'}], // VetPassport
 ]);
 function projectStyle(repo){return projectStyles.get(Number(repo?.id))}
 function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
@@ -90,12 +91,21 @@ const serviceDefinitions=[
  {id:'chatgpt',name:'ChatGPT',color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
-function serviceLogo(service,cls){
- const logo=document.createElement('img');logo.className=cls;logo.src=service.logo;logo.alt='';logo.draggable=false;logo.decoding='async';return logo;
+function nodeLogo(src,cls){
+ const logo=document.createElement('img');logo.className=cls;logo.src=src;logo.alt='';logo.draggable=false;logo.decoding='async';return logo;
 }
 const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73]];
 const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39];
 const mobileAnchors=[[-.75,-.62],[.75,-.62],[-.83,-.04],[.83,-.04],[-.71,.50],[.71,.50],[0,-.98],[0,.99]];
+// Известные репозитории всегда получают собственные координаты. Новые используют
+// только свободные позиции за пределами зарезервированных восьми слотов.
+function repoSlot(repo,used){
+ const fixed=projectStyle(repo)?.slot;
+ if(fixed!==undefined){used.add(fixed);return fixed}
+ let index=anchors.length;
+ while(used.has(index))index++;
+ used.add(index);return index;
+}
 const rgbPrefixes=new Map();
 function rgba(hex,a){
  let prefix=rgbPrefixes.get(hex);
@@ -106,13 +116,24 @@ function random(seed){const n=Math.sin(seed*127.1+311.7)*43758.5453123;return n-
 function makeNode(repo,index,service=null){
  const button=document.createElement('button'); button.className='node'+(service?' service-node':repo?'':' core');button.type='button';
  const color=service?service.color:repo?(projectStyle(repo)?.color||colors[index%colors.length]):'#66eff2';
- if(service){button.dataset.service=service.id;button.append(serviceLogo(service,'service-icon'))}
+ if(service){button.dataset.service=service.id;button.append(nodeLogo(service.logo,'service-icon'))}
+ else if(repo&&projectStyle(repo)?.logo){
+   const logo=nodeLogo(projectStyle(repo).logo,'service-icon repo-icon');
+   // До загрузки иконки и при сетевом сбое остаётся обычное светящееся ядро.
+   const showLogo=()=>button.classList.add('repo-logo-node');
+   logo.addEventListener('load',showLogo,{once:true});
+   logo.addEventListener('error',()=>{button.classList.remove('repo-logo-node');logo.remove()},{once:true});
+   if(logo.complete&&logo.naturalWidth)showLogo();
+   button.append(logo);
+ }
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
  const node={repo,service,index,color,button,label,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
  button.addEventListener('click',()=>select(node));nodes.append(button);primary.push(node);return node;
 }
 const core=makeNode(null,-1);
-repos.forEach((repo,index)=>makeNode(repo,index));
+const initialSlots=new Set();
+for(const repo of repos.slice().sort((a,b)=>a.id-b.id))makeNode(repo,repoSlot(repo,initialSlots));
+primary.sort((a,b)=>a.index-b.index);
 const serviceNodes=serviceDefinitions.map((service,index)=>makeNode(null,-2-index,service));
 
 // При обновлении сохраняем расположение существующих узлов и добавляем только новые.
@@ -121,7 +142,7 @@ function replaceRepos(next){
  const structureChanged=next.length!==repos.length||next.some((repo,i)=>repo.id!==repos[i]?.id);
  const previous=new Map(primary.filter(node=>node.repo).map(node=>[node.repo.id,node]));
  const used=new Set(next.map(repo=>previous.get(repo.id)?.index).filter(Number.isInteger));
- let freeSlot=0,sizeChanged=false,listChanged=structureChanged,cardChanged=false;
+ let sizeChanged=false,listChanged=structureChanged,cardChanged=false;
  const updated=next.map(repo=>{
   const existing=previous.get(repo.id);
   if(existing){
@@ -134,8 +155,7 @@ function replaceRepos(next){
    if(labelChanged)updateNodeLabel(existing);
    return existing;
   }
-  while(used.has(freeSlot))freeSlot++;
-  const node=makeNode(repo,freeSlot);used.add(freeSlot++);updateNodeLabel(node);
+  const node=makeNode(repo,repoSlot(repo,used));updateNodeLabel(node);
   if(!reduced.matches){node.button.classList.add('new-node');node.button.addEventListener('animationend',()=>node.button.classList.remove('new-node'),{once:true})}
   return node;
  });
@@ -143,7 +163,7 @@ function replaceRepos(next){
   if(chosen===node)close();
   node.button.remove();
  }
- primary.splice(1,primary.length-1,...updated,...serviceNodes);
+ primary.splice(1,primary.length-1,...updated.sort((a,b)=>a.index-b.index),...serviceNodes);
  repos=next;
  if(structureChanged){$('count').textContent=String(repos.length).padStart(2,'0');layout()}
  if(cardChanged&&chosen){const content=$('content'),scroll=content.scrollTop;renderPanel(chosen);content.scrollTop=scroll}
@@ -184,7 +204,8 @@ function layout(){
  decorations.length=0;links.length=0;routes.length=0;
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
-   const p=primary[i];routes.push({a:core,b:p,bend:(i%2?1:-1)*(.09+.027*i),color:p.color});
+   const p=primary[i],slot=p.service?anchors.length-p.index-2:p.index;
+   routes.push({a:core,b:p,bend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1)),color:p.color});
    const branches=p.service?2:repos.length>30?2:repos.length>17?4:7;
    for(let j=0;j<branches;j++){
      const seed=p.index*100+j,angle=(j/branches)*Math.PI*2+random(seed+1)*.5,r=.09+random(seed+9)*.18;
@@ -303,17 +324,19 @@ function coreDiameter(){return Math.min(view.mobile?130:164,coreBaseSize()*Math.
 function appendCurve(c){ctx.moveTo(c.a.x,c.a.y);ctx.quadraticCurveTo(c.c.x,c.c.y,c.b.x,c.b.y)}
 function stroke(c,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();appendCurve(c);ctx.stroke()}
 function resize(){
- const {width,height}=graph.getBoundingClientRect();if(!width||!height)return;
+ const width=graph.clientWidth,height=graph.clientHeight;if(!width||!height)return false;
  const mobile=width<=640||coarse.matches;
  // Постоянный буфер исключает перераспределение GPU-памяти на каждом жесте.
  // Подписи остаются DOM-элементами с нативной чёткостью экрана.
  const dpr=Math.min(devicePixelRatio||1,mobile?1.05:1.25,Math.sqrt(720000/(width*height)));
- if(view.width===width&&view.height===height&&view.dpr===dpr&&view.mobile===mobile)return;
+ if(view.width===width&&view.height===height&&view.dpr===dpr&&view.mobile===mobile)return true;
  view.width=width;view.height=height;view.dpr=dpr;
+ // До следующего кадра Canvas не растягивается отдельно от DOM-узлов.
+ network.style.width=width+'px';network.style.height=height+'px';
  const pixelWidth=Math.max(1,Math.round(width*dpr)),pixelHeight=Math.max(1,Math.round(height*dpr));
  if(network.width!==pixelWidth||network.height!==pixelHeight){network.width=pixelWidth;network.height=pixelHeight}
  ctx.setTransform(pixelWidth/width,0,0,pixelHeight/height,0,0);
- layout();
+ layout();return true;
 }
 function drawLinks(fast){
  // Одно общее полотно на цвет и глубину заменяет отдельный stroke для каждого синапса.
@@ -384,6 +407,7 @@ function positionNodes(reactorSize){
    if(node.screenSize!==px){style.setProperty('--size',px);node.screenSize=px}
    if(node.screenDepth!==zIndex){style.zIndex=zIndex;node.screenDepth=zIndex}
    if(node.screenOpacity!==opacity){style.opacity=opacity;node.screenOpacity=opacity}
+   if(!node.button.dataset.positioned)node.button.dataset.positioned='true';
  }
 }
 function paint(fast,now=performance.now()){
@@ -396,6 +420,7 @@ function paint(fast,now=performance.now()){
  centralReactor.setView(core.projected,reactorSize,orientation,view.mobile,fast,now);
  positionNodes(reactorSize);
  dirty=false;lastPaintFast=fast;
+ if(!graph.dataset.ready)graph.dataset.ready='true';
 }
 // Путь взят из той же проекции, что и связь. Композитор анимирует только
 // небольшие спрайты; ежекратной перерисовки полноэкранного Canvas больше нет.
@@ -439,9 +464,10 @@ function startPulses(){
 }
 function frame(now){
  raf=null;if(document.hidden)return;
- if(resizePending){resizePending=false;resize()}
+ if(resizePending){resizePending=false;if(!resize())return}
  if(!view.width||!view.height)return;
  const moving=cameraDirty||now-cameraChangedAt<110;
+ if(graphMoving!==moving){graphMoving=moving;graph.classList.toggle('moving',moving)}
  const repaint=dirty||(lastPaintFast&&!moving);
  if(repaint)paint(moving,now);
  cameraDirty=false;
@@ -472,7 +498,7 @@ function renderPanel(node){
  const content=$('content');content.replaceChildren();const repo=node.repo;
  if(node.service){
    const hero=element('div',null,'service-card-hero');
-   hero.append(serviceLogo(node.service,'service-card-logo'),element('h2',serviceName(node.service)),element('p',t('inDevelopment'),'service-card-status'));
+   hero.append(nodeLogo(node.service.logo,'service-card-logo'),element('h2',serviceName(node.service)),element('p',t('inDevelopment'),'service-card-status'));
    content.append(hero);
  }else{
    content.append(element('div',repo?(repo.demo?t('demoRepository'):t('repo').toUpperCase()):t('profile'),'eyebrow'),
@@ -677,10 +703,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pointers.c
 graph.addEventListener('keydown',e=>{
  const step=26;switch(e.key){case 'ArrowLeft':rotate(-step,0);break;case 'ArrowRight':rotate(step,0);break;case 'ArrowUp':rotate(0,-step);break;case 'ArrowDown':rotate(0,step);break;case '+':case '=':zoom(1.18);break;case '-':zoom(1/1.18);break;case 'Home':resetCamera();break;default:return}e.preventDefault();
 });
-window.addEventListener('resize',queueResize);coarse.addEventListener('change',queueResize);document.addEventListener('visibilitychange',()=>{
+window.addEventListener('resize',queueResize);coarse.addEventListener('change',queueResize);
+// Размер динамического viewport и контейнера может измениться без window.resize,
+// особенно при первом входе через встроенный браузер или возвращении из истории.
+if(typeof ResizeObserver==='function'){const graphObserver=new ResizeObserver(queueResize);graphObserver.observe(graph)}
+window.visualViewport?.addEventListener('resize',queueResize);
+window.addEventListener('pageshow',()=>{dirty=true;queueResize()});
+document.addEventListener('visibilitychange',()=>{
+ graph.classList.toggle('inactive',document.hidden);
  if(document.hidden){
    if(raf!==null){cancelAnimationFrame(raf);raf=null}
    stopPulses();centralReactor.pause();nextReactorFrame=0;
- }else requestFrame();
+ }else{dirty=true;queueResize()}
 });reduced.addEventListener('change',invalidate);
-updateLabels();resize();requestFrame();playAmbient();window.NeuralCatalog.start(replaceRepos);
+updateLabels();queueResize();playAmbient();window.NeuralCatalog.start(replaceRepos);

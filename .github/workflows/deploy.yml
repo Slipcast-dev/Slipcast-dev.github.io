@@ -44,6 +44,14 @@ jobs:
           test -s dist/assets/google-mark.svg
           test -s dist/assets/claude-mark.svg
           test -s dist/assets/openai-mark.svg
+          test -s dist/assets/repo-k530.png
+          test -s dist/assets/repo-koto.png
+          test -s dist/assets/repo-grizzly.png
+          test -s dist/assets/repo-dragonmacros.png
+          test -s dist/assets/repo-vibewave.png
+          test -s dist/assets/repo-mindnotes.png
+          test -s dist/assets/repo-hydra.png
+          test -s dist/assets/repo-vetpassport.png
           # Старые ссылки на предпросмотр ведут на единственный действующий сайт.
           mkdir -p dist/neural-preview
           printf '%s' '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="/"></head><body><a href="/">Developer Neural Network</a></body></html>' > dist/neural-preview/index.html
