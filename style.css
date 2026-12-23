@@ -141,11 +141,15 @@
 .repo-card-icon{display:block;width:44px;height:44px;flex:none;object-fit:contain;animation:service-logo-turn 14s linear infinite;pointer-events:none}
 .repo-card-icon[src$="google-mark.svg"]{background:#f5f7ff;border-radius:50%;padding:6px;box-sizing:border-box}
 .panel.storage-panel{top:50%;bottom:auto;max-height:calc(100% - 140px);transform:translateY(-50%);animation:panel-center-in .25s ease-out}
-.panel.storage-panel .panel-scroll{padding:0 24px 20px}
-.panel.storage-panel .repo-card-heading{margin:2px 0 6px}
-.panel.storage-panel p{margin:12px 0 0}
+.panel.storage-panel .panel-dismiss{padding:14px 15px 12px}
+.panel.storage-panel .panel-scroll{padding:0 24px 24px}
+.panel.storage-panel .repo-card-heading{margin:14px 0 8px}
+.panel.storage-panel p{margin:14px 0 0}
+.panel.storage-panel .out:not(.secondary){margin-top:26px;color:#ffffff;text-shadow:0 1px 3px rgba(4,10,18,.78),0 0 10px rgba(4,10,18,.45);border-color:rgba(255,255,255,.32);background:linear-gradient(180deg,rgba(7,16,26,.40),rgba(7,16,26,.54)),linear-gradient(110deg,#4285f4,#ea4335,#fbbc05,#34a853,#4285f4);background-size:100% 100%,300% 300%;animation:google-flow 7s ease-in-out infinite;box-shadow:0 4px 20px rgba(66,133,244,.22),inset 0 1px 0 rgba(255,255,255,.28)}
+.panel.storage-panel .out:not(.secondary):hover{filter:brightness(1.12);box-shadow:0 6px 24px rgba(66,133,244,.34),inset 0 1px 0 rgba(255,255,255,.38)}
+@keyframes google-flow{0%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}100%{background-position:0 0,0% 50%}}
 @keyframes panel-center-in{from{opacity:0;transform:translate(9px,-50%)}to{opacity:1;transform:translateY(-50%)}}
-@media(pointer:coarse),(max-width:640px){.panel.storage-panel{top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:72dvh;transform:none;animation:sheet .25s ease-out}.panel.storage-panel .panel-scroll{padding:0 22px 20px}}
+@media(pointer:coarse),(max-width:640px){.panel.storage-panel{top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:72dvh;transform:none;animation:sheet .25s ease-out}.panel.storage-panel .panel-scroll{padding:0 22px 24px}}
 
 /* Статичный портрет в заголовке профиля разработчика. */
 .developer-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px}
