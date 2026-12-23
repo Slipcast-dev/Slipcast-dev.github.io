@@ -26,9 +26,8 @@ function safeJsonLd(data) {
 }
 
 const rawCatalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
-const repos = Array.isArray(rawCatalog)
-  ? rawCatalog.filter(r => r && typeof r.name === 'string' && r.private !== true)
-  : [];
+const catalogList = Array.isArray(rawCatalog) ? rawCatalog : (Array.isArray(rawCatalog?.repos) ? rawCatalog.repos : []);
+const repos = catalogList.filter(r => r && typeof r.name === 'string' && r.private !== true);
 
 const today = new Date().toISOString().slice(0, 10);
 const latestPush = repos
