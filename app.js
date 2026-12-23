@@ -68,11 +68,10 @@ let chosen=null,raf=null,dirty=true,resizePending=true,catalogOpen=false,fromCat
 let cameraChangedAt=-Infinity,cameraDirty=false,lastPaintFast=false,nextReactorFrame=0,graphMoving=false;
 const runningPulses=[],pulseElements=[];
 const REACTOR_INTERVAL=1000/30;
-const colors=['#6bd4fe','#69e6db','#8fb5ff','#51d6c5','#8ad2ff','#71c7f2','#61d9e8','#8dd6ed'];
 const labels=new Map([[1428347734,'K530 Lighting'],[1428396071,'Koto']]);
 // Именованные проекты сохраняют индивидуальные цвета после синхронизации каталога.
 const projectStyles=new Map([
- [1428347734,{slot:0,logo:'assets/repo-k530.png'}], // K530 Lighting
+ [1428347734,{slot:0,color:'#6bd4fe',logo:'assets/repo-k530.png'}], // K530 Lighting
  [1428396071,{slot:1,color:'#ffdc63',radius:46,logo:'assets/repo-koto.png'}], // Koto
  [1435902203,{slot:2,color:'#71ec97',logo:'assets/repo-grizzly.png'}], // Grizzly
  [1439219299,{slot:3,color:'#ff6677',logo:'assets/repo-dragonmacros.png'}], // DragonMacros
@@ -92,6 +91,42 @@ const serviceDefinitions=[
  {id:'chatgpt',bendSlot:10,name:'ChatGPT',color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
+// Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
+const fixedColors=[...projectStyles.values()].map(style=>style.color).filter(Boolean)
+ .concat(serviceDefinitions.map(service=>service.color),'#66eff2');
+function colorChannels(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
+function generatedColor(seed,attempt){
+ const h=(seed%360+attempt*137.507764)%360;
+ const sat=.65+.24*((seed>>>8)%7/6),light=.46+.21*((((seed>>>16)+attempt)%7)/6);
+ const c=(1-Math.abs(2*light-1))*sat,x=c*(1-Math.abs(h/60%2-1)),m=light-c/2;
+ const palettes=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]];
+ return '#'+palettes[Math.floor(h/60)].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+}
+function assignRepoColors(list){
+ const used=new Set(fixedColors),values=[...used].map(colorChannels),result=new Map();
+ for(const repo of list.slice().sort((a,b)=>a.id-b.id)){
+   const fixed=projectStyle(repo)?.color;
+   if(fixed){result.set(repo.id,fixed);continue}
+   const seed=Math.imul(repo.id,2654435761)>>>0;
+   let color=null,best=-1;
+   for(let attempt=0;attempt<128;attempt++){
+     const candidate=generatedColor(seed,attempt);if(used.has(candidate))continue;
+     const rgb=colorChannels(candidate);
+     let distance=Infinity;
+     for(const v of values)distance=Math.min(distance,(rgb[0]-v[0])**2+(rgb[1]-v[1])**2+(rgb[2]-v[2])**2);
+     if(distance>best){best=distance;color=candidate}
+     if(distance>=95**2)break;
+   }
+   // Даже при очень большом каталоге точное совпадение цвета исключено.
+   if(!color){let n=seed&0xffffff;do{color='#'+(n++&0xffffff).toString(16).padStart(6,'0')}while(used.has(color))}
+   used.add(color);values.push(colorChannels(color));result.set(repo.id,color);
+ }
+ return result;
+}
+let repoColors=assignRepoColors(repos);
+const genericRepoLogo='assets/repo-generic.svg';
+function repoLogo(repo){return projectStyle(repo)?.logo||(repo.icon?`${repo.icon}${repo.icon_version?'?v='+repo.icon_version:''}`:genericRepoLogo)}
+
 function nodeLogo(src,cls){
  const logo=document.createElement('img');logo.className=cls;logo.src=src;logo.alt='';logo.draggable=false;logo.decoding='async';return logo;
 }
@@ -114,21 +149,27 @@ function rgba(hex,a){
  return prefix+a+')';
 }
 function random(seed){const n=Math.sin(seed*127.1+311.7)*43758.5453123;return n-Math.floor(n)}
+function repoImage(repo,cls){
+ const logo=nodeLogo(repoLogo(repo),cls);
+ logo.addEventListener('error',()=>{if(!logo.src.endsWith(genericRepoLogo))logo.src=genericRepoLogo;else logo.remove()});
+ return logo;
+}
+function setRepoIcon(node){
+ const src=repoLogo(node.repo);if(node.logoSource===src)return;
+ node.logoSource=src;node.logo?.remove();node.button.classList.remove('repo-logo-node');
+ const logo=repoImage(node.repo,'service-icon repo-icon');node.logo=logo;
+ const showLogo=()=>{if(node.logo===logo)node.button.classList.add('repo-logo-node')};
+ logo.addEventListener('load',showLogo,{once:true});
+ logo.addEventListener('error',()=>{if(node.logo===logo)node.button.classList.remove('repo-logo-node')});
+ if(logo.complete&&logo.naturalWidth)showLogo();node.button.prepend(logo);
+}
 function makeNode(repo,index,service=null){
- const button=document.createElement('button'); button.className='node'+(service?' service-node':repo?'':' core');button.type='button';
- const color=service?service.color:repo?(projectStyle(repo)?.color||colors[index%colors.length]):'#66eff2';
+ const button=document.createElement('button');button.className='node'+(service?' service-node':repo?'':' core');button.type='button';
+ const color=service?service.color:repo?repoColors.get(repo.id):'#66eff2';
  if(service){button.dataset.service=service.id;button.append(nodeLogo(service.logo,'service-icon'))}
- else if(repo&&projectStyle(repo)?.logo){
-   const logo=nodeLogo(projectStyle(repo).logo,'service-icon repo-icon');
-   // До загрузки иконки и при сетевом сбое остаётся обычное светящееся ядро.
-   const showLogo=()=>button.classList.add('repo-logo-node');
-   logo.addEventListener('load',showLogo,{once:true});
-   logo.addEventListener('error',()=>{button.classList.remove('repo-logo-node');logo.remove()},{once:true});
-   if(logo.complete&&logo.naturalWidth)showLogo();
-   button.append(logo);
- }
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
  const node={repo,service,index,color,button,label,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
+ if(repo)setRepoIcon(node);
  button.addEventListener('click',()=>select(node));nodes.append(button);primary.push(node);return node;
 }
 const core=makeNode(null,-1);
@@ -141,9 +182,10 @@ const serviceNodes=serviceDefinitions.map((service,index)=>makeNode(null,-2-inde
 function replaceRepos(next){
  if(JSON.stringify(repos)===JSON.stringify(next))return;
  const structureChanged=next.length!==repos.length||next.some((repo,i)=>repo.id!==repos[i]?.id);
+ if(structureChanged)repoColors=assignRepoColors(next);
  const previous=new Map(primary.filter(node=>node.repo).map(node=>[node.repo.id,node]));
  const used=new Set(next.map(repo=>previous.get(repo.id)?.index).filter(Number.isInteger));
- let sizeChanged=false,listChanged=structureChanged,cardChanged=false;
+ let sizeChanged=false,colorChanged=false,listChanged=structureChanged,cardChanged=false;
  const updated=next.map(repo=>{
   const existing=previous.get(repo.id);
   if(existing){
@@ -152,7 +194,8 @@ function replaceRepos(next){
    if(old.stars!==repo.stars)sizeChanged=true;
    if(old.name!==repo.name||old.stars!==repo.stars)listChanged=true;
    if(chosen===existing&&JSON.stringify(old)!==JSON.stringify(repo))cardChanged=true;
-   existing.repo=repo;previous.delete(repo.id);
+   existing.repo=repo;previous.delete(repo.id);setRepoIcon(existing);
+   const color=repoColors.get(repo.id);if(color!==existing.color){existing.color=color;existing.button.style.setProperty('--tone',color);colorChanged=true;listChanged=true;if(chosen===existing)cardChanged=true}
    if(labelChanged)updateNodeLabel(existing);
    return existing;
   }
@@ -166,10 +209,11 @@ function replaceRepos(next){
  }
  primary.splice(1,primary.length-1,...updated.sort((a,b)=>a.index-b.index),...serviceNodes);
  repos=next;
- if(structureChanged){$('count').textContent=String(repos.length).padStart(2,'0');layout()}
+ if(structureChanged)$('count').textContent=String(repos.length).padStart(2,'0');
+ if(structureChanged||colorChanged)layout();
  if(cardChanged&&chosen){const content=$('content'),scroll=content.scrollTop;renderPanel(chosen);content.scrollTop=scroll}
  else if(catalogOpen&&listChanged)openCatalog(false);
- if(structureChanged||sizeChanged)invalidate();
+ if(structureChanged||sizeChanged||colorChanged)invalidate();
 }
 
 function updateNodeLabel(node){
@@ -502,9 +546,12 @@ function renderPanel(node){
    hero.append(nodeLogo(node.service.logo,'service-card-logo'),element('h2',serviceName(node.service)),element('p',t('inDevelopment'),'service-card-status'));
    content.append(hero);
  }else{
-   content.append(element('div',repo?(repo.demo?t('demoRepository'):t('repo').toUpperCase()):t('profile'),'eyebrow'),
-     element('h2',repo?repo.name:t('author')),
-     element('div',repo?(repo.language||t('unknownLanguage')):t('developer'),'subtitle'));
+   content.append(element('div',repo?(repo.demo?t('demoRepository'):t('repo').toUpperCase()):t('profile'),'eyebrow'));
+   if(repo){
+     const heading=element('div',null,'repo-card-heading');
+     heading.append(element('h2',repo.name),repoImage(repo,'repo-card-icon'));content.append(heading);
+   }else content.append(element('h2',t('author')));
+   content.append(element('div',repo?(repo.language||t('unknownLanguage')):t('developer'),'subtitle'));
    if(repo){
      content.append(element('p',getRepoDescription(repo,lang)||t('noDescription')));
      const locale=lang==='ru'?'ru-RU':'en-US';

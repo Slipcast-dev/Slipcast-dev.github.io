@@ -10,15 +10,15 @@ python3 -m http.server 8766
 
 ## Новые публичные репозитории / New public repositories
 
-При создании публичного репозитория заполните поле **Description** двумя краткими вариантами в едином поле GitHub:
+Публичные проекты появляются автоматически. Заполните поле **Description** на русском или английском. При очередной публикации (каждые 15 минут) GitHub Actions переводит недостающий текст локальной моделью Argos Translate. Можно также сразу указать оба проверенных варианта:
 
 ```text
 RU: Утилита автоматизации задач для macOS. | EN: A task automation utility for macOS.
 ```
 
-Разделитель `|` и метки `RU:` / `EN:` обязательны для надёжного определения языка. Формат поддерживается и при редактировании поля **About → Description** уже существующего репозитория. Сайт автоматически подхватит публичный проект при очередной синхронизации без ручного обновления каталога. Если одного языкового варианта нет, карточка сообщит об этом на языке интерфейса. Восемь существующих проектов уже имеют проверенные переводы в `repo-descriptions.js`.
+Сборка ищет иконку приложения среди публичных файлов проекта (например, AppIcon, logo, favicon) и преобразует её в компактный PNG. При отсутствии подходящего растрового изображения используется универсальная иконка. Ядро, связь и карточка получают общий уникальный цвет, воспроизводимо выбранный по ID репозитория. Оригинальная иконка вращается в ядре и рядом с названием карточки.
 
-When creating a public repository, put both short translations into GitHub's single **Description** field using the `RU: … | EN: …` format. Existing descriptions can be edited in **About → Description**. The project will appear automatically on the next public repository sync. If a translation is unavailable, the card displays a localized message. The eight existing projects already have verified translations in `repo-descriptions.js`.
+Public repositories appear automatically. Provide a Russian or English GitHub **Description**; GitHub Actions fills in the missing translation locally on its next scheduled deployment. Explicit bilingual descriptions take priority. The build also discovers public app icons and produces compact PNGs; a generic icon is used when no suitable image exists. New nodes receive unique, stable colors shared by the connection and card.
 
 ### Создание через CLI / CLI creation
 
@@ -29,7 +29,7 @@ gh auth login
 node scripts/create-public-repo.mjs
 ```
 
-Помощник запрашивает имя и оба текста, проверяет длину, показывает итоговое описание и спрашивает подтверждение публикации. Для предварительной проверки без создания репозитория добавьте `--dry-run`. При изменении описания одного из восьми существующих проектов используйте двуязычные метки, чтобы сохранённые переводы не устаревали. Каталог переводов применяется только при совпадении текущего исходного Description с проверенным.
+Помощник запрашивает имя и оба текста, проверяет длину, показывает итоговое описание и спрашивает подтверждение публикации. Для предварительной проверки без создания репозитория добавьте `--dry-run`. При изменении исходного Description перевод автоматически обновляется.
 
 The helper prompts for both descriptions, validates the combined 350-character limit, and asks for confirmation before creating a public repository in the Slipcast-dev account. Run with `--dry-run` to review without creating anything.
 

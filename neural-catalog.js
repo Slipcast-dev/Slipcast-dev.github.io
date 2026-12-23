@@ -4,7 +4,7 @@
 // последний подтверждённый список. Запросы без авторизации не требуют токена.
 (() => {
   const OWNER = 'Slipcast-dev';
-  const STORAGE_KEY = 'neural.catalog.v2';
+  const STORAGE_KEY = 'neural.catalog.v3';
   const excluded = new Set(['slipcast-dev/slipcast-dev', 'slipcast-dev/slipcast-dev.github.io']);
   const INTERVAL = 75_000;
   const API_INTERVAL = 120_000;
@@ -36,6 +36,13 @@
     return { tag_name: value.tag_name, published_at: value.published_at };
   }
 
+  function translationsRecord(value, source) {
+    if (!value || typeof value.source !== 'string' || value.source !== (source || '') ||
+        typeof value.ru !== 'string' || typeof value.en !== 'string' ||
+        !value.ru.trim() || !value.en.trim() || value.ru.length > 1500 || value.en.length > 1500) return undefined;
+    return { source: value.source, ru: value.ru, en: value.en };
+  }
+
   function publicRecord(repo) {
     if (!repo || repo.private !== false || repo.visibility !== 'public' ||
         typeof repo.owner?.login !== 'string' || repo.owner.login.toLowerCase() !== OWNER.toLowerCase() ||
@@ -51,6 +58,9 @@
       visibility: 'public',
       language: typeof repo.language === 'string' ? repo.language : null,
       description: typeof repo.description === 'string' ? repo.description : null,
+      translations: translationsRecord(repo.translations,repo.description),
+      icon: repo.icon === `assets/auto-icons/${repo.id}.png` ? repo.icon : undefined,
+      icon_version: repo.icon === `assets/auto-icons/${repo.id}.png` && typeof repo.icon_version==='string' && /^[a-f0-9]{7,64}$/i.test(repo.icon_version) ? repo.icon_version : undefined,
       stargazers_count: Number.isSafeInteger(repo.stargazers_count) ? Math.max(0, repo.stargazers_count) : 0,
       forks_count: Number.isSafeInteger(repo.forks_count) ? Math.max(0, repo.forks_count) : 0,
       updated_at: validDate(repo.updated_at),
@@ -128,7 +138,9 @@
       const candidate = next[index];
       return repo.id === candidate.id && repo.name === candidate.name &&
         repo.owner.login === candidate.owner.login && repo.language === candidate.language &&
-        repo.description === candidate.description && repo.stargazers_count === candidate.stargazers_count &&
+        repo.description === candidate.description && repo.icon === candidate.icon && repo.icon_version === candidate.icon_version &&
+        (repo.translations === candidate.translations || (repo.translations && candidate.translations &&
+          repo.translations.source === candidate.translations.source && repo.translations.ru === candidate.translations.ru && repo.translations.en === candidate.translations.en)) && repo.stargazers_count === candidate.stargazers_count &&
         repo.forks_count === candidate.forks_count && repo.updated_at === candidate.updated_at &&
         repo.pushed_at === candidate.pushed_at &&
         (repo.release === candidate.release ||
@@ -178,6 +190,17 @@
     return { ...record, release: candidate.release, release_checked_at: candidate.release_checked_at };
   }
 
+  // Прямой ответ GitHub не содержит результатов сборки. Сохраняем их,
+  // пока исходный текст не изменился; новый снимок Pages имеет приоритет.
+  function mergeProject(record, candidate, preferCandidate = false) {
+    const merged = mergeRelease(record, candidate);
+    if (!candidate) return merged;
+    const translated = translationsRecord(candidate.translations, record.description);
+    const iconRecord = preferCandidate ? (candidate.icon ? candidate : record) : (record.icon ? record : candidate);
+    const translations = preferCandidate ? translated ?? record.translations : record.translations ?? translated;
+    return { ...merged, icon:iconRecord.icon, icon_version:iconRecord.icon_version, translations };
+  }
+
   // Каталог Pages обновляется независимо от лимита прямых запросов GitHub.
   async function refreshSnapshot() {
     const controller = new AbortController();
@@ -192,10 +215,10 @@
       const old = new Map(rows.map(repo => [repo.id, repo]));
       if (catalog.generatedAt > metadataAt) {
         metadataAt = catalog.generatedAt;
-        publish(records.map(repo => mergeRelease(repo, old.get(repo.id))));
+        publish(records.map(repo => mergeProject(repo, old.get(repo.id))));
       } else {
         const newer = new Map(records.map(repo => [repo.id, repo]));
-        publish(rows.map(repo => mergeRelease(repo, newer.get(repo.id))));
+        publish(rows.map(repo => mergeProject(repo, newer.get(repo.id), true)));
       }
     } catch { /* Сетевой сбой не заменяет последний подтверждённый каталог. */ }
     finally { clearTimeout(timeout); }
@@ -270,7 +293,7 @@
       if (controller.signal.aborted || request !== controller) return;
       const old = new Map(rows.map(repo => [repo.id, repo]));
       metadataAt = Date.now();
-      publish([...records.values()].map(repo => mergeRelease(repo, old.get(repo.id))));
+      publish([...records.values()].map(repo => mergeProject(repo, old.get(repo.id))));
     } catch {
       // Не публикуем частичный ответ или ошибку сети.
       interval = Math.max(interval, 90_000);

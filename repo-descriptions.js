@@ -76,7 +76,9 @@ function getRepoDescription(repo, language) {
   const known = REPOSITORY_DESCRIPTIONS[repo?.id];
   const normalize = (text) => text.normalize('NFC').replace(/\s+/g, ' ').trim();
   if (known?.[lang] && normalize(raw) === normalize(known.source)) return known[lang];
-  const missing = lang === 'ru' ? 'Описание на русском пока не добавлено.' : 'An English description has not been added yet.';
+  const translated=repo?.translations;
+  if (translated?.[lang] && typeof translated.source==='string' && normalize(translated.source)===normalize(raw)) return translated[lang];
+  const missing = lang === 'ru' ? 'Перевод готовится автоматически.' : 'Translation is being prepared automatically.';
   if (Object.keys(localized).length) return missing;
   if (!raw) return lang === 'ru' ? 'Описание отсутствует.' : 'No description available.';
   // Для одиночного текста показываем только вариант, язык которого можно определить.
