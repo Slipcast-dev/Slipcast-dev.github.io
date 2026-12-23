@@ -540,11 +540,12 @@ function link(text,url,secondary=false){const a=element('a',text,secondary?'out 
 function renderPanel(node){
  $('panel').style.setProperty('--panel-tone',node.color);
  const servicePlaceholder=!!(node.service&&!node.service.url);
+ const serviceCompact=!!(node.service&&node.service.url);
  $('panel').classList.toggle('service-panel',servicePlaceholder);
+ $('panel').classList.toggle('storage-panel',serviceCompact);
  const content=$('content');content.replaceChildren();const repo=node.repo;
  if(node.service){
    if(node.service.url){
-     content.append(element('div',t('section'),'eyebrow'));
      const heading=element('div',null,'repo-card-heading');
      heading.append(element('h2',serviceName(node.service)),nodeLogo(node.service.logo,'repo-card-icon'));
      content.append(heading);
@@ -640,7 +641,7 @@ function select(node,viaCatalog=false){
 function openCatalog(focus=true){
  window.NeuralCatalog.watchRelease(null);
  $('panel').style.removeProperty('--panel-tone');
- $('panel').classList.remove('service-panel');
+ $('panel').classList.remove('service-panel','storage-panel');
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
  const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
  function catalogList(items){

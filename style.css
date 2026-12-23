@@ -140,6 +140,12 @@
 .panel .repo-card-heading h2{margin:0;min-width:0;flex:1}
 .repo-card-icon{display:block;width:44px;height:44px;flex:none;object-fit:contain;animation:service-logo-turn 14s linear infinite;pointer-events:none}
 .repo-card-icon[src$="google-mark.svg"]{background:#f5f7ff;border-radius:50%;padding:6px;box-sizing:border-box}
+.panel.storage-panel{top:50%;bottom:auto;max-height:calc(100% - 140px);transform:translateY(-50%);animation:panel-center-in .25s ease-out}
+.panel.storage-panel .panel-scroll{padding:0 24px 20px}
+.panel.storage-panel .repo-card-heading{margin:2px 0 6px}
+.panel.storage-panel p{margin:12px 0 0}
+@keyframes panel-center-in{from{opacity:0;transform:translate(9px,-50%)}to{opacity:1;transform:translateY(-50%)}}
+@media(pointer:coarse),(max-width:640px){.panel.storage-panel{top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:72dvh;transform:none;animation:sheet .25s ease-out}.panel.storage-panel .panel-scroll{padding:0 22px 20px}}
 
 /* Статичный портрет в заголовке профиля разработчика. */
 .developer-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px}
