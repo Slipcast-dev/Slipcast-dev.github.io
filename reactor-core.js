@@ -29,12 +29,40 @@ class QuantumReactor {
     this.lastFrame=null;
     this.ready=false;
     this.fast=false;
+    this.portrait=null;
+    this.loadPortrait();
   }
 
   sprite(size) {
     const canvas=document.createElement('canvas');
     canvas.width=canvas.height=size;
     return canvas;
+  }
+
+  // Подготавливаем круглый портрет один раз, чтобы при вращении рисовать
+  // готовый спрайт без повторного декодирования и сложного обрезания.
+  loadPortrait() {
+    const image=new Image();
+    image.onload=()=>{
+      const portrait=this.sprite(160),ctx=portrait.getContext('2d');
+      ctx.save();ctx.beginPath();ctx.arc(80,80,78,0,Math.PI*2);ctx.clip();
+      ctx.drawImage(image,0,0,160,160);
+      ctx.restore();
+      ctx.beginPath();ctx.arc(80,80,77,0,Math.PI*2);
+      ctx.strokeStyle='#a3f2ffb3';ctx.lineWidth=2;ctx.stroke();
+      this.portrait=portrait;
+      if(this.ready)this.render(performance.now());
+    };
+    image.src='assets/developer-avatar.jpg';
+  }
+
+  drawPortrait() {
+    const ctx=this.ctx;
+    ctx.save();
+    ctx.translate(110,110);
+    ctx.rotate(this.time*.28);
+    ctx.drawImage(this.portrait,-39,-39,78,78);
+    ctx.restore();
   }
 
   makeHalo(size,rgb,alpha) {
@@ -197,7 +225,10 @@ class QuantumReactor {
     this.drawRingHalf(false,stride);
     const pulse=.87+.13*Math.sin(this.time*1.45);
     ctx.globalAlpha=pulse;ctx.drawImage(this.pulseGlow,78,78);ctx.globalAlpha=1;
-    ctx.beginPath();ctx.arc(110,110,5.2*pulse,0,Math.PI*2);ctx.fillStyle='#edffff';ctx.fill();
+    if(this.portrait)this.drawPortrait();
+    else{
+      ctx.beginPath();ctx.arc(110,110,5.2*pulse,0,Math.PI*2);ctx.fillStyle='#edffff';ctx.fill();
+    }
     this.drawRingHalf(true,stride);
     ctx.restore();
     ctx.drawImage(this.rim,30,30);
