@@ -70,6 +70,11 @@ jobs:
             if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then exit 1; fi
             cp repo-catalog.js repo-catalog.json dist/
           fi
+      - name: Set up compatible Python runtime
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
       - name: Prepare project enrichment
         id: project-enrichment
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
