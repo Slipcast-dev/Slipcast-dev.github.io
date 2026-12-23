@@ -1,7 +1,7 @@
 'use strict';
 
 // Реактор использует маленький независимый Canvas. Геометрия колец вращается
-// в трёх измерениях, сфера и ореолы заранее растрированы в небольшие спрайты.
+// в трёх измерениях внутри сферы; оболочка и световые контакты кэшируются.
 class QuantumReactor {
   constructor(canvas) {
     this.canvas=canvas;
@@ -14,12 +14,14 @@ class QuantumReactor {
       const angle=i*Math.PI*2/this.samples;
       this.cosines[i]=Math.cos(angle);this.sines[i]=Math.sin(angle);
     }
-    this.rings=[76,70,64].map((radius,i)=>({
-      radius,angle:i*Math.PI/3,tilt:.33+i*.065,speed:[.15,-.12,.18][i],
+    this.rings=[64,56,47].map((radius,i)=>({
+      radius,angle:[-.35,1,2.1][i],tilt:[.37,.49,.42][i],speed:[.18,-.24,.29][i],
       world:new Float32Array(6),points:new Float32Array(this.samples*3),pulse:new Float32Array(3),
     }));
-    this.halo=this.makeHalo(220,'54,200,241',.29);
     this.sphere=this.makeSphere();
+    this.rim=this.makeRim();
+    this.innerClip=new Path2D();
+    this.innerClip.arc(110,110,75,0,Math.PI*2);
     this.pulseGlow=this.makeHalo(64,'127,244,255',.72);
     this.contactGlow=this.makeHalo(22,'182,254,255',.72);
     this.time=0;
@@ -46,14 +48,33 @@ class QuantumReactor {
   }
 
   makeSphere() {
-    const canvas=this.sprite(96),ctx=canvas.getContext('2d'),c=48;
-    const body=ctx.createRadialGradient(c-13,c-14,1,c,c,35);
-    body.addColorStop(0,'#e0ffff');body.addColorStop(.21,'#74eaff');
-    body.addColorStop(.46,'#177fa9');body.addColorStop(.75,'#0d3858');body.addColorStop(1,'#071823');
-    ctx.beginPath();ctx.arc(c,c,35,0,Math.PI*2);ctx.fillStyle=body;ctx.fill();
-    ctx.lineWidth=1.25;ctx.strokeStyle='#a1f5ff';ctx.stroke();
-    ctx.beginPath();ctx.arc(c,c,40,0,Math.PI*2);ctx.strokeStyle='#54dcee66';ctx.lineWidth=.85;ctx.stroke();
-    ctx.beginPath();ctx.arc(c,c,33,-2.7,-.95);ctx.strokeStyle='#d5fcffb0';ctx.lineWidth=1.4;ctx.stroke();
+    const canvas=this.sprite(160),ctx=canvas.getContext('2d'),c=80,r=76;
+    const body=ctx.createRadialGradient(c-23,c-28,2,c,c,r);
+    body.addColorStop(0,'rgba(36,127,169,.75)');
+    body.addColorStop(.39,'rgba(17,62,105,.84)');
+    body.addColorStop(.8,'rgba(6,26,55,.94)');
+    body.addColorStop(1,'rgba(17,58,88,.98)');
+    ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fillStyle=body;ctx.fill();
+    return canvas;
+  }
+
+  // Блики и подсветка ограничены стеклянной оболочкой и не образуют внешнюю ауру.
+  makeRim() {
+    const canvas=this.sprite(160),ctx=canvas.getContext('2d'),c=80,r=76;
+    const edge=ctx.createRadialGradient(c,c,r*.71,c,c,r);
+    edge.addColorStop(0,'rgba(26,173,222,0)');
+    edge.addColorStop(.65,'rgba(45,190,234,.09)');
+    edge.addColorStop(.88,'rgba(111,240,255,.26)');
+    edge.addColorStop(1,'rgba(82,217,255,.12)');
+    ctx.fillStyle=edge;ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(109,230,250,.88)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.arc(c,c,r-.7,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='rgba(78,172,226,.25)';ctx.lineWidth=.75;
+    ctx.beginPath();ctx.arc(c,c,r-4,0,Math.PI*2);ctx.stroke();
+    ctx.lineCap='round';
+    for(const [start,end,width,color] of [[-2.86,-1.02,2.2,'#d7ffff'],[-.83,-.20,.85,'#9deeffb0'],[.42,1.24,1.3,'#49c5ee99'],[1.52,2.08,.6,'#aebdff88']]) {
+      ctx.beginPath();ctx.arc(c,c,r-1.2,start,end);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+    }
     return canvas;
   }
 
@@ -105,19 +126,19 @@ class QuantumReactor {
 
   prepareRing(ring,index,stride) {
     const angle=ring.angle+this.time*ring.speed,ca=Math.cos(angle),sa=Math.sin(angle);
-    const tilt=ring.tilt+.11*Math.sin(this.time*.24+index*.7);
+    const tilt=ring.tilt+.12*Math.sin(this.time*.28+index*.9);
     const z=Math.sqrt(1-tilt*tilt);
     this.projectAxis(ca,sa,0,ring.world,0);
     this.projectAxis(-sa*tilt,ca*tilt,z,ring.world,3);
     for(let i=0;i<this.samples;i+=stride) {
       this.projectPoint(ring,this.cosines[i],this.sines[i],ring.points,i*3);
     }
-    const pulseAngle=this.time*(.7+index*.11)+ring.angle;
+    const pulseAngle=this.time*(.72+index*.16)+index*2;
     this.projectPoint(ring,Math.cos(pulseAngle),Math.sin(pulseAngle),ring.pulse,0);
   }
 
   // Разбиваем каждый отрезок в точке пересечения плоскости глубины, чтобы
-  // ближние кольца могли перекрывать сферу, а дальние скрывались за ней.
+  // ближние кольца могли перекрывать внутренний источник энергии.
   appendSegment(path,p,a,b,front) {
     const za=p[a+2],zb=p[b+2];
     const visibleA=front?za>=0:za<0,visibleB=front?zb>=0:zb<0;
@@ -142,10 +163,10 @@ class QuantumReactor {
       }
     }
     ctx.lineCap='round';ctx.lineJoin='round';
-    if(!this.fast){ctx.lineWidth=5;ctx.strokeStyle=front?'#126c9648':'#126c9630';ctx.stroke(body);}
-    ctx.lineWidth=2.65;ctx.strokeStyle=front?'#328da5b0':'#328da575';ctx.stroke(body);
-    ctx.lineWidth=.95;ctx.strokeStyle=front?'#a7f4ff':'#77d3e7cc';ctx.stroke(body);
-    ctx.lineWidth=2.35;ctx.strokeStyle=front?'#d6fbffe0':'#93daed99';ctx.stroke(contacts);
+    if(!this.fast){ctx.lineWidth=5;ctx.strokeStyle=front?'#19a5e33d':'#0b62b22e';ctx.stroke(body);}
+    ctx.lineWidth=2.1;ctx.strokeStyle=front?'#54bde6ac':'#449bc067';ctx.stroke(body);
+    ctx.lineWidth=.8;ctx.strokeStyle=front?'#b6faff':'#73c9e2af';ctx.stroke(body);
+    ctx.lineWidth=2.35;ctx.strokeStyle=front?'#d8ffffd9':'#92cde9a4';ctx.stroke(contacts);
     for(const ring of this.rings) {
       const [x,y,z]=ring.pulse;
       if((z>=0)!==front)continue;
@@ -157,15 +178,17 @@ class QuantumReactor {
   render(now) {
     const ctx=this.ctx,stride=this.fast?4:this.mobile?2:1;
     ctx.clearRect(0,0,220,220);
-    ctx.drawImage(this.halo,0,0);
-    ctx.beginPath();ctx.arc(110,110,86,0,Math.PI*2);ctx.strokeStyle='#318ca73a';ctx.lineWidth=.75;ctx.stroke();
+    ctx.drawImage(this.sphere,30,30);
+    // Все кольца и контактные импульсы остаются внутри сферы при любом ракурсе.
+    ctx.save();ctx.clip(this.innerClip);
     for(let i=0;i<this.rings.length;i++)this.prepareRing(this.rings[i],i,stride);
     this.drawRingHalf(false,stride);
-    ctx.drawImage(this.sphere,62,62);
     const pulse=.87+.13*Math.sin(this.time*1.45);
     ctx.globalAlpha=pulse;ctx.drawImage(this.pulseGlow,78,78);ctx.globalAlpha=1;
-    ctx.beginPath();ctx.arc(110,110,6.2*pulse,0,Math.PI*2);ctx.fillStyle='#edffff';ctx.fill();
+    ctx.beginPath();ctx.arc(110,110,5.2*pulse,0,Math.PI*2);ctx.fillStyle='#edffff';ctx.fill();
     this.drawRingHalf(true,stride);
+    ctx.restore();
+    ctx.drawImage(this.rim,30,30);
     this.lastFrame=now;
   }
 }
