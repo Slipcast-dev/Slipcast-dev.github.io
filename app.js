@@ -54,7 +54,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ambient.pau
 window.addEventListener('pageshow',playAmbient);
 
 const graph=$('graph'),network=$('network'),signals=$('signals'),nodes=$('nodes');
-const ctx=network.getContext('2d'),fx=signals.getContext('2d');
+const ctx=network.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const coarse=matchMedia('(pointer:coarse)');
 const primary=[],decorations=[],links=[],routes=[];
@@ -63,10 +63,11 @@ const panel=$('panel');
 const initialCamera={x:0,y:0,zoom:1,yaw:-.16,pitch:.12};
 const camera={...initialCamera};
 const orientation={cy:1,sy:0,cp:1,sp:0};
-const view={width:0,height:0,dpr:1,fxDpr:1,scale:1,cx:0,cy:0,mobile:false};
-let chosen=null,raf=null,signalWake=null,dirty=true,resizePending=false,catalogOpen=false,fromCatalog=false;
-let cameraChangedAt=-Infinity,cameraDirty=false,lastPaintFast=false,lastSignalPaint=-Infinity;
-const signalRects=[];
+const view={width:0,height:0,dpr:1,scale:1,cx:0,cy:0,mobile:false};
+let chosen=null,raf=null,dirty=true,resizePending=false,catalogOpen=false,fromCatalog=false;
+let cameraChangedAt=-Infinity,cameraDirty=false,lastPaintFast=false,nextReactorFrame=0;
+const runningPulses=[],pulseElements=[];
+const REACTOR_INTERVAL=1000/30;
 const colors=['#6bd4fe','#69e6db','#8fb5ff','#51d6c5','#8ad2ff','#71c7f2','#61d9e8','#8dd6ed'];
 const labels=new Map([[1428347734,'K530 Lighting'],[1428396071,'Koto']]);
 // Именованные проекты сохраняют индивидуальные цвета после синхронизации каталога.
@@ -105,16 +106,23 @@ repos.forEach(makeNode);
 function replaceRepos(next){
  if(JSON.stringify(repos)===JSON.stringify(next))return;
  const structureChanged=next.length!==repos.length||next.some((repo,i)=>repo.id!==repos[i]?.id);
- const sizeChanged=next.some(repo=>repos.find(old=>old.id===repo.id)?.stars!==repo.stars);
- const scroll=$('content').scrollTop;
  const previous=new Map(primary.slice(1).map(node=>[node.repo.id,node]));
  const used=new Set(next.map(repo=>previous.get(repo.id)?.index).filter(Number.isInteger));
- let freeSlot=0;
+ let freeSlot=0,sizeChanged=false,listChanged=structureChanged,cardChanged=false;
  const updated=next.map(repo=>{
   const existing=previous.get(repo.id);
-  if(existing){existing.repo=repo;previous.delete(repo.id);return existing}
+  if(existing){
+   const old=existing.repo;
+   const labelChanged=old.name!==repo.name||old.language!==repo.language||old.stars!==repo.stars;
+   if(old.stars!==repo.stars)sizeChanged=true;
+   if(old.name!==repo.name||old.stars!==repo.stars)listChanged=true;
+   if(chosen===existing&&JSON.stringify(old)!==JSON.stringify(repo))cardChanged=true;
+   existing.repo=repo;previous.delete(repo.id);
+   if(labelChanged)updateNodeLabel(existing);
+   return existing;
+  }
   while(used.has(freeSlot))freeSlot++;
-  const node=makeNode(repo,freeSlot);used.add(freeSlot++);
+  const node=makeNode(repo,freeSlot);used.add(freeSlot++);updateNodeLabel(node);
   if(!reduced.matches){node.button.classList.add('new-node');node.button.addEventListener('animationend',()=>node.button.classList.remove('new-node'),{once:true})}
   return node;
  });
@@ -124,19 +132,24 @@ function replaceRepos(next){
  }
  primary.splice(1,primary.length-1,...updated);
  repos=next;
- // Обновляем подписи, открытую карточку или список с актуальными данными.
- updateLabels();if(chosen)$('content').scrollTop=scroll;
- if(structureChanged)layout();
+ if(structureChanged){$('count').textContent=String(repos.length).padStart(2,'0');layout()}
+ if(cardChanged&&chosen){const content=$('content'),scroll=content.scrollTop;renderPanel(chosen);content.scrollTop=scroll}
+ else if(catalogOpen&&listChanged)openCatalog(false);
  if(structureChanged||sizeChanged)invalidate();
 }
 
+function updateNodeLabel(node){
+ node.name.textContent=node.repo?labelFor(node.repo):t('core');
+ node.meta.textContent=node.repo?(node.repo.language||'GitHub')+'  ·  ★ '+node.repo.stars:t('coreSub');
+ node.button.setAttribute('aria-label',node.repo?node.repo.name:t('core'));
+}
 function updateLabels(){
  document.documentElement.lang=lang;document.title=t('title')+' · Slipcast-dev';
  document.querySelector('meta[name=description]').content=t('siteDescription');
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
  $('language').textContent=lang==='ru'?'EN':'RU';$('language').ariaLabel=lang==='ru'?'English':'Русский';
  $('close').ariaLabel=t('close');updateSoundButton();
- for(const node of primary){node.name.textContent=node.repo?labelFor(node.repo):t('core');node.meta.textContent=node.repo?(node.repo.language||'GitHub')+'  ·  ★ '+node.repo.stars:t('coreSub');node.button.setAttribute('aria-label',node.repo?node.repo.name:t('core'))}
+ for(const node of primary)updateNodeLabel(node);
  $('count').textContent=String(repos.length).padStart(2,'0');if(chosen)renderPanel(chosen);else if(catalogOpen)openCatalog(false);
 }
 function layout(){
@@ -229,20 +242,25 @@ const cortexOutline=[
  [1.22,-.19,1.17,.10,1.02,.29],[1.06,.53,.82,.77,.55,.75],
  [.32,.93,.12,.74,.07,.54],[-.02,.30,.06,.11,.04,-.12],[.02,-.35,.06,-.56,.06,-.74]
 ];
-function drawCortex(){
+const cortexGlow=document.createElement('canvas');
+cortexGlow.width=cortexGlow.height=128;
+{
+ const c=cortexGlow.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'rgba(26,124,145,.075)');g.addColorStop(.5,'rgba(11,88,112,.035)');g.addColorStop(1,'rgba(11,88,112,0)');
+ c.fillStyle=g;c.fillRect(0,0,128,128);
+}
+function drawCortex(fast){
  const vertical=view.mobile?1.43:1;
- const depths=[-.75,-.40,0,.40,.75];
+ const depths=fast?[-.75,0,.75]:[-.75,-.40,0,.40,.75];
  const anchors=[[.06,-.74],[.60,-.75],[1.03,-.34],[1.02,.29],[.55,.75],[.07,.54],[.04,-.12]];
  function shellPoint(side,depth,x,y){
    const scale=Math.sqrt(1-(depth/.96)**2);
    return point({x:side*(.52+(x-.52)*scale),y:y*vertical*scale,z:depth});
  }
- for(const side of [-1,1]){
+ if(!fast)for(const side of [-1,1]){
    const glow=point({x:side*.46,y:0,z:0});
    const radius=view.scale*camera.zoom*.67*glow.perspective;
-   const wash=ctx.createRadialGradient(glow.x,glow.y,0,glow.x,glow.y,radius);
-   wash.addColorStop(0,'rgba(26,124,145,.075)');wash.addColorStop(.5,'rgba(11,88,112,.035)');wash.addColorStop(1,'rgba(11,88,112,0)');
-   ctx.fillStyle=wash;ctx.fillRect(glow.x-radius,glow.y-radius,radius*2,radius*2);
+   ctx.drawImage(cortexGlow,glow.x-radius,glow.y-radius,radius*2,radius*2);
  }
  // Контуры одного типа собираются в общий путь, включая обе доли.
  for(const middle of [false,true]){
@@ -264,38 +282,30 @@ function drawCortex(){
  ctx.strokeStyle='rgba(61,138,154,.11)';ctx.lineWidth=.65;ctx.stroke();
 }
 const centralReactor=new QuantumReactor($('reactor'));
-function coreDiameter(){
- const base=view.mobile?116:148;
- return Math.min(view.mobile?164:206,base*Math.sqrt(camera.zoom));
-}
+function coreBaseSize(){return view.mobile?92:118}
+function coreDiameter(){return Math.min(view.mobile?130:164,coreBaseSize()*Math.sqrt(camera.zoom))}
 function appendCurve(c){ctx.moveTo(c.a.x,c.a.y);ctx.quadraticCurveTo(c.c.x,c.c.y,c.b.x,c.b.y)}
 function stroke(c,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();appendCurve(c);ctx.stroke()}
 function resize(){
  const {width,height}=graph.getBoundingClientRect();if(!width||!height)return;
  const mobile=width<=640||coarse.matches;
- // Ограничиваем оба буфера независимо: импульсы и мягкое свечение не требуют Retina-разрешения.
- const dpr=Math.min(devicePixelRatio||1,mobile?1.5:1.75,Math.sqrt(1600000/(width*height)));
- const fxDpr=Math.min(devicePixelRatio||1,1,Math.sqrt(650000/(width*height)));
- if(view.width===width&&view.height===height&&view.dpr===dpr&&view.fxDpr===fxDpr&&view.mobile===mobile)return;
- view.width=width;view.height=height;view.dpr=dpr;view.fxDpr=fxDpr;
- signals.width=Math.round(width*fxDpr);signals.height=Math.round(height*fxDpr);
- fx.setTransform(signals.width/width,0,0,signals.height/height,0,0);
- signalRects.length=0;lastSignalPaint=-Infinity;
+ // Постоянный буфер исключает перераспределение GPU-памяти на каждом жесте.
+ // Подписи остаются DOM-элементами с нативной чёткостью экрана.
+ const dpr=Math.min(devicePixelRatio||1,mobile?1.05:1.25,Math.sqrt(720000/(width*height)));
+ if(view.width===width&&view.height===height&&view.dpr===dpr&&view.mobile===mobile)return;
+ view.width=width;view.height=height;view.dpr=dpr;
+ const pixelWidth=Math.max(1,Math.round(width*dpr)),pixelHeight=Math.max(1,Math.round(height*dpr));
+ if(network.width!==pixelWidth||network.height!==pixelHeight){network.width=pixelWidth;network.height=pixelHeight}
+ ctx.setTransform(pixelWidth/width,0,0,pixelHeight/height,0,0);
  layout();
 }
-function prepareNetworkBuffer(fast){
- // Пока камера движется, меньше пикселей на кадр. Чёткий буфер возвращается после жеста.
- const dpr=fast?Math.min(view.dpr,.95,Math.sqrt(650000/(view.width*view.height))):view.dpr;
- const width=Math.max(1,Math.round(view.width*dpr)),height=Math.max(1,Math.round(view.height*dpr));
- if(network.width!==width||network.height!==height){network.width=width;network.height=height}
- ctx.setTransform(width/view.width,0,0,height/view.height,0,0);
-}
-function drawLinks(){
+function drawLinks(fast){
  // Одно общее полотно на цвет и глубину заменяет отдельный stroke для каждого синапса.
  for(const group of linkBatches){
    for(const row of group.depth)row.length=0;
-   for(const link of group.items){
-     const c=curve(link);group.depth[bucket((c.a.depth+c.b.depth)/2)].push(c);
+   const stride=fast&&group.color==='#4a9eb0'?2:1;
+   for(let j=0;j<group.items.length;j+=stride){
+     const c=curve(group.items[j]);group.depth[fast?1:bucket((c.a.depth+c.b.depth)/2)].push(c);
    }
    for(let i=0;i<3;i++){
      if(!group.depth[i].length)continue;
@@ -308,7 +318,7 @@ function drawLinks(){
 function drawRoutes(fast){
  for(const route of routes){
    const c=curve(route),depth=.83+.22*Math.max(-1,Math.min(1,c.b.depth)),scale=Math.sqrt(c.b.perspective);
-   stroke(c,rgba(route.color,.045*depth),12*scale);
+   if(!fast)stroke(c,rgba(route.color,.045*depth),12*scale);
    stroke(c,rgba(route.color,.11*depth),6*scale);
    stroke(c,rgba(route.color,.25*depth),2.7*scale);
    stroke(c,rgba(route.color,.62*depth),1.15*scale);
@@ -323,12 +333,15 @@ function appendDisc(x,y,r){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2)}
 function drawDust(fast){
  for(const group of dustBatches){
    for(const row of group.depth)row.length=0;
-   for(const item of group.items)group.depth[bucket(item.projected.depth)].push(item);
+   const muted=fast&&group.color==='#4a9eb0';
+   for(let j=0;j<group.items.length;j+=muted?2:1){const item=group.items[j];group.depth[fast?1:bucket(item.projected.depth)].push(item)}
    for(let i=0;i<3;i++){
      const items=group.depth[i];if(!items.length)continue;
      const brightness=.68+.30*[-.46,.04,.55][i];
-     ctx.fillStyle=rgba(group.color,.13*brightness);ctx.beginPath();
-     for(const d of items){const p=d.projected;appendDisc(p.x,p.y,d.r*p.perspective*3.6)}ctx.fill();
+     if(!muted){
+       ctx.fillStyle=rgba(group.color,.13*brightness);ctx.beginPath();
+       for(const d of items){const p=d.projected;appendDisc(p.x,p.y,d.r*p.perspective*3.6)}ctx.fill();
+     }
      ctx.fillStyle=rgba(group.color,.85*brightness);ctx.beginPath();
      for(const d of items){const p=d.projected;appendDisc(p.x,p.y,d.r*p.perspective)}ctx.fill();
    }
@@ -343,7 +356,7 @@ function positionNodes(reactorSize){
  const mobileScale=view.mobile?.8:1;
  for(let i=0;i<projected.length;i++){
    const node=projected[i],p=node.projected,style=node.button.style;
-   const base=node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4))*mobileScale:(view.mobile?116:148);
+   const base=node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4))*mobileScale:coreBaseSize();
    const size=node.repo?Math.max(25,Math.min(105,base*zoom*p.perspective)):reactorSize;
    // Масштаб ядра выполняется композитором; текст компенсирует масштаб и сохраняет размер.
    const baseSize=Math.round(base),scale=size/baseSize;
@@ -358,38 +371,55 @@ function positionNodes(reactorSize){
  }
 }
 function paint(fast,now=performance.now()){
- prepareNetworkBuffer(fast);
  ctx.clearRect(0,0,view.width,view.height);
  orientation.cy=Math.cos(camera.yaw);orientation.sy=Math.sin(camera.yaw);orientation.cp=Math.cos(camera.pitch);orientation.sp=Math.sin(camera.pitch);
  for(const node of primary)point(node,node.projected);
  for(const d of decorations)point(d,d.projected);
- drawCortex();drawLinks();drawRoutes(fast);drawDust(fast);
+ drawCortex(fast);drawLinks(fast);drawRoutes(fast);drawDust(fast);
  const reactorSize=coreDiameter();
  centralReactor.setView(core.projected,reactorSize,orientation,view.mobile,fast,now);
  positionNodes(reactorSize);
  dirty=false;lastPaintFast=fast;
 }
-function clearSignals(){
- for(const [x,y,size] of signalRects)fx.clearRect(x,y,size,size);
- signalRects.length=0;
+// Путь взят из той же проекции, что и связь. Композитор анимирует только
+// небольшие спрайты; ежекратной перерисовки полноэкранного Canvas больше нет.
+function stopPulses(){
+ if(signals.hidden)return;
+ for(const animation of runningPulses)animation.cancel();
+ runningPulses.length=0;signals.hidden=true;
 }
-function rememberSignal(x,y,radius){
- // Запас в несколько пикселей учитывает сглаживание на буфере с уменьшенным DPR.
- const r=Math.ceil(radius)+3;
- signalRects.push([Math.floor(x-r),Math.floor(y-r),r*2+2]);
-}
-function drawSignals(now){
- clearSignals();
- for(let i=0;i<Math.min(routes.length,view.mobile?14:24);i++){
-   const route=routes[i],c=route.projected,phase=(now*.00025+i*.161)%1,u=1-phase;
-   const x=u*u*c.a.x+2*u*phase*c.c.x+phase*phase*c.b.x,y=u*u*c.a.y+2*u*phase*c.c.y+phase*phase*c.b.y;
-   const alpha=Math.sin(phase*Math.PI)*.9;
-   fx.fillStyle=rgba(route.color,alpha*.18);fx.beginPath();fx.arc(x,y,7.5,0,Math.PI*2);fx.fill();
-   fx.fillStyle=rgba(route.color,alpha);fx.beginPath();fx.arc(x,y,2.3,0,Math.PI*2);fx.fill();
-   rememberSignal(x,y,8);
+function startPulses(){
+ stopPulses();
+ const count=Math.min(routes.length,view.mobile?14:24);
+ if(!count)return;
+ while(pulseElements.length>count)pulseElements.pop().remove();
+ const fragment=document.createDocumentFragment(),entries=[];
+ const duration=4000;
+ for(let i=0;i<count;i++){
+   const route=routes[i],c=route.projected;
+   let pulse=pulseElements[i];
+   if(!pulse){pulse=element('span',null,'route-pulse');pulseElements.push(pulse);fragment.append(pulse)}
+   pulse.style.setProperty('--pulse-color',route.color);
+   const frames=[];
+   for(let j=0;j<=24;j++){
+     const phase=j/24,u=1-phase;
+     const x=u*u*c.a.x+2*u*phase*c.c.x+phase*phase*c.b.x;
+     const y=u*u*c.a.y+2*u*phase*c.c.y+phase*phase*c.b.y;
+     frames.push({offset:phase,transform:'translate3d('+(x-8).toFixed(2)+'px,'+(y-8).toFixed(2)+'px,0)',opacity:Math.sin(phase*Math.PI)*.9});
+   }
+   entries.push({pulse,frames});
  }
- centralReactor.animate(now);
- lastSignalPaint=now;
+ signals.append(fragment);signals.hidden=false;
+ const now=performance.now();
+ for(let i=0;i<entries.length;i++){
+   const {pulse,frames}=entries[i];
+   // Для старого браузера без Web Animations сохраняем светящуюся точку.
+   if(typeof pulse.animate==='function'){
+     runningPulses.push(pulse.animate(frames,{duration,iterations:Infinity,delay:-((now/duration+i*.161)%1)*duration}));
+   }else{
+     pulse.style.transform=frames[12].transform;pulse.style.opacity=String(frames[12].opacity);
+   }
+ }
 }
 function frame(now){
  raf=null;if(document.hidden)return;
@@ -400,25 +430,21 @@ function frame(now){
  if(repaint)paint(moving,now);
  cameraDirty=false;
  const animate=!reduced.matches&&panel.hidden;
- // Во время жеста не конкурируем с обновлением камеры за GPU.
- // Анимация возобновляется сразу после восстановления детального рендера.
  if(animate&&!moving){
-   if(repaint||now-lastSignalPaint>=1000/30-1.5)drawSignals(now);
- }else if(signalRects.length){clearSignals();lastSignalPaint=-Infinity}
- if(lastPaintFast||moving)requestFrame();
- else if(animate)scheduleSignalFrame();
+   if(repaint||signals.hidden)startPulses();
+   // Привязка к времени кадров дисплея убирает джиттер таймера 30 мс.
+   if(now>=nextReactorFrame-1){
+     centralReactor.animate(now);
+     if(!nextReactorFrame)nextReactorFrame=now+REACTOR_INTERVAL;
+     else nextReactorFrame+=Math.max(1,Math.floor((now-nextReactorFrame)/REACTOR_INTERVAL)+1)*REACTOR_INTERVAL;
+   }
+ }else{
+   if(!signals.hidden)stopPulses();
+   if(nextReactorFrame){centralReactor.pause();nextReactorFrame=0}
+ }
+ if(lastPaintFast||moving||animate)requestFrame();
 }
-// В покое пропускаем лишние callback на дисплеях 60/120 Гц. Любое касание или
-// изменение камеры отменяет ожидание и сразу запрашивает ближайший кадр.
-function scheduleSignalFrame(){
- if(signalWake!==null||raf!==null||document.hidden)return;
- const delay=Math.max(0,30-(performance.now()-lastSignalPaint));
- signalWake=setTimeout(()=>{signalWake=null;requestFrame()},delay);
-}
-function requestFrame(){
- if(signalWake!==null){clearTimeout(signalWake);signalWake=null}
- if(raf===null&&!document.hidden)raf=requestAnimationFrame(frame);
-}
+function requestFrame(){if(raf===null&&!document.hidden)raf=requestAnimationFrame(frame)}
 function invalidate(){dirty=true;requestFrame()}
 function cameraMoved(){cameraChangedAt=performance.now();cameraDirty=true;invalidate()}
 function queueResize(){resizePending=true;requestFrame()}
@@ -625,7 +651,7 @@ graph.addEventListener('keydown',e=>{
 window.addEventListener('resize',queueResize);coarse.addEventListener('change',queueResize);document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
    if(raf!==null){cancelAnimationFrame(raf);raf=null}
-   if(signalWake!==null){clearTimeout(signalWake);signalWake=null}
+   stopPulses();centralReactor.pause();nextReactorFrame=0;
  }else requestFrame();
 });reduced.addEventListener('change',invalidate);
 updateLabels();resize();requestFrame();playAmbient();window.NeuralCatalog.start(replaceRepos);

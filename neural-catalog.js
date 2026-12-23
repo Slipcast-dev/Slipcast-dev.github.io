@@ -9,6 +9,7 @@
   const INTERVAL = 75_000;
   const API_INTERVAL = 120_000;
   const RELEASE_INTERVAL = 120_000;
+  const CACHE_INTERVAL = 300_000;
   let syncStarted = false;
   let syncTimer = null;
   let nextApiAt = 0;
@@ -21,6 +22,9 @@
   let rateLimitUntil = 0;
   let request = null;
   let notify = null;
+  let cacheDirty = false;
+  let cachePending = false;
+  let lastCacheWrite = 0;
 
   function validDate(value) {
     return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
@@ -111,18 +115,62 @@
         rows = validatedCatalog(catalog);
         metadataAt = catalog.generatedAt;
         snapshotAt = Number.isFinite(catalog.snapshotAt) ? catalog.snapshotAt : catalog.generatedAt;
+        if (catalog === cached) lastCacheWrite = Date.now();
         return rows.map(normalize);
       } catch { /* Используем следующий исправный каталог. */ }
     }
     return [];
   }
 
-  function publish(records) {
-    rows = records;
+  // Сравниваем публичные данные, исключая техническое время проверки релиза.
+  function sameRows(previous, next) {
+    return previous.length === next.length && previous.every((repo, index) => {
+      const candidate = next[index];
+      return repo.id === candidate.id && repo.name === candidate.name &&
+        repo.owner.login === candidate.owner.login && repo.language === candidate.language &&
+        repo.description === candidate.description && repo.stargazers_count === candidate.stargazers_count &&
+        repo.forks_count === candidate.forks_count && repo.updated_at === candidate.updated_at &&
+        repo.pushed_at === candidate.pushed_at &&
+        (repo.release === candidate.release ||
+          (repo.release && candidate.release && repo.release.tag_name === candidate.release.tag_name &&
+            repo.release.published_at === candidate.release.published_at)) &&
+        repo.topics.length === candidate.topics.length &&
+        repo.topics.every((topic, i) => topic === candidate.topics[i]);
+    });
+  }
+
+  function flushCache() {
+    if (!cacheDirty) return;
+    cacheDirty = false;
+    lastCacheWrite = Date.now();
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ generatedAt: metadataAt, snapshotAt, repos: records }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ generatedAt: metadataAt, snapshotAt, repos: rows }));
     } catch { /* Следующий запрос работает даже без локального хранилища. */ }
-    if (notify) notify(records.map(normalize));
+  }
+
+  function scheduleCache() {
+    if (document.hidden) {
+      flushCache();
+      return;
+    }
+    if (cachePending) return;
+    cachePending = true;
+    const write = () => {
+      cachePending = false;
+      flushCache();
+    };
+    // Сериализация и синхронная запись выполняются в свободное время.
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(write, { timeout: 2_000 });
+    else setTimeout(write, 100);
+  }
+
+  function publish(records) {
+    const changed = !sameRows(rows, records);
+    rows = records;
+    cacheDirty = true;
+    // Свежие метки проверок сохраняем периодически и при выходе со страницы.
+    if (changed || Date.now() - lastCacheWrite >= CACHE_INTERVAL) scheduleCache();
+    if (changed && notify) notify(records.map(normalize));
   }
 
   function mergeRelease(record, candidate) {
@@ -277,10 +325,12 @@
       if (document.hidden) {
         clearTimeout(syncTimer);
         syncTimer = null;
+        flushCache();
       } else {
         void refresh();
       }
     });
+    if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', flushCache);
     void refresh();
   }
 

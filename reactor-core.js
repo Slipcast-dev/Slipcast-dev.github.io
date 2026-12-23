@@ -80,7 +80,7 @@ class QuantumReactor {
 
   setView(center,diameter,orientation,mobile,fast,now=performance.now()) {
     // Размер буфера не зависит от DPR дисплея и не растёт при масштабировании.
-    const backing=mobile?192:264,cssSize=mobile?172:220;
+    const backing=mobile?160:216,cssSize=mobile?136:170;
     const resized=this.canvas.width!==backing||this.canvas.height!==backing||!this.ready;
     const changedOrientation=orientation.cy!==this.orientation.cy||orientation.sy!==this.orientation.sy||
       orientation.cp!==this.orientation.cp||orientation.sp!==this.orientation.sp;
@@ -94,16 +94,27 @@ class QuantumReactor {
     const transform=`translate3d(${Math.round(center.x*10)/10}px,${Math.round(center.y*10)/10}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`;
     if(this.transform!==transform){this.canvas.style.transform=transform;this.transform=transform;}
     Object.assign(this.orientation,orientation);
-    this.mobile=mobile;this.fast=fast;this.ready=true;
-    this.lastTick=now;
+    // При начале/завершении жеста сохраняем фазу, не учитывая время паузы.
+    if(!this.ready||fast||this.fast)this.lastTick=now;
+    else if(redraw)this.advance(now);
+    this.fast=fast;this.ready=true;
     // Перенос и масштабирование используют готовое изображение; рендер нужен только при новом ракурсе.
     if(redraw)this.render(now);
   }
 
+  pause() {this.lastTick=null;}
+
+  advance(now) {
+    const delta=this.lastTick===null?0:now-this.lastTick;
+    // Обычные пропущенные кадры учитываем по реальному времени. Длительное
+    // бездействие не должно приводить к скачку колец после возврата.
+    if(delta>0&&delta<=150)this.time+=delta/1000;
+    this.lastTick=now;
+  }
+
   animate(now) {
     if(!this.ready||this.fast||this.lastFrame===now)return;
-    if(this.lastTick!==null)this.time+=Math.min(.05,Math.max(0,(now-this.lastTick)/1000));
-    this.lastTick=now;
+    this.advance(now);
     this.render(now);
   }
 
@@ -176,7 +187,8 @@ class QuantumReactor {
   }
 
   render(now) {
-    const ctx=this.ctx,stride=this.fast?4:this.mobile?2:1;
+    // Для компактной сферы 32 сегмента дают плавный контур на обеих платформах.
+    const ctx=this.ctx,stride=this.fast?4:2;
     ctx.clearRect(0,0,220,220);
     ctx.drawImage(this.sphere,30,30);
     // Все кольца и контактные импульсы остаются внутри сферы при любом ракурсе.
