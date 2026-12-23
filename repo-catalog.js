@@ -1,7 +1,7 @@
 'use strict';
 // Автоматически сформированный публичный каталог GitHub.
 window.NEURAL_REPOSITORY_CATALOG = {
-  "generatedAt": 1797951557772,
+  "generatedAt": 1798029056389,
   "repos": [
     {
       "id": 1428347734,
@@ -16,6 +16,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-18T15:49:42Z",
+      "pushed_at": "2026-11-25T23:44:28Z",
       "topics": [
         "appkit",
         "hid",
@@ -31,7 +32,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "rgb-lighting",
         "swift",
         "usb-hid"
-      ]
+      ],
+      "release": {
+        "tag_name": "v1.0.0",
+        "published_at": "2026-11-25T23:45:26Z"
+      }
     },
     {
       "id": 1428396071,
@@ -46,6 +51,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 3,
       "forks_count": 0,
       "updated_at": "2026-11-09T19:52:03Z",
+      "pushed_at": "2026-12-20T06:22:26Z",
       "topics": [
         "apple-silicon",
         "chrome-extension",
@@ -60,7 +66,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "swiftui",
         "translation",
         "translator"
-      ]
+      ],
+      "release": {
+        "tag_name": "v3.0.1",
+        "published_at": "2026-12-01T13:43:04Z"
+      }
     },
     {
       "id": 1435902203,
@@ -75,6 +85,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-08T21:51:48Z",
+      "pushed_at": "2026-12-22T14:05:43Z",
       "topics": [
         "code-viewer",
         "csv",
@@ -94,7 +105,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "text-editor",
         "text-viewer",
         "windows"
-      ]
+      ],
+      "release": {
+        "tag_name": "v4.1.0",
+        "published_at": "2026-12-09T04:59:58Z"
+      }
     },
     {
       "id": 1439219299,
@@ -109,6 +124,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-18T15:49:33Z",
+      "pushed_at": "2026-11-26T12:52:56Z",
       "topics": [
         "app-launcher",
         "appkit",
@@ -122,7 +138,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "menu-bar",
         "productivity",
         "swift"
-      ]
+      ],
+      "release": {
+        "tag_name": "v3.1",
+        "published_at": "2026-11-26T12:53:01Z"
+      }
     },
     {
       "id": 1451826712,
@@ -137,6 +157,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-18T15:49:19Z",
+      "pushed_at": "2026-12-09T12:24:13Z",
       "topics": [
         "appkit",
         "apple-silicon",
@@ -157,7 +178,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "universal-binary",
         "vorbis",
         "windows-95"
-      ]
+      ],
+      "release": {
+        "tag_name": "v4.0.0",
+        "published_at": "2026-12-09T05:07:54Z"
+      }
     },
     {
       "id": 1461694197,
@@ -172,6 +197,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 1,
       "forks_count": 0,
       "updated_at": "2026-12-18T15:52:20Z",
+      "pushed_at": "2026-12-21T05:34:52Z",
       "topics": [
         "apple-silicon",
         "ipad",
@@ -180,7 +206,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "notes",
         "notion-alternative",
         "swiftui"
-      ]
+      ],
+      "release": {
+        "tag_name": "v4.2.1",
+        "published_at": "2026-12-16T04:57:31Z"
+      }
     },
     {
       "id": 1479942732,
@@ -195,6 +225,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-21T20:16:06Z",
+      "pushed_at": "2026-12-02T21:38:11Z",
       "topics": [
         "audio-downloader",
         "cli",
@@ -206,7 +237,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "typescript",
         "video-downloader",
         "yt-dlp"
-      ]
+      ],
+      "release": {
+        "tag_name": "v1.0.1-desktop",
+        "published_at": "2026-12-02T21:38:11Z"
+      }
     },
     {
       "id": 1490513068,
@@ -221,6 +256,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-10T09:52:40Z",
+      "pushed_at": "2026-12-23T12:16:36Z",
       "topics": [
         "ios",
         "ipa",
@@ -228,7 +264,11 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "pet-passport",
         "sideload",
         "swiftui"
-      ]
+      ],
+      "release": {
+        "tag_name": "v4.0",
+        "published_at": "2026-12-23T12:16:50Z"
+      }
     }
   ]
 };

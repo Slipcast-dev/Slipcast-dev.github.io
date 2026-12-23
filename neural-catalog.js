@@ -4,15 +4,33 @@
 // последний подтверждённый список. Запросы без авторизации не требуют токена.
 (() => {
   const OWNER = 'Slipcast-dev';
-  const STORAGE_KEY = 'neural.catalog.v1';
+  const STORAGE_KEY = 'neural.catalog.v2';
   const excluded = new Set(['slipcast-dev/slipcast-dev', 'slipcast-dev/slipcast-dev.github.io']);
   const INTERVAL = 75_000;
+  const API_INTERVAL = 120_000;
+  const RELEASE_INTERVAL = 120_000;
   let syncStarted = false;
   let syncTimer = null;
-  let nextSyncAt = 0;
+  let nextApiAt = 0;
+  let metadataAt = 0;
+  let snapshotAt = 0;
+  let rows = [];
+  let watchedId = null;
+  const releaseRequests = new Set();
+  const releaseAttempts = new Map();
   let rateLimitUntil = 0;
   let request = null;
   let notify = null;
+
+  function validDate(value) {
+    return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
+  }
+
+  function releaseRecord(value) {
+    if (value === null) return null;
+    if (typeof value?.tag_name !== 'string' || !value.tag_name || !validDate(value.published_at)) return undefined;
+    return { tag_name: value.tag_name, published_at: value.published_at };
+  }
 
   function publicRecord(repo) {
     if (!repo || repo.private !== false || repo.visibility !== 'public' ||
@@ -31,7 +49,10 @@
       description: typeof repo.description === 'string' ? repo.description : null,
       stargazers_count: Number.isSafeInteger(repo.stargazers_count) ? Math.max(0, repo.stargazers_count) : 0,
       forks_count: Number.isSafeInteger(repo.forks_count) ? Math.max(0, repo.forks_count) : 0,
-      updated_at: typeof repo.updated_at === 'string' && Number.isFinite(Date.parse(repo.updated_at)) ? repo.updated_at : null,
+      updated_at: validDate(repo.updated_at),
+      pushed_at: validDate(repo.pushed_at),
+      release: releaseRecord(repo.release),
+      release_checked_at: Number.isFinite(repo.release_checked_at) ? repo.release_checked_at : 0,
       topics: Array.isArray(repo.topics) ? repo.topics.filter(topic => typeof topic === 'string') : [],
     };
   }
@@ -58,15 +79,25 @@
   function normalize(repo) {
     const fullName = `${repo.owner.login}/${repo.name}`;
     const url = `https://github.com/${encodeURIComponent(repo.owner.login)}/${encodeURIComponent(repo.name)}`;
+    const { release_checked_at, ...data } = repo;
+    const dates = [repo.updated_at, repo.pushed_at, repo.release?.published_at].filter(Boolean);
+    const updated = dates.length ? new Date(Math.max(...dates.map(Date.parse))).toISOString() : null;
     return {
-      ...repo,
+      ...data,
       stars: repo.stargazers_count,
       forks: repo.forks_count,
-      updated: repo.updated_at,
+      updated,
       fullName,
       url,
       clone: `${url}.git`,
     };
+  }
+
+  function validatedCatalog(catalog) {
+    if (!catalog || !Number.isFinite(catalog.generatedAt) || !Array.isArray(catalog.repos)) throw new Error('invalid catalog');
+    const records = validatePage(catalog.repos);
+    for (const repo of records) if (repo.release !== undefined && !repo.release_checked_at) repo.release_checked_at = catalog.generatedAt;
+    return [...new Map(records.map(repo => [repo.id, repo])).values()];
   }
 
   function initial() {
@@ -77,26 +108,55 @@
       .sort((a, b) => b.generatedAt - a.generatedAt);
     for (const catalog of catalogs) {
       try {
-        const unique = new Map(validatePage(catalog.repos).map(repo => [repo.id, repo]));
-        return [...unique.values()].map(normalize);
+        rows = validatedCatalog(catalog);
+        metadataAt = catalog.generatedAt;
+        snapshotAt = Number.isFinite(catalog.snapshotAt) ? catalog.snapshotAt : catalog.generatedAt;
+        return rows.map(normalize);
       } catch { /* Используем следующий исправный каталог. */ }
     }
     return [];
   }
 
-  function save(records) {
+  function publish(records) {
+    rows = records;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ generatedAt: Date.now(), repos: records }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ generatedAt: metadataAt, snapshotAt, repos: records }));
     } catch { /* Следующий запрос работает даже без локального хранилища. */ }
+    if (notify) notify(records.map(normalize));
   }
 
-  function schedule(delay) {
+  function mergeRelease(record, candidate) {
+    if (!candidate || candidate.release === undefined || candidate.release_checked_at <= record.release_checked_at) return record;
+    return { ...record, release: candidate.release, release_checked_at: candidate.release_checked_at };
+  }
+
+  // Каталог Pages обновляется независимо от лимита прямых запросов GitHub.
+  async function refreshSnapshot() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    try {
+      const response = await fetch('./repo-catalog.json', { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) return;
+      const catalog = await response.json();
+      if (catalog.generatedAt <= snapshotAt) return;
+      const records = validatedCatalog(catalog);
+      snapshotAt = catalog.generatedAt;
+      const old = new Map(rows.map(repo => [repo.id, repo]));
+      if (catalog.generatedAt > metadataAt) {
+        metadataAt = catalog.generatedAt;
+        publish(records.map(repo => mergeRelease(repo, old.get(repo.id))));
+      } else {
+        const newer = new Map(records.map(repo => [repo.id, repo]));
+        publish(rows.map(repo => mergeRelease(repo, newer.get(repo.id))));
+      }
+    } catch { /* Сетевой сбой не заменяет последний подтверждённый каталог. */ }
+    finally { clearTimeout(timeout); }
+  }
+
+  function schedule() {
     clearTimeout(syncTimer);
     syncTimer = null;
-    nextSyncAt = Math.max(Date.now() + delay, rateLimitUntil);
-    if (syncStarted && !document.hidden) {
-      syncTimer = setTimeout(refresh, Math.max(0, nextSyncAt - Date.now()));
-    }
+    if (syncStarted && !document.hidden) syncTimer = setTimeout(refresh, INTERVAL);
   }
 
   function handleError(response) {
@@ -115,7 +175,7 @@
   }
 
   function nextInterval(response, pages) {
-    let interval = Math.max(INTERVAL, pages * INTERVAL);
+    let interval = Math.max(API_INTERVAL, pages * API_INTERVAL);
     const header = response.headers.get('x-ratelimit-remaining');
     const remaining = Number(header);
     const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
@@ -129,24 +189,23 @@
 
   async function refresh() {
     if (!syncStarted || document.hidden || request) return;
-    if (Date.now() < nextSyncAt) {
-      schedule(nextSyncAt - Date.now());
-      return;
-    }
-
     const controller = new AbortController();
     request = controller;
     let timeout;
     let page = 1;
-    let interval = INTERVAL;
+    let interval = API_INTERVAL;
+    let apiAttempted = false;
     const records = new Map();
     try {
+      // Pages и API не блокируют друг друга из-за исчерпанного лимита GitHub.
+      await refreshSnapshot();
+      if (Date.now() < Math.max(nextApiAt, rateLimitUntil)) return;
+      apiAttempted = true;
       while (true) {
         const query = new URLSearchParams({ type: 'owner', sort: 'created', direction: 'asc', per_page: '100', page: String(page) });
         timeout = setTimeout(() => controller.abort(), 20_000);
         const response = await fetch(`https://api.github.com/users/${encodeURIComponent(OWNER)}/repos?${query}`, {
-          headers: { Accept: 'application/vnd.github+json' },
-          signal: controller.signal,
+          headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: controller.signal,
         });
         if (!response.ok) handleError(response);
         const data = await response.json();
@@ -161,19 +220,53 @@
         page += 1;
       }
       if (controller.signal.aborted || request !== controller) return;
-      const rows = [...records.values()];
-      save(rows);
-      notify(rows.map(normalize));
+      const old = new Map(rows.map(repo => [repo.id, repo]));
+      metadataAt = Date.now();
+      publish([...records.values()].map(repo => mergeRelease(repo, old.get(repo.id))));
     } catch {
-      // Никакого уведомления о частичном результате или ошибке сети.
+      // Не публикуем частичный ответ или ошибку сети.
       interval = Math.max(interval, 90_000);
     } finally {
       clearTimeout(timeout);
       if (request === controller) {
+        if (apiAttempted) nextApiAt = Date.now() + interval;
         request = null;
-        schedule(interval);
+        schedule();
+        void refreshRelease(watchedId);
       }
     }
+  }
+
+  // Отдельный запрос только для открытой карточки; все остальные версии приходят из Pages.
+  async function refreshRelease(id) {
+    if (id == null || document.hidden || Date.now() < rateLimitUntil || releaseRequests.has(id)) return;
+    const repo = rows.find(row => row.id === id);
+    if (!repo || Date.now() - Math.max(repo.release_checked_at, releaseAttempts.get(id) || 0) < RELEASE_INTERVAL) return;
+    const started = Date.now();
+    releaseRequests.add(id);
+    releaseAttempts.set(id, started);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    try {
+      const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(repo.name)}/releases/latest`, {
+        headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: controller.signal,
+      });
+      let release = null;
+      if (response.status !== 404) {
+        if (!response.ok) handleError(response);
+        release = releaseRecord(await response.json());
+        if (!release) throw new Error('invalid release');
+      }
+      const current = rows.find(row => row.id === id && row.name === repo.name);
+      if (!current || current.release_checked_at > started) return;
+      publish(rows.map(row => row === current ? { ...row, release, release_checked_at: Date.now() } : row));
+    } catch { /* На ошибке оставляем подтверждённую ранее версию. */ }
+    finally { clearTimeout(timeout); releaseRequests.delete(id); }
+  }
+
+  function watchRelease(id) {
+    watchedId = id;
+    void refreshRelease(id);
   }
 
   function start(onUpdate) {
@@ -188,8 +281,8 @@
         void refresh();
       }
     });
-    schedule(0);
+    void refresh();
   }
 
-  window.NeuralCatalog = Object.freeze({ initial, start });
+  window.NeuralCatalog = Object.freeze({ initial, start, watchRelease });
 })();

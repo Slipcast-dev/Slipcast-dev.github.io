@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид'},
-en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -104,6 +104,9 @@ repos.forEach(makeNode);
 // При обновлении сохраняем расположение существующих узлов и добавляем только новые.
 function replaceRepos(next){
  if(JSON.stringify(repos)===JSON.stringify(next))return;
+ const structureChanged=next.length!==repos.length||next.some((repo,i)=>repo.id!==repos[i]?.id);
+ const sizeChanged=next.some(repo=>repos.find(old=>old.id===repo.id)?.stars!==repo.stars);
+ const scroll=$('content').scrollTop;
  const previous=new Map(primary.slice(1).map(node=>[node.repo.id,node]));
  const used=new Set(next.map(repo=>previous.get(repo.id)?.index).filter(Number.isInteger));
  let freeSlot=0;
@@ -122,7 +125,9 @@ function replaceRepos(next){
  primary.splice(1,primary.length-1,...updated);
  repos=next;
  // Обновляем подписи, открытую карточку или список с актуальными данными.
- updateLabels();layout();invalidate();
+ updateLabels();if(chosen)$('content').scrollTop=scroll;
+ if(structureChanged)layout();
+ if(structureChanged||sizeChanged)invalidate();
 }
 
 function updateLabels(){
@@ -429,12 +434,13 @@ function renderPanel(node){
    content.append(element('p',getRepoDescription(repo,lang)||t('noDescription')));
    const locale=lang==='ru'?'ru-RU':'en-US';
    const numberFormat=new Intl.NumberFormat(locale);
-   const date=repo.updated_at??repo.updated;
+   const date=repo.updated;
    const updated=date?new Date(date):new Date(NaN);
    const stats=element('div',null,'stats');
    for(const [label,value] of [[t('stars'),numberFormat.format(repo.stars)],
      [t('forks'),numberFormat.format(repo.forks_count??repo.forks)],
-     [t('updated'),Number.isNaN(updated.getTime())?'—':updated.toLocaleDateString(locale)]]){
+     [t('updated'),Number.isNaN(updated.getTime())?'—':updated.toLocaleDateString(locale)],
+     [t('latestRelease'),repo.release?.tag_name??t(repo.release===null?'noRelease':'releaseUnknown')]]){
      const field=element('div');field.append(element('small',label),element('strong',value));stats.append(field);
    }
    content.append(stats);
@@ -487,8 +493,10 @@ function select(node,viaCatalog=false){
  chosen=node;catalogOpen=false;fromCatalog=viaCatalog;chosen.button.classList.add('selected');
  renderPanel(node);
  setPanelVisible(true);$('content').scrollTop=0;$('close').focus({preventScroll:true});requestFrame();
+ window.NeuralCatalog.watchRelease(node.repo?.id??null);
 }
 function openCatalog(focus=true){
+ window.NeuralCatalog.watchRelease(null);
  $('panel').style.removeProperty('--panel-tone');
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
  const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
@@ -502,6 +510,7 @@ function openCatalog(focus=true){
  if(focus)$('close').focus({preventScroll:true});requestFrame();
 }
 function close(){
+ window.NeuralCatalog.watchRelease(null);
  const restore=catalogOpen||fromCatalog?$('catalog'):chosen?.button;
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=false;fromCatalog=false;
  setPanelVisible(false);if(restore?.isConnected)restore.focus({preventScroll:true});else graph.focus({preventScroll:true});requestFrame();
