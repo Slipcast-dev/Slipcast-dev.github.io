@@ -1,5 +1,7 @@
 # Нейронная сеть разработчика / Developer Neural Network
 
+**Сайт / Live:** https://slipcast-dev.github.io/
+
 Персональный статический сайт Slipcast-dev. Откройте `index.html` через статический HTTP-сервер:
 
 ```sh
