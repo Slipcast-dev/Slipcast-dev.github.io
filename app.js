@@ -218,8 +218,8 @@ function replaceRepos(next){
 
 function updateNodeLabel(node){
  node.name.textContent=node.service?serviceName(node.service):node.repo?labelFor(node.repo):t('core');
- node.meta.hidden=!!node.service;
- node.meta.textContent=node.service?'':node.repo?(node.repo.language||'GitHub')+'  ·  ★ '+node.repo.stars:t('coreSub');
+ node.meta.hidden=!node.repo;
+ node.meta.textContent=node.repo?(node.repo.language||'GitHub')+'  ·  ★ '+node.repo.stars:'';
  node.button.setAttribute('aria-label',node.repo?node.repo.name:node.name.textContent);
 }
 function updateLabels(){
