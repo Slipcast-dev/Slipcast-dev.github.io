@@ -139,6 +139,7 @@
 .repo-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 6px}
 .panel .repo-card-heading h2{margin:0;min-width:0;flex:1}
 .repo-card-icon{display:block;width:44px;height:44px;flex:none;object-fit:contain;animation:service-logo-turn 14s linear infinite;pointer-events:none}
+.repo-card-icon[src$="google-mark.svg"]{background:#f5f7ff;border-radius:50%;padding:6px;box-sizing:border-box}
 
 /* Статичный портрет в заголовке профиля разработчика. */
 .developer-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px}
