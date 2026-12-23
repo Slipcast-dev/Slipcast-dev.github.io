@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид'},
-en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -82,6 +82,17 @@ const projectStyles=new Map([
 ]);
 function projectStyle(repo){return projectStyles.get(Number(repo?.id))}
 function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
+// Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
+// их карточки могут содержать собственные ссылки и данные.
+const serviceDefinitions=[
+ {id:'storage',labelKey:'storage',color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.20,-.47,.05],mobile:[.75,-1.64,-.12]},
+ {id:'claude',name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[.40,-.80,.12],mobile:[-.73,-1.42,-.12]},
+ {id:'chatgpt',name:'ChatGPT',color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
+];
+function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
+function serviceLogo(service,cls){
+ const logo=document.createElement('img');logo.className=cls;logo.src=service.logo;logo.alt='';logo.draggable=false;logo.decoding='async';return logo;
+}
 const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73]];
 const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39];
 const mobileAnchors=[[-.75,-.62],[.75,-.62],[-.83,-.04],[.83,-.04],[-.71,.50],[.71,.50],[0,-.98],[0,.99]];
@@ -92,21 +103,23 @@ function rgba(hex,a){
  return prefix+a+')';
 }
 function random(seed){const n=Math.sin(seed*127.1+311.7)*43758.5453123;return n-Math.floor(n)}
-function makeNode(repo,index){
- const button=document.createElement('button'); button.className='node'+(repo?'':' core');button.type='button';
- const color=repo?(projectStyle(repo)?.color||colors[index%colors.length]):'#66eff2';
+function makeNode(repo,index,service=null){
+ const button=document.createElement('button'); button.className='node'+(service?' service-node':repo?'':' core');button.type='button';
+ const color=service?service.color:repo?(projectStyle(repo)?.color||colors[index%colors.length]):'#66eff2';
+ if(service){button.dataset.service=service.id;button.append(serviceLogo(service,'service-icon'))}
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
- const node={repo,index,color,button,label,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
+ const node={repo,service,index,color,button,label,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
  button.addEventListener('click',()=>select(node));nodes.append(button);primary.push(node);return node;
 }
 const core=makeNode(null,-1);
-repos.forEach(makeNode);
+repos.forEach((repo,index)=>makeNode(repo,index));
+const serviceNodes=serviceDefinitions.map((service,index)=>makeNode(null,-2-index,service));
 
 // При обновлении сохраняем расположение существующих узлов и добавляем только новые.
 function replaceRepos(next){
  if(JSON.stringify(repos)===JSON.stringify(next))return;
  const structureChanged=next.length!==repos.length||next.some((repo,i)=>repo.id!==repos[i]?.id);
- const previous=new Map(primary.slice(1).map(node=>[node.repo.id,node]));
+ const previous=new Map(primary.filter(node=>node.repo).map(node=>[node.repo.id,node]));
  const used=new Set(next.map(repo=>previous.get(repo.id)?.index).filter(Number.isInteger));
  let freeSlot=0,sizeChanged=false,listChanged=structureChanged,cardChanged=false;
  const updated=next.map(repo=>{
@@ -130,7 +143,7 @@ function replaceRepos(next){
   if(chosen===node)close();
   node.button.remove();
  }
- primary.splice(1,primary.length-1,...updated);
+ primary.splice(1,primary.length-1,...updated,...serviceNodes);
  repos=next;
  if(structureChanged){$('count').textContent=String(repos.length).padStart(2,'0');layout()}
  if(cardChanged&&chosen){const content=$('content'),scroll=content.scrollTop;renderPanel(chosen);content.scrollTop=scroll}
@@ -139,9 +152,10 @@ function replaceRepos(next){
 }
 
 function updateNodeLabel(node){
- node.name.textContent=node.repo?labelFor(node.repo):t('core');
- node.meta.textContent=node.repo?(node.repo.language||'GitHub')+'  ·  ★ '+node.repo.stars:t('coreSub');
- node.button.setAttribute('aria-label',node.repo?node.repo.name:t('core'));
+ node.name.textContent=node.service?serviceName(node.service):node.repo?labelFor(node.repo):t('core');
+ node.meta.hidden=!!node.service;
+ node.meta.textContent=node.service?'':node.repo?(node.repo.language||'GitHub')+'  ·  ★ '+node.repo.stars:t('coreSub');
+ node.button.setAttribute('aria-label',node.repo?node.repo.name:node.name.textContent);
 }
 function updateLabels(){
  document.documentElement.lang=lang;document.title=t('title')+' · Slipcast-dev';
@@ -159,7 +173,9 @@ function layout(){
  const space=Math.max(120,view.height-reserved);
  view.scale=wide?Math.min(view.width*.34,space*.58,360):Math.min(view.width*.39,space*.45,210);
  core.x=0;core.y=0;core.z=0;
- for(let i=1;i<primary.length;i++){const node=primary[i];const predefined=(wide?anchors:mobileAnchors)[node.index];
+ for(let i=1;i<primary.length;i++){const node=primary[i];
+  if(node.service){const [x,y,z]=wide?node.service.wide:node.service.mobile;node.x=x;node.y=y;node.z=z;continue}
+  const predefined=(wide?anchors:mobileAnchors)[node.index];
   const angle=(node.index-8)*2.399963229728653;
   const radius=.44+.15*(node.index%4);
   const a=predefined||[Math.cos(angle)*radius*(wide?1.08:.87),Math.sin(angle)*radius];
@@ -169,7 +185,7 @@ function layout(){
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
    const p=primary[i];routes.push({a:core,b:p,bend:(i%2?1:-1)*(.09+.027*i),color:p.color});
-   const branches=primary.length>30?2:primary.length>17?4:7;
+   const branches=p.service?2:repos.length>30?2:repos.length>17?4:7;
    for(let j=0;j<branches;j++){
      const seed=p.index*100+j,angle=(j/branches)*Math.PI*2+random(seed+1)*.5,r=.09+random(seed+9)*.18;
      const d={x:p.x+Math.cos(angle)*r,y:p.y+Math.sin(angle)*r*(wide?.9:1.25),z:p.z+(random(seed+17)-.5)*.68,color:p.color,r:.6+random(seed+5)*1.4};
@@ -356,8 +372,8 @@ function positionNodes(reactorSize){
  const mobileScale=view.mobile?.8:1;
  for(let i=0;i<projected.length;i++){
    const node=projected[i],p=node.projected,style=node.button.style;
-   const base=node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4))*mobileScale:coreBaseSize();
-   const size=node.repo?Math.max(25,Math.min(105,base*zoom*p.perspective)):reactorSize;
+   const base=node.service?46*mobileScale:node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4))*mobileScale:coreBaseSize();
+   const size=node===core?reactorSize:Math.max(25,Math.min(105,base*zoom*p.perspective));
    // Масштаб ядра выполняется композитором; текст компенсирует масштаб и сохраняет размер.
    const baseSize=Math.round(base),scale=size/baseSize;
    const transform='translate3d('+Math.round(p.x*10)/10+'px,'+Math.round(p.y*10)/10+'px,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
@@ -452,54 +468,61 @@ function element(tag,text,cls){const e=document.createElement(tag);if(text!=null
 function link(text,url,secondary=false){const a=element('a',text,secondary?'out secondary':'out');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(element('span','↗'));return a}
 function renderPanel(node){
  $('panel').style.setProperty('--panel-tone',node.color);
+ $('panel').classList.toggle('service-panel',!!node.service);
  const content=$('content');content.replaceChildren();const repo=node.repo;
- content.append(element('div',repo?(repo.demo?t('demoRepository'):t('repo').toUpperCase()):t('profile'),'eyebrow'),
-   element('h2',repo?repo.name:t('author')),
-   element('div',repo?(repo.language||t('unknownLanguage')):t('developer'),'subtitle'));
- if(repo){
-   content.append(element('p',getRepoDescription(repo,lang)||t('noDescription')));
-   const locale=lang==='ru'?'ru-RU':'en-US';
-   const numberFormat=new Intl.NumberFormat(locale);
-   const date=repo.updated;
-   const updated=date?new Date(date):new Date(NaN);
-   const stats=element('div',null,'stats');
-   for(const [label,value] of [[t('stars'),numberFormat.format(repo.stars)],
-     [t('forks'),numberFormat.format(repo.forks_count??repo.forks)],
-     [t('updated'),Number.isNaN(updated.getTime())?'—':updated.toLocaleDateString(locale)],
-     [t('latestRelease'),repo.release?.tag_name??t(repo.release===null?'noRelease':'releaseUnknown')]]){
-     const field=element('div');field.append(element('small',label),element('strong',value));stats.append(field);
-   }
-   content.append(stats);
-   const tags=element('div',null,'tags');
-   for(const topic of repo.topics||[])tags.append(element('span',topic,'tag'));
-   if(tags.childNodes.length)content.append(tags);
-   const command=element('code','git clone '+(repo.clone||repo.url+'.git'),'code');
-   const status=element('p',null,'copy-status');status.setAttribute('aria-live','polite');
-   const copy=element('button',t('copy'),'control');copy.type='button';
-   copy.addEventListener('click',async()=>{
-     try{
-       await navigator.clipboard.writeText(command.textContent);
-       status.textContent=t('copied');
-     }catch{
-       if(!command.isConnected)return;
-       const selection=window.getSelection(),range=document.createRange();
-       range.selectNodeContents(command);selection.removeAllRanges();selection.addRange(range);
-       status.textContent=t('copyManual');
-     }
-   });
-   const actions=element('div',null,'repo-actions');
-   actions.append(copy,link(t('open'),repo.url));
-   content.append(element('div',t('code'),'section-title'),command,actions,status);
+ if(node.service){
+   const hero=element('div',null,'service-card-hero');
+   hero.append(serviceLogo(node.service,'service-card-logo'),element('h2',serviceName(node.service)),element('p',t('inDevelopment'),'service-card-status'));
+   content.append(hero);
  }else{
-   const bio=element('div',null,'developer-bio');
-   for(const paragraph of t('bio'))bio.append(element('p',paragraph));
-   const tags=element('div',null,'tags');
-   for(const name of ['JavaScript','Python','Swift','C++','HTML5 Canvas','Git'])tags.append(element('span',name,'tag'));
-   const github=element('div',null,'repo-main');
-   const identity=element('div');identity.append(element('small','GitHub'),element('strong','Slipcast-dev'));
-   github.append(identity,element('span','◎'));
-   const telegram=link(t('telegram'),'https://t.me/slipcast666',true);telegram.title='@slipcast666';
-   content.append(bio,element('div',t('stack'),'section-title'),tags,github,link(t('open'),'https://github.com/Slipcast-dev'),telegram);
+   content.append(element('div',repo?(repo.demo?t('demoRepository'):t('repo').toUpperCase()):t('profile'),'eyebrow'),
+     element('h2',repo?repo.name:t('author')),
+     element('div',repo?(repo.language||t('unknownLanguage')):t('developer'),'subtitle'));
+   if(repo){
+     content.append(element('p',getRepoDescription(repo,lang)||t('noDescription')));
+     const locale=lang==='ru'?'ru-RU':'en-US';
+     const numberFormat=new Intl.NumberFormat(locale);
+     const date=repo.updated;
+     const updated=date?new Date(date):new Date(NaN);
+     const stats=element('div',null,'stats');
+     for(const [label,value] of [[t('stars'),numberFormat.format(repo.stars)],
+       [t('forks'),numberFormat.format(repo.forks_count??repo.forks)],
+       [t('updated'),Number.isNaN(updated.getTime())?'—':updated.toLocaleDateString(locale)],
+       [t('latestRelease'),repo.release?.tag_name??t(repo.release===null?'noRelease':'releaseUnknown')]]){
+       const field=element('div');field.append(element('small',label),element('strong',value));stats.append(field);
+     }
+     content.append(stats);
+     const tags=element('div',null,'tags');
+     for(const topic of repo.topics||[])tags.append(element('span',topic,'tag'));
+     if(tags.childNodes.length)content.append(tags);
+     const command=element('code','git clone '+(repo.clone||repo.url+'.git'),'code');
+     const status=element('p',null,'copy-status');status.setAttribute('aria-live','polite');
+     const copy=element('button',t('copy'),'control');copy.type='button';
+     copy.addEventListener('click',async()=>{
+       try{
+         await navigator.clipboard.writeText(command.textContent);
+         status.textContent=t('copied');
+       }catch{
+         if(!command.isConnected)return;
+         const selection=window.getSelection(),range=document.createRange();
+         range.selectNodeContents(command);selection.removeAllRanges();selection.addRange(range);
+         status.textContent=t('copyManual');
+       }
+     });
+     const actions=element('div',null,'repo-actions');
+     actions.append(copy,link(t('open'),repo.url));
+     content.append(element('div',t('code'),'section-title'),command,actions,status);
+   }else{
+     const bio=element('div',null,'developer-bio');
+     for(const paragraph of t('bio'))bio.append(element('p',paragraph));
+     const tags=element('div',null,'tags');
+     for(const name of ['JavaScript','Python','Swift','C++','HTML5 Canvas','Git'])tags.append(element('span',name,'tag'));
+     const github=element('div',null,'repo-main');
+     const identity=element('div');identity.append(element('small','GitHub'),element('strong','Slipcast-dev'));
+     github.append(identity,element('span','◎'));
+     const telegram=link(t('telegram'),'https://t.me/slipcast666',true);telegram.title='@slipcast666';
+     content.append(bio,element('div',t('stack'),'section-title'),tags,github,link(t('open'),'https://github.com/Slipcast-dev'),telegram);
+   }
  }
  if(fromCatalog){
    const back=element('button',t('back'),'control catalog-back');back.type='button';
@@ -524,15 +547,21 @@ function select(node,viaCatalog=false){
 function openCatalog(focus=true){
  window.NeuralCatalog.watchRelease(null);
  $('panel').style.removeProperty('--panel-tone');
+ $('panel').classList.remove('service-panel');
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
  const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
- const list=element('div',null,'catalog-list');
- for(const node of primary.slice(1)){
-   const button=element('button',null,'catalog-item');button.type='button';const dot=element('span',null,'catalog-dot');dot.style.setProperty('--tone',node.color);
-   button.append(dot,element('strong',node.repo.name),element('small','★ '+node.repo.stars));
-   button.addEventListener('click',()=>select(node,true));list.append(button);
+ function catalogList(items){
+   const list=element('div',null,'catalog-list');
+   for(const node of items){
+     const button=element('button',null,'catalog-item');button.type='button';
+     const dot=element('span',null,'catalog-dot');dot.style.setProperty('--tone',node.color);
+     button.append(dot,element('strong',node.service?serviceName(node.service):node.repo.name),element('small',node.service?t('inDevelopment'):'★ '+node.repo.stars));
+     button.addEventListener('click',()=>select(node,true));list.append(button);
+   }
+   return list;
  }
- content.append(list);setPanelVisible(true);content.scrollTop=scroll;
+ content.append(catalogList(primary.filter(node=>node.repo)),element('h3',t('sections'),'catalog-section'),catalogList(serviceNodes));
+ setPanelVisible(true);content.scrollTop=scroll;
  if(focus)$('close').focus({preventScroll:true});requestFrame();
 }
 function close(){

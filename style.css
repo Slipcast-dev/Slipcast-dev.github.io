@@ -59,3 +59,72 @@
 .panel .out:not(.secondary){background:linear-gradient(110deg,color-mix(in srgb,var(--panel-tone) 64%,#eaffff),var(--panel-tone));border-color:color-mix(in srgb,var(--panel-tone) 76%,#ffffff);color:#07151e}
 .panel .close:hover,.panel .repo-actions .control:hover,.panel .catalog-back:hover{background:color-mix(in srgb,var(--panel-tone) 23%,#0c1720)}
 .panel button:focus-visible,.panel a:focus-visible{outline-color:var(--panel-tone)}
+
+/* Самостоятельные разделы сети. Логотипы вращаются на слое композитора. */
+.node.service-node{
+ background:radial-gradient(circle at 31% 24%,color-mix(in srgb,var(--tone) 28%,#23313b),color-mix(in srgb,var(--tone) 12%,#121923) 43%,#080e16 79%);
+}
+.node.service-node:before{content:none}
+.service-icon{
+ display:block;
+ width:66%;height:66%;
+ object-fit:contain;
+ padding:7%;
+ border-radius:50%;
+ background:#070d15e6;
+ pointer-events:none;
+ user-select:none;
+ -webkit-user-drag:none;
+ animation:service-logo-turn 13s linear infinite;
+}
+.service-icon[src$="google-mark.svg"]{background:#f5f7ff;padding:9%}
+.service-icon[src$="claude-mark.svg"]{animation-duration:15s}
+.service-icon[src$="openai-mark.svg"]{animation-duration:12s}
+@keyframes service-logo-turn{to{transform:rotate(360deg)}}
+.graph.dragging .service-icon,.graph[inert] .service-icon{animation-play-state:paused}
+.node.service-node .label strong{
+ color:color-mix(in srgb,var(--tone) 72%,#f5f7ff);
+ border-color:color-mix(in srgb,var(--tone) 34%,#22323e);
+}
+.panel.service-panel{
+ background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--panel-tone) 11%,#111b27),#09111c 72%);
+}
+.service-card-hero{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-height:280px;
+ padding:34px 16px;
+ overflow:hidden;
+ text-align:center;
+ border-radius:12px;
+ border:1px solid color-mix(in srgb,var(--panel-tone) 23%,#223343);
+ background:
+  radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--panel-tone) 20%,transparent),transparent 57%),
+  radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--panel-tone) 9%,transparent),transparent 60%),
+  linear-gradient(color-mix(in srgb,var(--panel-tone) 6%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--panel-tone) 6%,transparent) 1px,transparent 1px),
+  #08111b;
+ background-size:auto,auto,25px 25px,25px 25px,auto;
+}
+.service-card-logo{
+ width:90px;height:90px;
+ object-fit:contain;
+ padding:17px;
+ border-radius:50%;
+ border:1px solid color-mix(in srgb,var(--panel-tone) 60%,#14222e);
+ background:radial-gradient(circle at 35% 28%,#1b2b36,#070d15 74%);
+ box-shadow:0 0 38px color-mix(in srgb,var(--panel-tone) 20%,transparent),inset 0 0 16px color-mix(in srgb,var(--panel-tone) 13%,transparent);
+}
+.service-card-logo[src$="google-mark.svg"]{background:#f5f7ff}
+.service-card-hero h2{margin:24px 0 8px;color:#f0f5fa;font-size:clamp(22px,5vw,27px)}
+.panel .service-card-status{
+ margin:0;
+ color:color-mix(in srgb,var(--panel-tone) 58%,#f2f5f8);
+ font-weight:500;
+ font-size:14px;
+}
+.catalog-section{color:#91a9b9;margin:20px 0 8px;font-size:12px;font-weight:600}
+@media(pointer:coarse),(max-width:640px){
+ .service-card-hero{min-height:216px;padding:25px 14px}
+ .service-card-logo{width:76px;height:76px;padding:15px}
+ .service-card-hero h2{margin-top:16px}
+}
