@@ -52,6 +52,7 @@ jobs:
           test -s dist/assets/repo-mindnotes.png
           test -s dist/assets/repo-hydra.png
           test -s dist/assets/repo-vetpassport.png
+          test -s dist/assets/repo-mytorrent.png
           # Старые ссылки на предпросмотр ведут на единственный действующий сайт.
           mkdir -p dist/neural-preview
           printf '%s' '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="/"></head><body><a href="/">Developer Neural Network</a></body></html>' > dist/neural-preview/index.html

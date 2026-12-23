@@ -80,25 +80,26 @@ const projectStyles=new Map([
  [1461694197,{slot:5,color:'#b48cfb',radius:46,logo:'assets/repo-mindnotes.png'}], // MindNotes
  [1479942732,{slot:6,color:'#dce2e7',logo:'assets/repo-hydra.png'}], // HYDRA
  [1490513068,{slot:7,color:'#c3f7b7',logo:'assets/repo-vetpassport.png'}], // VetPassport
+ [1508975382,{slot:8,logo:'assets/repo-mytorrent.png'}], // MyTorrent
 ]);
 function projectStyle(repo){return projectStyles.get(Number(repo?.id))}
 function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 // Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
 // их карточки могут содержать собственные ссылки и данные.
 const serviceDefinitions=[
- {id:'storage',labelKey:'storage',color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.20,-.47,.05],mobile:[.75,-1.64,-.12]},
- {id:'claude',name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[.40,-.80,.12],mobile:[-.73,-1.42,-.12]},
- {id:'chatgpt',name:'ChatGPT',color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
+ {id:'storage',bendSlot:8,labelKey:'storage',color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.20,-.47,.05],mobile:[.75,-1.64,-.12]},
+ {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[.40,-.80,.12],mobile:[-.73,-1.42,-.12]},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 function nodeLogo(src,cls){
  const logo=document.createElement('img');logo.className=cls;logo.src=src;logo.alt='';logo.draggable=false;logo.decoding='async';return logo;
 }
-const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73]];
-const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39];
-const mobileAnchors=[[-.75,-.62],[.75,-.62],[-.83,-.04],[.83,-.04],[-.71,.50],[.71,.50],[0,-.98],[0,.99]];
+const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73],[-1.08,.65]];
+const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39,-.10];
+const mobileAnchors=[[-.75,-.62],[.75,-.62],[-.83,-.04],[.83,-.04],[-.71,.50],[.71,.50],[0,-.98],[0,.99],[-.73,.99]];
 // Известные репозитории всегда получают собственные координаты. Новые используют
-// только свободные позиции за пределами зарезервированных восьми слотов.
+// только свободные позиции за пределами зарезервированных слотов.
 function repoSlot(repo,used){
  const fixed=projectStyle(repo)?.slot;
  if(fixed!==undefined){used.add(fixed);return fixed}
@@ -196,15 +197,15 @@ function layout(){
  for(let i=1;i<primary.length;i++){const node=primary[i];
   if(node.service){const [x,y,z]=wide?node.service.wide:node.service.mobile;node.x=x;node.y=y;node.z=z;continue}
   const predefined=(wide?anchors:mobileAnchors)[node.index];
-  const angle=(node.index-8)*2.399963229728653;
-  const radius=.44+.15*(node.index%4);
+  const angle=(node.index-anchors.length)*2.399963229728653+.8;
+  const radius=.85+.09*(node.index%3);
   const a=predefined||[Math.cos(angle)*radius*(wide?1.08:.87),Math.sin(angle)*radius];
   node.x=a[0];node.y=a[1]*(wide?.85:1.43);
   node.z=predefined?depths[node.index%depths.length]:.78*Math.sin(node.index*1.61803398875)}
  decorations.length=0;links.length=0;routes.length=0;
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
-   const p=primary[i],slot=p.service?anchors.length-p.index-2:p.index;
+   const p=primary[i],slot=p.service?.bendSlot??p.index;
    routes.push({a:core,b:p,bend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1)),color:p.color});
    const branches=p.service?2:repos.length>30?2:repos.length>17?4:7;
    for(let j=0;j<branches;j++){

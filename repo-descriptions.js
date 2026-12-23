@@ -42,6 +42,11 @@ const REPOSITORY_DESCRIPTIONS = Object.freeze({
     ru: 'VetPassport — электронный ветеринарный паспорт для iPhone 12+. Офлайн-приложение для владельцев собак и кошек: прививки, лекарства, обработки от паразитов, визиты к ветеринару, фотографии и напоминания.',
     en: 'VetPassport is a digital veterinary pet passport for iPhone 12+. An offline app for dog and cat owners to record vaccinations, medication, parasite treatments, vet visits, photos and reminders.',
   },
+  1508975382: {
+    source: 'Minimalist native BitTorrent client for iPadOS (SwiftUI + Rust librqbit)',
+    ru: 'MyTorrent — минималистичный нативный BitTorrent-клиент для iPadOS на SwiftUI и Rust (librqbit).',
+    en: 'MyTorrent is a minimalist native BitTorrent client for iPadOS, built with SwiftUI and Rust (librqbit).',
+  },
 });
 
 /** Разбирает двуязычное поле About: RU: текст | EN: text. Поддерживает порядок EN/RU и метки в квадратных скобках. */

@@ -1,7 +1,7 @@
 'use strict';
 // Автоматически сформированный публичный каталог GitHub.
 window.NEURAL_REPOSITORY_CATALOG = {
-  "generatedAt": 1798029056389,
+  "generatedAt": 1798047236744,
   "repos": [
     {
       "id": 1428347734,
@@ -256,7 +256,7 @@ window.NEURAL_REPOSITORY_CATALOG = {
       "stargazers_count": 0,
       "forks_count": 0,
       "updated_at": "2026-12-10T09:52:40Z",
-      "pushed_at": "2026-12-23T12:16:36Z",
+      "pushed_at": "2026-12-23T12:57:19Z",
       "topics": [
         "ios",
         "ipa",
@@ -266,8 +266,36 @@ window.NEURAL_REPOSITORY_CATALOG = {
         "swiftui"
       ],
       "release": {
-        "tag_name": "v4.0",
-        "published_at": "2026-12-23T12:16:50Z"
+        "tag_name": "v5.0",
+        "published_at": "2026-12-23T12:57:20Z"
+      }
+    },
+    {
+      "id": 1508975382,
+      "name": "MyTorrent",
+      "owner": {
+        "login": "Slipcast-dev"
+      },
+      "private": false,
+      "visibility": "public",
+      "language": "Swift",
+      "description": "Minimalist native BitTorrent client for iPadOS (SwiftUI + Rust librqbit)",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "updated_at": "2026-12-23T17:04:12Z",
+      "pushed_at": "2026-12-23T17:04:13Z",
+      "topics": [
+        "bittorrent",
+        "ipad",
+        "ipados",
+        "librqbit",
+        "rust",
+        "swiftui",
+        "torrent"
+      ],
+      "release": {
+        "tag_name": "v1.0.0",
+        "published_at": "2026-12-23T17:04:33Z"
       }
     }
   ]
