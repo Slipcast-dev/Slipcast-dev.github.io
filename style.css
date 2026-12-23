@@ -139,3 +139,9 @@
 .repo-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 6px}
 .panel .repo-card-heading h2{margin:0;min-width:0;flex:1}
 .repo-card-icon{display:block;width:44px;height:44px;flex:none;object-fit:contain;animation:service-logo-turn 14s linear infinite;pointer-events:none}
+
+/* Статичный портрет в заголовке профиля разработчика. */
+.developer-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px}
+.developer-card-identity{min-width:0;flex:1}
+.panel .developer-card-heading h2{margin:0 0 6px}
+.developer-avatar{display:block;width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:1px solid var(--panel-tone);box-sizing:border-box}

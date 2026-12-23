@@ -550,8 +550,16 @@ function renderPanel(node){
    if(repo){
      const heading=element('div',null,'repo-card-heading');
      heading.append(element('h2',repo.name),repoImage(repo,'repo-card-icon'));content.append(heading);
-   }else content.append(element('h2',t('author')));
-   content.append(element('div',repo?(repo.language||t('unknownLanguage')):t('developer'),'subtitle'));
+     content.append(element('div',repo.language||t('unknownLanguage'),'subtitle'));
+   }else{
+     const heading=element('div',null,'developer-card-heading');
+     const identity=element('div',null,'developer-card-identity');
+     identity.append(element('h2',t('author')),element('div',t('developer'),'subtitle'));
+     const avatar=element('img',null,'developer-avatar');
+     avatar.src='assets/developer-avatar.jpg';avatar.alt=t('author');
+     avatar.width=64;avatar.height=64;avatar.decoding='async';
+     heading.append(identity,avatar);content.append(heading);
+   }
    if(repo){
      content.append(element('p',getRepoDescription(repo,lang)||t('noDescription')));
      const locale=lang==='ru'?'ru-RU':'en-US';
