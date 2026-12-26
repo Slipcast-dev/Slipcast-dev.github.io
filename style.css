@@ -164,5 +164,6 @@
 .service-compact-logo{width:58px;height:58px;padding:11px;box-sizing:border-box;border-radius:50%;object-fit:contain;border:1px solid color-mix(in srgb,var(--panel-tone) 60%,#14222e);background:radial-gradient(circle at 35% 28%,#1b2b36,#070d15 74%);box-shadow:0 0 24px color-mix(in srgb,var(--panel-tone) 24%,transparent);animation:service-logo-turn 12s linear infinite;pointer-events:none}
 .service-action-list{display:flex;flex-direction:column;gap:10px}
 .panel .service-action-list .out{margin-top:0;width:100%;box-sizing:border-box;align-items:center;cursor:pointer;font-family:inherit}
+.panel .service-action-list .service-action-sep{margin-top:12px}
 @media(pointer:coarse),(max-width:640px){.panel.actions-panel{top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:72dvh;transform:none;animation:sheet .25s ease-out}.panel.actions-panel .panel-scroll{padding:0 22px 22px}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
