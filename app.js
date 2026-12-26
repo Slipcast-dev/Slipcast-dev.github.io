@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',section:'РАЗДЕЛ',storagePlatform:'Google Диск',storageButton:'Литература',storageDescription:'Общая база знаний на Google Диске: техническая литература, заметки, сборки и рабочие материалы в открытом доступе.',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',section:'РАЗДЕЛ',storagePlatform:'Google Диск',storageButton:'Литература',chatgptSubtitle:'Агенты и скиллы',downloadAgents:'Скачать агенты',downloadSkills:'Скачать скиллы',storageDescription:'Общая база знаний на Google Диске: техническая литература, заметки, сборки и рабочие материалы в открытом доступе.',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид'},
-en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',chatgptSubtitle:'Agents & skills',downloadAgents:'Download agents',downloadSkills:'Download skills',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -88,7 +88,7 @@ function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 const serviceDefinitions=[
  {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.20,-.47,.05],mobile:[.75,-1.64,-.12]},
  {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[.40,-.80,.12],mobile:[-.73,-1.42,-.12]},
- {id:'chatgpt',bendSlot:10,name:'ChatGPT',color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',actions:[{labelKey:'downloadAgents',url:''},{labelKey:'downloadSkills',url:''}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 // Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
@@ -539,13 +539,34 @@ function element(tag,text,cls){const e=document.createElement(tag);if(text!=null
 function link(text,url,secondary=false){const a=element('a',text,secondary?'out secondary':'out');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(element('span','↗'));return a}
 function renderPanel(node){
  $('panel').style.setProperty('--panel-tone',node.color);
- const servicePlaceholder=!!(node.service&&!node.service.url);
+ const servicePlaceholder=!!(node.service&&!node.service.url&&!node.service.actions);
  const serviceCompact=!!(node.service&&node.service.url);
+ const serviceActions=!!(node.service&&node.service.actions);
  $('panel').classList.toggle('service-panel',servicePlaceholder);
  $('panel').classList.toggle('storage-panel',serviceCompact);
+ $('panel').classList.toggle('actions-panel',serviceActions);
  const content=$('content');content.replaceChildren();const repo=node.repo;
  if(node.service){
-   if(node.service.url){
+   if(node.service.actions){
+     const head=element('div',null,'service-compact-head');
+     head.append(nodeLogo(node.service.logo,'service-compact-logo'),element('h2',serviceName(node.service)));
+     const list=element('div',null,'service-action-list');
+     for(const action of node.service.actions){
+       const label=t(action.labelKey);
+       if(action.url){
+         const a=element('a',label,'out');
+         a.href=action.url;a.target='_blank';a.rel='noopener noreferrer';
+         a.append(element('span','↓'));
+         list.append(a);
+       }else{
+         const btn=element('button',label,'out');
+         btn.type='button';
+         btn.append(element('span','↓'));
+         list.append(btn);
+       }
+     }
+     content.append(head,list);
+   }else if(node.service.url){
      const heading=element('div',null,'repo-card-heading');
      heading.append(element('h2',serviceName(node.service)),nodeLogo(node.service.logo,'repo-card-icon'));
      content.append(heading);
@@ -641,7 +662,7 @@ function select(node,viaCatalog=false){
 function openCatalog(focus=true){
  window.NeuralCatalog.watchRelease(null);
  $('panel').style.removeProperty('--panel-tone');
- $('panel').classList.remove('service-panel','storage-panel');
+ $('panel').classList.remove('service-panel','storage-panel','actions-panel');
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
  const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
  function catalogList(items){
