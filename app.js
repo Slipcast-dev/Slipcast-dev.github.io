@@ -10,28 +10,65 @@ ru:{title:'Нейронная сеть разработчика',siteDescription
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
-],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид'},
+],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид',search:'Поиск',searchPlaceholder:'Поиск: Swift, macOS, iOS, скиллы, переводчик...',searchEmpty:'Ничего не найдено',shareLink:'Ссылка',linkCopied:'Скопировано ✓',onboardingHint:'Вращайте сеть · Нажмите на любой узел · ⌘K поиск'},
 en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',storageFiles:'Files',chatgptSubtitle:'Agents & skills',chatgptDescription:'Ready-to-use agents, skills, and system prompts for Codex and ChatGPT — tuned for development, code audits, and task automation.',downloadAgents:'Download agents',downloadSkills:'Download skills',archive:'Archive',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
-],code:'Clone',close:'Close',reset:'Reset view'}
+],code:'Clone',close:'Close',reset:'Reset view',search:'Search',searchPlaceholder:'Search: Swift, macOS, iOS, skills, translator...',searchEmpty:'Nothing found',shareLink:'Link',linkCopied:'Copied ✓',onboardingHint:'Drag to orbit · Click any node · ⌘K search'}
 };
 const t=k=>i18n[lang][k];
 const ambient=$('ambient');
 const soundButton=$('sound');
 let soundEnabled=true,playPending=null;
+let audioCtx=null,audioAnalyser=null,audioBins=null,audioBass=0;
+const soundWaveBars=[...document.querySelectorAll('.sound-waves i')];
 ambient.volume=.8;
+function ensureAudioAnalyser(){
+ if(audioCtx||typeof (window.AudioContext||window.webkitAudioContext)!=='function')return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  audioCtx=new AC();
+  const src=audioCtx.createMediaElementSource(ambient);
+  audioAnalyser=audioCtx.createAnalyser();
+  audioAnalyser.fftSize=128;
+  audioAnalyser.smoothingTimeConstant=.78;
+  audioBins=new Uint8Array(audioAnalyser.frequencyBinCount);
+  src.connect(audioAnalyser);
+  audioAnalyser.connect(audioCtx.destination);
+ }catch{audioCtx=null;audioAnalyser=null;audioBins=null}
+}
+function sampleAudioBass(){
+ if(!audioAnalyser||ambient.paused||!soundEnabled){
+  audioBass*=.86;
+  if(audioBass<.005)audioBass=0;
+  return audioBass;
+ }
+ audioAnalyser.getByteFrequencyData(audioBins);
+ let sum=0;for(let i=0;i<6;i++)sum+=audioBins[i];
+ const raw=Math.min(1,(sum/(6*255))*1.45);
+ audioBass=raw>audioBass?audioBass*.45+raw*.55:audioBass*.84+raw*.16;
+ if(soundWaveBars.length===4){
+  soundWaveBars[0].style.height=(4+(audioBins[1]/255)*10).toFixed(1)+'px';
+  soundWaveBars[1].style.height=(4+(audioBins[3]/255)*12).toFixed(1)+'px';
+  soundWaveBars[2].style.height=(4+(audioBins[6]/255)*11).toFixed(1)+'px';
+  soundWaveBars[3].style.height=(4+(audioBins[10]/255)*9).toFixed(1)+'px';
+ }
+ return audioBass;
+}
 function updateSoundButton(){
  const playing=!ambient.paused;
  $('sound-label').textContent=t(soundEnabled?'soundOn':'soundOff');
  soundButton.setAttribute('aria-pressed',String(soundEnabled));
  soundButton.dataset.playing=String(soundEnabled&&playing);
  soundButton.title=soundEnabled&&!playing?t('soundWaiting'):'';
+ if(!playing)for(const b of soundWaveBars)b.style.height='';
 }
 function playAmbient(){
  if(!soundEnabled||document.hidden||!ambient.paused||playPending)return;
  try{
+  ensureAudioAnalyser();
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
   const result=ambient.play();
   if(result&&typeof result.then==='function'){
    playPending=result;
@@ -81,6 +118,32 @@ const projectStyles=new Map([
  [1490513068,{slot:7,color:'#c3f7b7',logo:'assets/repo-vetpassport.png'}], // VetPassport
  [1508975382,{slot:8,logo:'assets/repo-mytorrent.png'}], // MyTorrent
 ]);
+// Поддерживаемые ОС для каждого приложения (точные значения + автоопределение для новых).
+const projectPlatforms=new Map([
+ [1428347734,['macOS']],
+ [1428396071,['macOS']],
+ [1435902203,['macOS','Windows','Linux']],
+ [1439219299,['macOS']],
+ [1451826712,['macOS']],
+ [1461694197,['macOS','iOS']],
+ [1479942732,['macOS']],
+ [1490513068,['iOS']],
+ [1508975382,['iOS']],
+]);
+function platformsFor(repo){
+ if(!repo)return [];
+ const preset=projectPlatforms.get(Number(repo.id));
+ if(preset)return preset;
+ const topics=new Set((repo.topics||[]).map(x=>x.toLowerCase()));
+ const out=[];
+ if(topics.has('macos')||topics.has('macos-app'))out.push('macOS');
+ if(topics.has('ios')||topics.has('iphone')||topics.has('ipad')||topics.has('ipados'))out.push('iOS');
+ if(topics.has('windows')||topics.has('windows-app'))out.push('Windows');
+ if(topics.has('android')||topics.has('android-app'))out.push('Android');
+ if(topics.has('linux'))out.push('Linux');
+ return out;
+}
+let flyTarget=null;
 function projectStyle(repo){return projectStyles.get(Number(repo?.id))}
 function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 // Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
@@ -228,6 +291,9 @@ function updateLabels(){
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
  $('language').textContent=lang==='ru'?'EN':'RU';$('language').ariaLabel=lang==='ru'?'English':'Русский';
  $('close').ariaLabel=t('close');updateSoundButton();
+ if($('search-btn-label'))$('search-btn-label').textContent=t('search');
+ if($('search-input'))$('search-input').placeholder=t('searchPlaceholder');
+ if($('onboarding-hint'))$('onboarding-hint').textContent=t('onboardingHint');
  for(const node of primary)updateNodeLabel(node);
  $('count').textContent=String(repos.length).padStart(2,'0');if(chosen)renderPanel(chosen);else if(catalogOpen)openCatalog(false);
 }
@@ -511,6 +577,14 @@ function frame(now){
  raf=null;if(document.hidden)return;
  if(resizePending){resizePending=false;if(!resize())return}
  if(!view.width||!view.height)return;
+ if(flyTarget){
+   const dy=((flyTarget.yaw-camera.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+   const dp=flyTarget.pitch-camera.pitch;
+   camera.yaw=(camera.yaw+dy*.18)%(Math.PI*2);
+   camera.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,camera.pitch+dp*.18));
+   dirty=true;cameraDirty=true;
+   if(Math.abs(dy)<.008&&Math.abs(dp)<.008){camera.yaw=flyTarget.yaw;camera.pitch=flyTarget.pitch;flyTarget=null}
+ }
  const moving=cameraDirty||now-cameraChangedAt<110;
  if(graphMoving!==moving){graphMoving=moving;graph.classList.toggle('moving',moving)}
  const repaint=dirty||(lastPaintFast&&!moving);
@@ -521,6 +595,7 @@ function frame(now){
    if(repaint||signals.hidden)startPulses();
    // Привязка к времени кадров дисплея убирает джиттер таймера 30 мс.
    if(now>=nextReactorFrame-1){
+     centralReactor.setAudioLevel(sampleAudioBass());
      centralReactor.animate(now);
      if(!nextReactorFrame)nextReactorFrame=now+REACTOR_INTERVAL;
      else nextReactorFrame+=Math.max(1,Math.floor((now-nextReactorFrame)/REACTOR_INTERVAL)+1)*REACTOR_INTERVAL;
@@ -589,6 +664,12 @@ function renderPanel(node){
      const heading=element('div',null,'repo-card-heading');
      heading.append(element('h2',repo.name),repoImage(repo,'repo-card-icon'));content.append(heading);
      content.append(element('div',repo.language||t('unknownLanguage'),'subtitle'));
+     const platforms=platformsFor(repo);
+     if(platforms.length){
+       const pRow=element('div',null,'platform-badges');
+       for(const os of platforms)pRow.append(element('span',os,'platform-badge'));
+       content.append(pRow);
+     }
    }else{
      const heading=element('div',null,'developer-card-heading');
      const identity=element('div',null,'developer-card-identity');
@@ -657,17 +738,31 @@ function setPanelVisible(visible){
  document.querySelector('.topbar').inert=visible;
  document.querySelector('.bottom').inert=visible;
 }
+function nodeSlug(node){return node.service?node.service.id:node.repo?node.repo.name:'developer'}
+function flyToNode(node){
+ if(!node||node===core){flyTarget={yaw:initialCamera.yaw,pitch:initialCamera.pitch};requestFrame();return}
+ const rXZ=Math.hypot(node.x,node.z)||.001;
+ flyTarget={yaw:-Math.atan2(node.x,node.z),pitch:Math.max(-.95,Math.min(.95,Math.atan2(node.y,rXZ)*.85))};
+ requestFrame();
+}
+function updateShareButton(node){
+ const btn=$('share-link');if(!btn)return;
+ if(!node){btn.hidden=true;return}
+ btn.hidden=false;btn.textContent=t('shareLink');btn.dataset.slug=nodeSlug(node);
+}
 function select(node,viaCatalog=false){
+ dismissOnboardingHint();
  if(chosen)chosen.button.classList.remove('selected');
  chosen=node;catalogOpen=false;fromCatalog=viaCatalog;chosen.button.classList.add('selected');
- renderPanel(node);
+ renderPanel(node);updateShareButton(node);
+ try{history.replaceState(null,'','#'+encodeURIComponent(nodeSlug(node)))}catch{}
  setPanelVisible(true);$('content').scrollTop=0;$('close').focus({preventScroll:true});requestFrame();
  window.NeuralCatalog.watchRelease(node.repo?.id??null);
 }
 function openCatalog(focus=true){
  window.NeuralCatalog.watchRelease(null);
  $('panel').style.removeProperty('--panel-tone');
- $('panel').classList.remove('service-panel','storage-panel','actions-panel');
+ $('panel').classList.remove('service-panel','storage-panel','actions-panel');updateShareButton(null);
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=true;fromCatalog=false;
  const content=$('content'),scroll=focus?0:content.scrollTop;content.replaceChildren(element('h2',t('catalog')));
  function catalogList(items){
@@ -688,6 +783,7 @@ function close(){
  window.NeuralCatalog.watchRelease(null);
  const restore=catalogOpen||fromCatalog?$('catalog'):chosen?.button;
  if(chosen)chosen.button.classList.remove('selected');chosen=null;catalogOpen=false;fromCatalog=false;
+ updateShareButton(null);try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}
  setPanelVisible(false);if(restore?.isConnected)restore.focus({preventScroll:true});else graph.focus({preventScroll:true});requestFrame();
 }
 $('close').addEventListener('click',close);$('panel-backdrop').addEventListener('click',close);$('catalog').addEventListener('click',()=>openCatalog());
@@ -704,6 +800,7 @@ let blockClick=false;
 let touchGesture=null,lastBlankTap=null;
 function pair(){const [a,b]=pointers.values();return {distance:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 function rotate(dx,dy,sensitivity=.0075){
+ flyTarget=null;dismissOnboardingHint();
  camera.yaw=(camera.yaw+dx*sensitivity)%(Math.PI*2);
  camera.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,camera.pitch+dy*sensitivity));
  cameraMoved();
@@ -810,4 +907,92 @@ document.addEventListener('visibilitychange',()=>{
    stopPulses();centralReactor.pause();nextReactorFrame=0;
  }else{dirty=true;queueResize()}
 });reduced.addEventListener('change',invalidate);
-updateLabels();queueResize();playAmbient();window.NeuralCatalog.start(replaceRepos);
+
+// Кнопка копирования прямой ссылки на открытую карточку.
+$('share-link')?.addEventListener('click',async()=>{
+ const btn=$('share-link'),slug=btn?.dataset.slug;if(!slug)return;
+ const url=location.origin+location.pathname+'#'+encodeURIComponent(slug);
+ try{await navigator.clipboard.writeText(url)}catch{}
+ btn.textContent=t('linkCopied');
+ setTimeout(()=>{if(btn.dataset.slug===slug)btn.textContent=t('shareLink')},1400);
+});
+
+// Подсказка для новых гостей (показывается один раз).
+const HINT_KEY='neural.hint.v1';
+let hintTimer=null;
+function dismissOnboardingHint(){
+ const el=$('onboarding-hint');if(!el||el.hidden)return;
+ clearTimeout(hintTimer);el.classList.add('is-hidden');
+ try{localStorage.setItem(HINT_KEY,'1')}catch{}
+ setTimeout(()=>{el.hidden=true},750);
+}
+function initOnboardingHint(){
+ const el=$('onboarding-hint');if(!el)return;
+ let seen=false;try{seen=localStorage.getItem(HINT_KEY)==='1'}catch{}
+ if(seen)return;
+ el.textContent=t('onboardingHint');el.hidden=false;
+ hintTimer=setTimeout(dismissOnboardingHint,4800);
+}
+
+// Быстрый поиск (Cmd+K / /) и перелёт камеры к узлу.
+const searchModal=$('search-modal'),searchInput=$('search-input'),searchResults=$('search-results');
+let searchMatches=[],searchActiveIdx=0;
+function searchableNodes(){return primary.filter(n=>n!==core).concat([core])}
+function renderSearch(query){
+ if(!searchResults)return;
+ const q=query.trim().toLowerCase();
+ searchMatches=searchableNodes().filter(node=>{
+   if(!q)return node!==core;
+   const title=node.service?serviceName(node.service):node.repo?labelFor(node.repo)+' '+node.repo.name:t('core')+' '+t('author');
+   const desc=node.service?(node.service.descriptionKey?t(node.service.descriptionKey):''):node.repo?(getRepoDescription(node.repo,lang)||''):t('developer');
+   const extra=node.repo?[node.repo.language||'',...(node.repo.topics||[]),...platformsFor(node.repo)].join(' '):(node.service?.subtitleKey?t(node.service.subtitleKey):'');
+   return (title+' '+desc+' '+extra).toLowerCase().includes(q);
+ });
+ searchActiveIdx=0;searchResults.replaceChildren();
+ if(!searchMatches.length){searchResults.append(element('div',t('searchEmpty'),'search-empty'));return}
+ searchMatches.forEach((node,idx)=>{
+   const row=element('button',null,'search-row'+(idx===0?' active':''));row.type='button';
+   const main=element('div',null,'search-row-main');
+   const dot=element('span',null,'search-row-dot');dot.style.setProperty('--tone',node.color);
+   const txt=element('div',null,'search-row-text');
+   const name=node.service?serviceName(node.service):node.repo?labelFor(node.repo):t('core');
+   const sub=node.service?(node.service.subtitleKey?t(node.service.subtitleKey):t('inDevelopment')):node.repo?[node.repo.language||'GitHub',...platformsFor(node.repo)].join(' · '):t('developer');
+   txt.append(element('strong',name),element('small',sub));
+   main.append(dot,txt);
+   row.append(main,element('span','#'+nodeSlug(node),'search-row-hash'));
+   row.addEventListener('click',()=>{closeSearch();flyToNode(node);select(node)});
+   searchResults.append(row);
+ });
+}
+function openSearch(){
+ if(!searchModal)return;
+ dismissOnboardingHint();
+ if(!panel.hidden)close();
+ searchModal.hidden=false;searchInput.value='';renderSearch('');
+ setTimeout(()=>searchInput.focus(),20);
+}
+function closeSearch(){if(searchModal)searchModal.hidden=true}
+$('search-btn')?.addEventListener('click',openSearch);
+searchModal?.addEventListener('click',e=>{if(e.target===searchModal)closeSearch()});
+searchInput?.addEventListener('input',e=>renderSearch(e.target.value));
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchModal.hidden?openSearch():closeSearch();return}
+ if(e.key==='/'&&searchModal.hidden&&panel.hidden&&!(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))){e.preventDefault();openSearch();return}
+ if(!searchModal.hidden){
+   if(e.key==='Escape'){e.preventDefault();closeSearch()}
+   else if(e.key==='ArrowDown'&&searchMatches.length){e.preventDefault();searchActiveIdx=(searchActiveIdx+1)%searchMatches.length;[...searchResults.children].forEach((r,i)=>r.classList.toggle('active',i===searchActiveIdx))}
+   else if(e.key==='ArrowUp'&&searchMatches.length){e.preventDefault();searchActiveIdx=(searchActiveIdx-1+searchMatches.length)%searchMatches.length;[...searchResults.children].forEach((r,i)=>r.classList.toggle('active',i===searchActiveIdx))}
+   else if(e.key==='Enter'&&searchMatches.length){e.preventDefault();const target=searchMatches[searchActiveIdx];closeSearch();if(target){flyToNode(target);select(target)}}
+ }
+});
+
+// Открытие карточки по прямой ссылке (#hash).
+function openFromHash(){
+ const raw=decodeURIComponent(location.hash.replace(/^#/,'')).trim().toLowerCase();
+ if(!raw)return;
+ const match=primary.find(n=>nodeSlug(n).toLowerCase()===raw||(n.repo&&labelFor(n.repo).toLowerCase()===raw));
+ if(match){flyToNode(match);select(match)}
+}
+window.addEventListener('hashchange',openFromHash);
+
+updateLabels();queueResize();playAmbient();window.NeuralCatalog.start(replaceRepos);initOnboardingHint();setTimeout(openFromHash,180);

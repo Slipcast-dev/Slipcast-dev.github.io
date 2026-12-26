@@ -29,6 +29,7 @@ class QuantumReactor {
     this.lastFrame=null;
     this.ready=false;
     this.fast=false;
+    this.audioLevel=0;
     // Фрактальная нейросфера (сфера Фибоначчи внутри центрального ядра).
     this.coreNodes=Array.from({length:22},(_,i)=>{
       const y=1-(i/21)*2,r=Math.sqrt(1-y*y),a=i*2.399963;
@@ -108,6 +109,8 @@ class QuantumReactor {
   }
 
   pause() {this.lastTick=null;}
+
+  setAudioLevel(level) {this.audioLevel=Math.max(0,Math.min(1,level||0));}
 
   advance(now) {
     const delta=this.lastTick===null?0:now-this.lastTick;
@@ -192,24 +195,27 @@ class QuantumReactor {
   }
 
   drawNeuralCore(pulse) {
-    const ctx=this.ctx,t=this.time;
+    const ctx=this.ctx,t=this.time,bass=this.audioLevel;
     const spin=t*.45,cs=Math.cos(spin),sn=Math.sin(spin);
+    const scale=1+bass*.2;
     const {cy,sy,cp,sp}=this.orientation;
     const pts=this.coreNodes.map((n,i)=>{
-      const rx=n.x*cs-n.z*sn,rz=n.x*sn+n.z*cs;
+      const nx=n.x*scale,ny=n.y*scale,nz=n.z*scale;
+      const rx=nx*cs-nz*sn,rz=nx*sn+nz*cs;
       const bx=rx*cy+rz*sy,bz=-rx*sy+rz*cy;
-      const by=n.y*cp-bz*sp,z=n.y*sp+bz*cp;
+      const by=ny*cp-bz*sp,z=ny*sp+bz*cp;
       const p=330/(330-z);
       return {x:110+bx*p,y:110+by*p,z,i};
     });
     if(!this.fast) {
-      ctx.lineWidth=.85;
+      ctx.lineWidth=.85+bass*.45;
+      const limit=680*scale;
       for(let i=0;i<pts.length;i++) {
         for(let j=i+1;j<pts.length;j++) {
           const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
-          if(dx*dx+dy*dy<680) {
+          if(dx*dx+dy*dy<limit) {
             const depth=(pts[i].z+pts[j].z+64)/128;
-            ctx.strokeStyle=`rgba(116,242,255,${(.1+depth*.34).toFixed(2)})`;
+            ctx.strokeStyle=`rgba(116,242,255,${Math.min(.9,.1+depth*.34+bass*.24).toFixed(2)})`;
             ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
           }
         }
@@ -221,8 +227,8 @@ class QuantumReactor {
       const front=(p.z+32)/64;
       const isHot=p.i===active||p.i===(active+7)%pts.length;
       ctx.beginPath();
-      ctx.arc(p.x,p.y,isHot?2.9*pulse:1.1+front*1.1,0,Math.PI*2);
-      ctx.fillStyle=isHot?'#ffffff':`rgba(145,246,255,${(.35+front*.65).toFixed(2)})`;
+      ctx.arc(p.x,p.y,isHot?(2.9+bass*1.2)*pulse:1.1+front*1.1+bass*.55,0,Math.PI*2);
+      ctx.fillStyle=isHot?'#ffffff':`rgba(145,246,255,${Math.min(1,.35+front*.65+bass*.18).toFixed(2)})`;
       ctx.fill();
     }
   }
@@ -236,8 +242,8 @@ class QuantumReactor {
     ctx.save();ctx.clip(this.innerClip);
     for(let i=0;i<this.rings.length;i++)this.prepareRing(this.rings[i],i,stride);
     this.drawRingHalf(false,stride);
-    const pulse=.87+.13*Math.sin(this.time*1.45);
-    ctx.globalAlpha=pulse;ctx.drawImage(this.pulseGlow,78,78);ctx.globalAlpha=1;
+    const pulse=.87+.13*Math.sin(this.time*1.45)+this.audioLevel*.22;
+    ctx.globalAlpha=Math.min(1,pulse);const gs=64+this.audioLevel*26;ctx.drawImage(this.pulseGlow,110-gs/2,110-gs/2,gs,gs);ctx.globalAlpha=1;
     this.drawNeuralCore(pulse);
     this.drawRingHalf(true,stride);
     ctx.restore();
