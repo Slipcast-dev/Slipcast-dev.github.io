@@ -246,6 +246,13 @@ class QuantumReactor {
     // Для компактной сферы 32 сегмента дают плавный контур на обеих платформах.
     const ctx=this.ctx,stride=this.fast?4:2;
     ctx.clearRect(0,0,220,220);
+    const bass=this.audioLevel;
+    if(bass>.04) {
+      const aura=ctx.createRadialGradient(110,110,70,110,110,84+bass*24);
+      aura.addColorStop(0,`rgba(240,248,255,${(bass*.42).toFixed(2)})`);
+      aura.addColorStop(1,'rgba(240,248,255,0)');
+      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(110,110,108,0,Math.PI*2);ctx.fill();
+    }
     ctx.drawImage(this.sphere,30,30);
     // Все кольца и контактные импульсы остаются внутри сферы при любом ракурсе.
     ctx.save();ctx.clip(this.innerClip);

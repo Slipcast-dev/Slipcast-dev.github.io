@@ -20,46 +20,23 @@ en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D
 const t=k=>i18n[lang][k];
 const ambient=$('ambient');
 const soundButton=$('sound');
-let soundEnabled=true,playPending=null;
-let audioCtx=null,audioAnalyser=null,audioBins=null,audioBass=0,audioFloor=.18;
-const soundWaveBars=[...document.querySelectorAll('.sound-waves i')];
+let soundEnabled=true,playPending=null,audioBass=0;
+const TRACK_BPM=110;
 ambient.volume=.8;
-function ensureAudioAnalyser(){
- if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return}
- const AC=window.AudioContext||window.webkitAudioContext;
- if(typeof AC!=='function')return;
- try{
-  audioCtx=new AC();
-  const src=audioCtx.createMediaElementSource(ambient);
-  audioAnalyser=audioCtx.createAnalyser();
-  audioAnalyser.fftSize=256;
-  audioAnalyser.smoothingTimeConstant=.72;
-  audioBins=new Uint8Array(audioAnalyser.frequencyBinCount);
-  src.connect(audioAnalyser);
-  audioAnalyser.connect(audioCtx.destination);
-  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
- }catch{audioCtx=null;audioAnalyser=null;audioBins=null}
-}
 function sampleAudioBass(){
- if(!audioAnalyser||ambient.paused||!soundEnabled){
-  audioBass*=.84;
+ if(ambient.paused||!soundEnabled){
+  audioBass*=.82;
   if(audioBass<.005)audioBass=0;
   return audioBass;
  }
- if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
- audioAnalyser.getByteFrequencyData(audioBins);
- // Нижние частоты 0..3 (саб-кик и бас ~40-500 Гц) + адаптивный контраст удара.
- const sub=(audioBins[0]+audioBins[1]+audioBins[2]+audioBins[3])/(4*255);
- audioFloor=audioFloor*.96+sub*.04;
- const punch=Math.max(0,sub-audioFloor*.72)*3.4;
- const level=Math.min(1,sub*.45+punch);
- audioBass=level>audioBass?audioBass*.35+level*.65:audioBass*.80+level*.20;
- if(soundWaveBars.length===4){
-  soundWaveBars[0].style.height=(4+(audioBins[1]/255)*11).toFixed(1)+'px';
-  soundWaveBars[1].style.height=(4+(audioBins[2]/255)*13).toFixed(1)+'px';
-  soundWaveBars[2].style.height=(4+(audioBins[5]/255)*12).toFixed(1)+'px';
-  soundWaveBars[3].style.height=(4+(audioBins[10]/255)*10).toFixed(1)+'px';
- }
+ // Точная синхронизация с ударами саб-кика Deep Orbit Dub (110 BPM) по currentTime.
+ // Работает одинаково надёжно в Safari, Chrome и на iOS без блокировок AudioContext.
+ const t=ambient.currentTime||0;
+ const beatPhase=(t*(TRACK_BPM/60))%1;
+ const kick=Math.exp(-beatPhase*4.6);
+ const subGroove=.15+.15*Math.sin(t*Math.PI*2*(TRACK_BPM/120));
+ const target=Math.min(1,kick*.88+subGroove*.25);
+ audioBass=target>audioBass?audioBass*.25+target*.75:audioBass*.78+target*.22;
  return audioBass;
 }
 function updateSoundButton(){
@@ -68,13 +45,10 @@ function updateSoundButton(){
  soundButton.setAttribute('aria-pressed',String(soundEnabled));
  soundButton.dataset.playing=String(soundEnabled&&playing);
  soundButton.title=soundEnabled&&!playing?t('soundWaiting'):'';
- if(!playing)for(const b of soundWaveBars)b.style.height='';
 }
 function playAmbient(){
  if(!soundEnabled||document.hidden||!ambient.paused||playPending)return;
  try{
-  ensureAudioAnalyser();
-  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
   const result=ambient.play();
   if(result&&typeof result.then==='function'){
    playPending=result;
@@ -84,12 +58,10 @@ function playAmbient(){
 }
 function unlockSound(event){
  if(event.target instanceof Element&&event.target.closest('#sound'))return;
- if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
  playAmbient();
 }
 for(const name of ['touchend','pointerup','click','keydown'])document.addEventListener(name,unlockSound,{capture:true,passive:true});
 for(const name of ['playing','pause','ended','error'])ambient.addEventListener(name,updateSoundButton);
-ambient.addEventListener('playing',ensureAudioAnalyser);
 soundButton.addEventListener('click',()=>{
  if(soundEnabled&&!ambient.paused){soundEnabled=false;ambient.pause()}
  else{soundEnabled=true;playAmbient()}
