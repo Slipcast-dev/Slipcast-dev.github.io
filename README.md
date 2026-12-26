@@ -1,77 +1,42 @@
-# Slipcast-Dev — Personal Terminal
+# Нейронная сеть разработчика / Developer Neural Network
 
-[Открыть сайт / Open website](https://slipcast-dev.github.io/) · [Публикация / Deployment](https://github.com/Slipcast-dev/Slipcast-dev.github.io/actions/workflows/deploy.yml)
+**Сайт / Live:** https://slipcast-dev.github.io/
 
-Личный сайт в стиле терминала: чёрный фон, зелёные акценты, русский и английский интерфейс. Четыре статические страницы без сторонних библиотек и без запросов к GitHub API из браузера посетителя.
-
-Personal website with a terminal interface, black background and green accents. Russian and English UI, four static pages, no third-party runtime libraries. Public GitHub data is refreshed by GitHub Actions; visitors only download static files.
-
-## Страницы
-
-- `index.html` — первое приветствие, затем второе, появление навигации и цикл команд macOS, Linux, Git и GitHub CLI. Команды только отображаются. При возврате в той же вкладке вступление пропускается.
-- `developer.html` — аватар, биография и кнопка открытия чата Telegram `@slipcast666` в установленном приложении.
-- `projects.html` — «Журнал разработок» / Development Log: публичные репозитории, названия, описания и последние опубликованные версии, включая prerelease.
-- `websites.html` — две фиксированные карточки: [Grizzly](https://slipcast-dev.github.io/grizzly-website/) и [Koto](https://slipcast-dev.github.io/koto-website/), с изолированными живыми превью.
-
-Язык выбирается по предпочтениям браузера. RU / EN в правом верхнем углу сохраняет ручной выбор. Названия, описания и версии GitHub показываются в оригинале репозитория. `prefers-reduced-motion` отключает печать и мигание.
-
-## Запуск и проверки
-
-Нужен Node.js 24 или новее. Устанавливать npm-пакеты не требуется: зависимостей нет.
+Персональный статический сайт Slipcast-dev. Откройте `index.html` через статический HTTP-сервер:
 
 ```sh
-npm run dev       # http://127.0.0.1:4321, исходники site/
-npm run validate  # сборка dist/ и тесты
-node scripts/serve.mjs dist  # предпросмотр собранного сайта на том же порту
+python3 -m http.server 8766
 ```
 
-Исходники также можно открыть как локальные HTML-файлы. Проекты отображаются из встроенного снимка; для превью внешних сайтов нужен интернет.
+Язык интерфейса определяется по настройкам браузера при первом посещении. Переключатель сохраняет выбранный язык. Публичные репозитории автоматически синхронизируются через GitHub API и образуют интерактивные узлы трёхмерной нейронной сети вокруг ядра разработчика. Последний успешно загруженный каталог и локальный резерв позволяют открыть проекты при сбое API. GitHub Actions обновляет резерв при публикации и каждые 15 минут. Каталог содержит даты обновления и последней отправки изменений, а также последний стабильный релиз (если он опубликован).
 
-## Автоматическое обновление и публикация
+## Новые публичные репозитории / New public repositories
 
-`.github/workflows/deploy.yml` запускается при push в `main`, вручную и каждый час в **:17 UTC**. GitHub может задерживать запуск по расписанию. Pull request выполняет сборку и тесты, но не публикует сайт и не запускает синхронизацию с токеном.
-
-Порядок публикации:
-
-1. Сборка копирует `site/` в `dist/`, добавляет CSP с хешами встроенных скриптов и `.nojekyll`.
-2. `scripts/sync-projects.mjs dist` получает публичные репозитории владельца `Slipcast-dev`, проверяет их публичность, исключает сайты и получает релизы с пагинацией.
-3. Обновлённые `projects.json` и `projects-data.js` включаются только в артефакт сборки. Тесты должны пройти до deploy.
-4. GitHub Pages публикует артефакт на `https://slipcast-dev.github.io/`. Автоматических коммитов и прав записи исходников у workflow нет.
-
-При ошибке синхронизации публикация прекращается: уже опубликованный сайт остаётся доступным. Первые карточки загружаются синхронно из `projects-data.js`. Открытая страница дополнительно проверяет локальный `projects.json` не чаще раза в 15 минут. Посетители не расходуют лимит GitHub API; ошибка сети не очищает карточки. Новые проекты появляются после следующей успешной публикации, а не мгновенно.
-
-Сайты исключаются по отдельным словам `website`, `web-site`, `site`, `landing`, `landing-page` в имени, суффиксу `.github.io` или topics `website`, `web-site`, `landing-page`, `github-pages`. Для сайта с произвольным названием задайте topic `website`. Поле `homepage` не исключает приложение из списка. Если релизов нет, показывается «Без релиза» / No release.
-
-Для ручного обновления снимка в исходниках:
-
-```sh
-npm run sync:projects
-npm run validate
-```
-
-Скрипт использует необязательную переменную окружения `GITHUB_TOKEN`. Локальный запуск без неё работает в рамках анонимных лимитов. В Actions применяется автоматически выданный `github.token` с чтением содержимого. Токен никогда не записывается в файлы сайта. `.env` автоматически не читается; секреты в репозиторий не добавляются.
-
-## Редактирование
+Публичные проекты появляются автоматически. Заполните поле **Description** на русском или английском. При очередной публикации (каждые 15 минут) GitHub Actions переводит недостающий текст локальной моделью Argos Translate. Можно также сразу указать оба проверенных варианта:
 
 ```text
-site/
-  index.html, developer.html, projects.html, websites.html
-  i18n.js                  # RU/EN, биография, подписи, переключение языка
-  projects-data.js          # начальный публичный снимок для локального просмотра
-  projects.json            # тот же снимок в JSON
-  assets/avatar.jpg        # аватар владельца
-  favicon.svg, robots.txt, sitemap.xml, 404.html
-scripts/
-  build.mjs                # статическая сборка и CSP
-  sync-projects.mjs         # GitHub API на сервере, только публичные данные
-  serve.mjs                # локальный сервер на 127.0.0.1
- tests/                    # проверки интерфейса, данных, ссылок и публикации
+RU: Утилита автоматизации задач для macOS. | EN: A task automation utility for macOS.
 ```
 
-Для обновления биографии редактируйте RU и EN в `site/i18n.js`. Карточки сайтов заданы в `site/websites.html`, их описания — в словаре. Превью напрямую встраивают главные страницы в sandbox; они требуют доступности сайтов и разрешения на встраивание. Фото хранится локально, оригинальная копия с рабочего стола не нужна для публикации.
+Сборка ищет иконку приложения среди публичных файлов проекта (например, AppIcon, logo, favicon) и преобразует её в компактный PNG. При отсутствии подходящего растрового изображения используется универсальная иконка. Ядро, связь и карточка получают общий уникальный цвет, воспроизводимо выбранный по ID репозитория. Оригинальная иконка вращается в ядре и рядом с названием карточки.
 
-## Настройки GitHub
+Public repositories appear automatically. Provide a Russian or English GitHub **Description**; GitHub Actions fills in the missing translation locally on its next scheduled deployment. Explicit bilingual descriptions take priority. The build also discovers public app icons and produces compact PNGs; a generic icon is used when no suitable image exists. New nodes receive unique, stable colors shared by the connection and card.
 
-GitHub Pages должен использовать источник **GitHub Actions**. Окружение `github-pages` разрешает публикацию из `main`. Для самостоятельного переноса репозитория включите эти настройки в Settings → Pages и Settings → Environments. Прямые Actions закреплены на commit SHA, Dependabot еженедельно предлагает их обновления.
+### Создание через CLI / CLI creation
 
-Устаревший сайт Astro, старые зависимости, иллюстрации и отчёты удалены из текущей версии. Их можно восстановить из истории Git. Политика безопасности: [SECURITY.md](SECURITY.md). Изменения: [CHANGELOG.md](CHANGELOG.md).
+GitHub предоставляет единое поле Description, поэтому оба текста вместе с метками должны помещаться в его лимит 350 символов. Для создания проекта с заполненными переводами используйте следующий помощник (требуются Node.js и авторизованный GitHub CLI):
+
+```sh
+gh auth login
+node scripts/create-public-repo.mjs
+```
+
+Помощник запрашивает имя и оба текста, проверяет длину, показывает итоговое описание и спрашивает подтверждение публикации. Для предварительной проверки без создания репозитория добавьте `--dry-run`. При изменении исходного Description перевод автоматически обновляется.
+
+The helper prompts for both descriptions, validates the combined 350-character limit, and asks for confirmation before creating a public repository in the Slipcast-dev account. Run with `--dry-run` to review without creating anything.
+
+## Управление / Controls
+
+Перетаскивайте сцену для вращения, масштабируйте колёсиком или двумя пальцами. Двойное касание пустого места возвращает начальный вид. На мобильном экране доступен список проектов. Музыка включена по умолчанию и запускается при первом взаимодействии, если браузер блокирует автовоспроизведение.
+
+Drag to rotate, scroll or pinch to zoom, and double-click or double-tap empty space to reset the view. The mobile project list provides direct access to every card. Ambient audio starts on the first interaction if autoplay is restricted.

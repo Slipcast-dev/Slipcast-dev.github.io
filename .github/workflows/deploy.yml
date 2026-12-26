@@ -1,4 +1,4 @@
-name: Deploy website
+name: Deploy Developer Neural Network
 
 on:
   push:
@@ -7,8 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Каждый час в :17 UTC. GitHub может задерживать запланированные запуски.
-    - cron: '17 * * * *'
+    - cron: '8,23,38,53 * * * *'
 
 permissions:
   contents: read
@@ -20,21 +19,111 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version-file: .nvmrc
-      - run: npm run build
-      - name: Refresh public projects
-        if: github.event_name != 'pull_request'
-        run: node scripts/sync-projects.mjs dist
+      - name: Validate and package static site
+        run: |
+          node --check app.js
+          node --check reactor-core.js
+          node --check neural-catalog.js
+          node --check repo-descriptions.js
+          node --check repo-catalog.js
+          mkdir dist
+          cp index.html style.css app.js reactor-core.js neural-catalog.js repo-descriptions.js repo-catalog.js repo-catalog.json robots.txt sitemap.xml dist/
+          node -e 'const fs=require("node:fs");const vm=require("node:vm");const assert=require("node:assert/strict");const sandbox={window:{}};vm.runInNewContext(fs.readFileSync("repo-catalog.js","utf8"),sandbox);assert.equal(JSON.stringify(sandbox.window.NEURAL_REPOSITORY_CATALOG),JSON.stringify(JSON.parse(fs.readFileSync("repo-catalog.json","utf8"))))'
+          cp -R assets dist/assets
+          test -s dist/index.html
+          test -s dist/assets/favicon.svg
+          test -s dist/assets/favicon.png
+          test -s dist/assets/apple-touch-icon.png
+          test -s dist/assets/neural-social.png
+          test -s dist/assets/neural-ambient.m4a
+          test -s dist/assets/google-mark.svg
+          test -s dist/assets/claude-mark.svg
+          test -s dist/assets/openai-mark.svg
+          test -s dist/assets/repo-k530.png
+          test -s dist/assets/repo-koto.png
+          test -s dist/assets/repo-grizzly.png
+          test -s dist/assets/repo-dragonmacros.png
+          test -s dist/assets/repo-vibewave.png
+          test -s dist/assets/repo-mindnotes.png
+          test -s dist/assets/repo-hydra.png
+          test -s dist/assets/repo-vetpassport.png
+          test -s dist/assets/repo-mytorrent.png
+          test -s dist/assets/repo-generic.svg
+          node --check scripts/enrich-project-icons.mjs
+          node --check scripts/prepare-project-enrichment.mjs
+          node --check scripts/generate-seo.mjs
+          node scripts/generate-seo.mjs dist/index.html dist/repo-catalog.json dist/sitemap.xml
+          test -s dist/robots.txt
+          test -s dist/sitemap.xml
+          python3 -m py_compile scripts/enrich-project-descriptions.py scripts/convert-project-icon.py
+          # Старые ссылки на предпросмотр ведут на единственный действующий сайт.
+          mkdir -p dist/neural-preview
+          printf '%s' '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="/"></head><body><a href="/">Developer Neural Network</a></body></html>' > dist/neural-preview/index.html
+      - name: Refresh public repository catalog
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: npm test
+        run: |
+          if ! node scripts/refresh-repo-catalog.mjs dist/repo-catalog.js; then
+            echo 'GitHub API unavailable. Using the checked-in catalog.'
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then exit 1; fi
+            cp repo-catalog.js repo-catalog.json dist/
+          fi
+      - name: Set up compatible Python runtime
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Prepare project enrichment
+        id: project-enrichment
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          previous="$RUNNER_TEMP/previous-repo-catalog.json"
+          if ! curl --fail --silent --show-error --max-time 15 https://slipcast-dev.github.io/repo-catalog.json -o "$previous"; then
+            cp repo-catalog.json "$previous"
+          fi
+          node scripts/prepare-project-enrichment.mjs seed dist/repo-catalog.json
+          needed=$(python3 scripts/enrich-project-descriptions.py dist/repo-catalog.json "$previous" --needs-translation)
+          echo "translate=$needed" >> "$GITHUB_OUTPUT"
+      - name: Restore local translation models
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (steps.project-enrichment.outputs.translate == 'yes' || github.event_name == 'push')
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.local/share/argos-translate
+            ~/.cache/argos-translate
+          key: argos-translate-linux-en-ru-1.9
+      - name: Install project enrichment tools
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/neural-enrich"
+          "$RUNNER_TEMP/neural-enrich/bin/pip" install --disable-pip-version-check Pillow==12.1.1
+          if [ "${{ steps.project-enrichment.outputs.translate }}" = yes ] || [ "$GITHUB_EVENT_NAME" = push ]; then
+            "$RUNNER_TEMP/neural-enrich/bin/pip" install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
+            "$RUNNER_TEMP/neural-enrich/bin/pip" install --disable-pip-version-check argostranslate==1.11.0
+          fi
+        continue-on-error: true
+      - name: Verify local translation model
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: "$RUNNER_TEMP/neural-enrich/bin/python scripts/enrich-project-descriptions.py --smoke-test"
+        continue-on-error: true
+      - name: Enrich repository descriptions and icons
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          previous="$RUNNER_TEMP/previous-repo-catalog.json"
+          translator="$RUNNER_TEMP/neural-enrich/bin/python"
+          if [ ! -x "$translator" ]; then translator=python3; fi
+          "$translator" scripts/enrich-project-descriptions.py dist/repo-catalog.json "$previous"
+          PYTHON="$translator" node scripts/enrich-project-icons.mjs dist/repo-catalog.json "$previous"
+          node scripts/prepare-project-enrichment.mjs finalize dist/repo-catalog.json
+          node scripts/generate-seo.mjs dist/index.html dist/repo-catalog.json dist/sitemap.xml
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -53,5 +142,5 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment
