@@ -159,7 +159,8 @@
 .panel.actions-panel{top:50%;bottom:auto;max-height:calc(100% - 140px);transform:translateY(-50%);animation:panel-center-in .25s ease-out}
 .panel.actions-panel .panel-dismiss{padding:12px 14px 4px}
 .panel.actions-panel .panel-scroll{padding:0 24px 22px}
-.service-compact-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin:2px 0 20px}
+.service-compact-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin:2px 0 12px}
+.panel .service-compact-desc{margin:0 0 20px;text-align:center;font-size:13px;line-height:1.55;color:#a8c5ce}
 .panel .service-compact-head h2{margin:0;font-size:24px}
 .service-compact-logo{width:58px;height:58px;padding:11px;box-sizing:border-box;border-radius:50%;object-fit:contain;border:1px solid color-mix(in srgb,var(--panel-tone) 60%,#14222e);background:radial-gradient(circle at 35% 28%,#1b2b36,#070d15 74%);box-shadow:0 0 24px color-mix(in srgb,var(--panel-tone) 24%,transparent);animation:service-logo-turn 12s linear infinite;pointer-events:none}
 .service-action-list{display:flex;flex-direction:column;gap:10px}
