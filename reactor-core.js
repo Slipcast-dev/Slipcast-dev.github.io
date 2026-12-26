@@ -22,8 +22,8 @@ class QuantumReactor {
     this.rim=this.makeRim();
     this.innerClip=new Path2D();
     this.innerClip.arc(110,110,75,0,Math.PI*2);
-    this.pulseGlow=this.makeHalo(64,'127,244,255',.72);
-    this.contactGlow=this.makeHalo(22,'182,254,255',.72);
+    this.pulseGlow=this.makeHalo(64,'242,248,255',.52);
+    this.contactGlow=this.makeHalo(22,'255,255,255',.82);
     this.time=0;
     this.lastTick=null;
     this.lastFrame=null;
@@ -56,10 +56,10 @@ class QuantumReactor {
   makeSphere() {
     const canvas=this.sprite(160),ctx=canvas.getContext('2d'),c=80,r=76;
     const body=ctx.createRadialGradient(c-23,c-28,2,c,c,r);
-    body.addColorStop(0,'rgba(36,127,169,.75)');
-    body.addColorStop(.39,'rgba(17,62,105,.84)');
-    body.addColorStop(.8,'rgba(6,26,55,.94)');
-    body.addColorStop(1,'rgba(17,58,88,.98)');
+    body.addColorStop(0,'rgba(216,228,240,.34)');
+    body.addColorStop(.38,'rgba(72,88,108,.68)');
+    body.addColorStop(.78,'rgba(16,24,36,.92)');
+    body.addColorStop(1,'rgba(164,186,208,.52)');
     ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fillStyle=body;ctx.fill();
     return canvas;
   }
@@ -68,17 +68,17 @@ class QuantumReactor {
   makeRim() {
     const canvas=this.sprite(160),ctx=canvas.getContext('2d'),c=80,r=76;
     const edge=ctx.createRadialGradient(c,c,r*.71,c,c,r);
-    edge.addColorStop(0,'rgba(26,173,222,0)');
-    edge.addColorStop(.65,'rgba(45,190,234,.09)');
-    edge.addColorStop(.88,'rgba(111,240,255,.26)');
-    edge.addColorStop(1,'rgba(82,217,255,.12)');
+    edge.addColorStop(0,'rgba(235,244,255,0)');
+    edge.addColorStop(.65,'rgba(235,244,255,.10)');
+    edge.addColorStop(.88,'rgba(248,252,255,.32)');
+    edge.addColorStop(1,'rgba(225,238,255,.16)');
     ctx.fillStyle=edge;ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(109,230,250,.88)';ctx.lineWidth=1.2;
+    ctx.strokeStyle='rgba(242,248,255,.92)';ctx.lineWidth=1.3;
     ctx.beginPath();ctx.arc(c,c,r-.7,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle='rgba(78,172,226,.25)';ctx.lineWidth=.75;
+    ctx.strokeStyle='rgba(210,226,242,.30)';ctx.lineWidth=.75;
     ctx.beginPath();ctx.arc(c,c,r-4,0,Math.PI*2);ctx.stroke();
     ctx.lineCap='round';
-    for(const [start,end,width,color] of [[-2.86,-1.02,2.2,'#d7ffff'],[-.83,-.20,.85,'#9deeffb0'],[.42,1.24,1.3,'#49c5ee99'],[1.52,2.08,.6,'#aebdff88']]) {
+    for(const [start,end,width,color] of [[-2.86,-1.02,2.3,'#ffffff'],[-.83,-.20,.9,'#eaf3ffbf'],[.42,1.24,1.3,'#d4e4f4aa'],[1.52,2.08,.65,'#c8d8eb88']]) {
       ctx.beginPath();ctx.arc(c,c,r-1.2,start,end);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
     }
     return canvas;
@@ -137,7 +137,7 @@ class QuantumReactor {
   }
 
   projectPoint(ring,c,s,target,offset) {
-    const axis=ring.world,r=ring.radius;
+    const axis=ring.world,r=ring.radius*(1+this.audioLevel*.085);
     const x=r*(c*axis[0]+s*axis[3]),y=r*(c*axis[1]+s*axis[4]),z=r*(c*axis[2]+s*axis[5]);
     const perspective=330/(330-z);
     target[offset]=110+x*perspective;target[offset+1]=110+y*perspective;target[offset+2]=z;
@@ -181,23 +181,32 @@ class QuantumReactor {
         if((i+r*4)%16<4)this.appendSegment(contacts,p,a,b,front);
       }
     }
+    const b=this.audioLevel;
     ctx.lineCap='round';ctx.lineJoin='round';
-    if(!this.fast){ctx.lineWidth=5;ctx.strokeStyle=front?'#19a5e33d':'#0b62b22e';ctx.stroke(body);}
-    ctx.lineWidth=2.1;ctx.strokeStyle=front?'#54bde6ac':'#449bc067';ctx.stroke(body);
-    ctx.lineWidth=.8;ctx.strokeStyle=front?'#b6faff':'#73c9e2af';ctx.stroke(body);
-    ctx.lineWidth=2.35;ctx.strokeStyle=front?'#d8ffffd9':'#92cde9a4';ctx.stroke(contacts);
+    if(!this.fast){ctx.lineWidth=4.6+b*3.2;ctx.strokeStyle=front?`rgba(240,248,255,${(.16+b*.24).toFixed(2)})`:'rgba(180,202,224,.12)';ctx.stroke(body);}
+    ctx.lineWidth=2.0+b*.8;ctx.strokeStyle=front?'rgba(232,242,252,.78)':'rgba(170,192,214,.38)';ctx.stroke(body);
+    ctx.lineWidth=.85+b*.35;ctx.strokeStyle=front?'#ffffff':'rgba(218,232,246,.65)';ctx.stroke(body);
+    ctx.lineWidth=2.4+b*.6;ctx.strokeStyle=front?'rgba(255,255,255,.94)':'rgba(210,226,242,.58)';ctx.stroke(contacts);
     for(const ring of this.rings) {
       const [x,y,z]=ring.pulse;
       if((z>=0)!==front)continue;
       if(!this.fast)ctx.drawImage(this.contactGlow,x-11,y-11);
-      ctx.beginPath();ctx.arc(x,y,front?2.15:1.7,0,Math.PI*2);ctx.fillStyle=front?'#e6ffff':'#95e9f6';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,(front?2.25:1.7)+b*.9,0,Math.PI*2);ctx.fillStyle=front?'#ffffff':'#d6e6f5';ctx.fill();
     }
   }
 
   drawNeuralCore(pulse) {
     const ctx=this.ctx,t=this.time,bass=this.audioLevel;
-    const spin=t*.45,cs=Math.cos(spin),sn=Math.sin(spin);
-    const scale=1+bass*.2;
+    // Видимая звуковая ударная волна внутри сферы в такт басу.
+    if(bass>.06&&!this.fast) {
+      ctx.beginPath();
+      ctx.arc(110,110,28+bass*42,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(255,255,255,${(bass*.48).toFixed(2)})`;
+      ctx.lineWidth=1+bass*2.2;
+      ctx.stroke();
+    }
+    const spin=t*(.45+bass*.35),cs=Math.cos(spin),sn=Math.sin(spin);
+    const scale=1+bass*.34;
     const {cy,sy,cp,sp}=this.orientation;
     const pts=this.coreNodes.map((n,i)=>{
       const nx=n.x*scale,ny=n.y*scale,nz=n.z*scale;
@@ -208,14 +217,14 @@ class QuantumReactor {
       return {x:110+bx*p,y:110+by*p,z,i};
     });
     if(!this.fast) {
-      ctx.lineWidth=.85+bass*.45;
-      const limit=680*scale;
+      ctx.lineWidth=.9+bass*.75;
+      const limit=720*scale;
       for(let i=0;i<pts.length;i++) {
         for(let j=i+1;j<pts.length;j++) {
           const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
           if(dx*dx+dy*dy<limit) {
             const depth=(pts[i].z+pts[j].z+64)/128;
-            ctx.strokeStyle=`rgba(116,242,255,${Math.min(.9,.1+depth*.34+bass*.24).toFixed(2)})`;
+            ctx.strokeStyle=`rgba(242,248,255,${Math.min(.95,.16+depth*.38+bass*.34).toFixed(2)})`;
             ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
           }
         }
@@ -227,8 +236,8 @@ class QuantumReactor {
       const front=(p.z+32)/64;
       const isHot=p.i===active||p.i===(active+7)%pts.length;
       ctx.beginPath();
-      ctx.arc(p.x,p.y,isHot?(2.9+bass*1.2)*pulse:1.1+front*1.1+bass*.55,0,Math.PI*2);
-      ctx.fillStyle=isHot?'#ffffff':`rgba(145,246,255,${Math.min(1,.35+front*.65+bass*.18).toFixed(2)})`;
+      ctx.arc(p.x,p.y,isHot?(3.0+bass*1.6)*Math.min(1.25,pulse):1.25+front*1.15+bass*.9,0,Math.PI*2);
+      ctx.fillStyle=isHot?'#ffffff':`rgba(240,247,255,${Math.min(1,.44+front*.56).toFixed(2)})`;
       ctx.fill();
     }
   }

@@ -21,38 +21,44 @@ const t=k=>i18n[lang][k];
 const ambient=$('ambient');
 const soundButton=$('sound');
 let soundEnabled=true,playPending=null;
-let audioCtx=null,audioAnalyser=null,audioBins=null,audioBass=0;
+let audioCtx=null,audioAnalyser=null,audioBins=null,audioBass=0,audioFloor=.18;
 const soundWaveBars=[...document.querySelectorAll('.sound-waves i')];
 ambient.volume=.8;
 function ensureAudioAnalyser(){
- if(audioCtx||typeof (window.AudioContext||window.webkitAudioContext)!=='function')return;
+ if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return}
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(typeof AC!=='function')return;
  try{
-  const AC=window.AudioContext||window.webkitAudioContext;
   audioCtx=new AC();
   const src=audioCtx.createMediaElementSource(ambient);
   audioAnalyser=audioCtx.createAnalyser();
-  audioAnalyser.fftSize=128;
-  audioAnalyser.smoothingTimeConstant=.78;
+  audioAnalyser.fftSize=256;
+  audioAnalyser.smoothingTimeConstant=.72;
   audioBins=new Uint8Array(audioAnalyser.frequencyBinCount);
   src.connect(audioAnalyser);
   audioAnalyser.connect(audioCtx.destination);
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
  }catch{audioCtx=null;audioAnalyser=null;audioBins=null}
 }
 function sampleAudioBass(){
  if(!audioAnalyser||ambient.paused||!soundEnabled){
-  audioBass*=.86;
+  audioBass*=.84;
   if(audioBass<.005)audioBass=0;
   return audioBass;
  }
+ if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
  audioAnalyser.getByteFrequencyData(audioBins);
- let sum=0;for(let i=0;i<6;i++)sum+=audioBins[i];
- const raw=Math.min(1,(sum/(6*255))*1.45);
- audioBass=raw>audioBass?audioBass*.45+raw*.55:audioBass*.84+raw*.16;
+ // Нижние частоты 0..3 (саб-кик и бас ~40-500 Гц) + адаптивный контраст удара.
+ const sub=(audioBins[0]+audioBins[1]+audioBins[2]+audioBins[3])/(4*255);
+ audioFloor=audioFloor*.96+sub*.04;
+ const punch=Math.max(0,sub-audioFloor*.72)*3.4;
+ const level=Math.min(1,sub*.45+punch);
+ audioBass=level>audioBass?audioBass*.35+level*.65:audioBass*.80+level*.20;
  if(soundWaveBars.length===4){
-  soundWaveBars[0].style.height=(4+(audioBins[1]/255)*10).toFixed(1)+'px';
-  soundWaveBars[1].style.height=(4+(audioBins[3]/255)*12).toFixed(1)+'px';
-  soundWaveBars[2].style.height=(4+(audioBins[6]/255)*11).toFixed(1)+'px';
-  soundWaveBars[3].style.height=(4+(audioBins[10]/255)*9).toFixed(1)+'px';
+  soundWaveBars[0].style.height=(4+(audioBins[1]/255)*11).toFixed(1)+'px';
+  soundWaveBars[1].style.height=(4+(audioBins[2]/255)*13).toFixed(1)+'px';
+  soundWaveBars[2].style.height=(4+(audioBins[5]/255)*12).toFixed(1)+'px';
+  soundWaveBars[3].style.height=(4+(audioBins[10]/255)*10).toFixed(1)+'px';
  }
  return audioBass;
 }
@@ -78,10 +84,12 @@ function playAmbient(){
 }
 function unlockSound(event){
  if(event.target instanceof Element&&event.target.closest('#sound'))return;
+ if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
  playAmbient();
 }
 for(const name of ['touchend','pointerup','click','keydown'])document.addEventListener(name,unlockSound,{capture:true,passive:true});
 for(const name of ['playing','pause','ended','error'])ambient.addEventListener(name,updateSoundButton);
+ambient.addEventListener('playing',ensureAudioAnalyser);
 soundButton.addEventListener('click',()=>{
  if(soundEnabled&&!ambient.paused){soundEnabled=false;ambient.pause()}
  else{soundEnabled=true;playAmbient()}
@@ -228,7 +236,7 @@ function setRepoIcon(node){
 }
 function makeNode(repo,index,service=null){
  const button=document.createElement('button');button.className='node'+(service?' service-node':repo?'':' core');button.type='button';
- const color=service?service.color:repo?repoColors.get(repo.id):'#66eff2';
+ const color=service?service.color:repo?repoColors.get(repo.id):'#edf5ff';
  if(service){button.dataset.service=service.id;button.append(nodeLogo(service.logo,'service-icon'))}
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
  const node={repo,service,index,color,button,label,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
