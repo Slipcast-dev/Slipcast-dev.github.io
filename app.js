@@ -129,10 +129,10 @@ function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 // Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
 // их карточки могут содержать собственные ссылки и данные.
 const serviceDefinitions=[
- {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.68,-.42,.05],wideBend:.36,mobile:[-.88,-1.52,-.06]},
- {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.68,-.42,.05],wideBend:-.78,mobile:[.88,-1.52,-.06]},
- {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.68,.44,.05],wideBend:-.48,mobile:[.86,1.44,.05]},
- {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.68,.28,.05],wideBend:.75,mobile:[-.86,1.44,.05]},
+ {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.62,-.28,.04],mobile:[-.88,-1.52,-.06]},
+ {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.62,-.22,.04],mobile:[.88,-1.52,-.06]},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.62,.22,.05],mobile:[.86,1.44,.05]},
+ {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.62,.28,.05],mobile:[-.86,1.44,.05]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 // Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
@@ -296,10 +296,11 @@ function layout(){
  decorations.length=0;links.length=0;routes.length=0;
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
-   const p=primary[i],slot=p.service?.bendSlot??p.index;
-   const routeBend=wide&&p.service?.wideBend!=null?p.service.wideBend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1));
-   routes.push({a:core,b:p,bend:routeBend,color:p.color});
-   const branches=p.service?2:repos.length>30?2:repos.length>17?4:7;
+   const p=primary[i];
+   if(p.service)continue;
+   const slot=p.index;
+   routes.push({a:core,b:p,bend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1)),color:p.color});
+   const branches=repos.length>30?2:repos.length>17?4:7;
    for(let j=0;j<branches;j++){
      const seed=p.index*100+j,angle=(j/branches)*Math.PI*2+random(seed+1)*.5,r=.09+random(seed+9)*.18;
      const d={x:p.x+Math.cos(angle)*r,y:p.y+Math.sin(angle)*r*(wide?.9:1.25),z:p.z+(random(seed+17)-.5)*.68,color:p.color,r:.6+random(seed+5)*1.4};
@@ -307,7 +308,8 @@ function layout(){
      if(j>0&&j%2===0)links.push({a:decorations[decorations.length-2],b:d,bend:.04,color:p.color});
    }
  }
- for(let i=0;i<primary.length-1;i++){const a=primary[i+1],b=primary[1+((i+3)%(primary.length-1))];links.push({a,b,bend:(i%2?-.14:.13),color:'#4b9cae'});}
+ const repoNodes=primary.filter(n=>n.repo);
+ for(let i=0;i<repoNodes.length;i++){const a=repoNodes[i],b=repoNodes[(i+3)%repoNodes.length];links.push({a,b,bend:(i%2?-.14:.13),color:'#4b9cae'});}
  // Внутренние нейронные узлы заполняют обе доли и образуют распределённую сеть.
  for(const side of [-1,1]){
    const lobe=[];
