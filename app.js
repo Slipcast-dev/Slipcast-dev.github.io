@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',bookmarks:'Закладки',section:'РАЗДЕЛ',storagePlatform:'Google Диск',storageButton:'Литература',storageFiles:'Файлы',chatgptSubtitle:'Агенты и скиллы',chatgptDescription:'Готовые агенты, скиллы и системные промпты для Codex и ChatGPT — настроены под разработку, аудит кода и автоматизацию задач.',downloadAgents:'Скачать агенты',downloadSkills:'Скачать скиллы',archive:'Архив',storageDescription:'Общая база знаний на Google Диске: техническая литература, заметки, сборки и рабочие материалы в открытом доступе.',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',bookmarks:'Закладки',bookmarksSubtitle:'Полезные сервисы и инструменты',section:'РАЗДЕЛ',storagePlatform:'Google Диск',storageButton:'Литература',storageFiles:'Файлы',chatgptSubtitle:'Агенты и скиллы',chatgptDescription:'Готовые агенты, скиллы и системные промпты для Codex и ChatGPT — настроены под разработку, аудит кода и автоматизацию задач.',downloadAgents:'Скачать агенты',downloadSkills:'Скачать скиллы',archive:'Архив',storageDescription:'Общая база знаний на Google Диске: техническая литература, заметки, сборки и рабочие материалы в открытом доступе.',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид',search:'Поиск',searchPlaceholder:'Поиск: Swift, macOS, iOS, скиллы, переводчик...',searchEmpty:'Ничего не найдено',shareLink:'Ссылка',linkCopied:'Скопировано ✓',onboardingHint:'Вращайте сеть · Нажмите на любой узел · ⌘K поиск'},
-en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',bookmarks:'Bookmarks',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',storageFiles:'Files',chatgptSubtitle:'Agents & skills',chatgptDescription:'Ready-to-use agents, skills, and system prompts for Codex and ChatGPT — tuned for development, code audits, and task automation.',downloadAgents:'Download agents',downloadSkills:'Download skills',archive:'Archive',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',bookmarks:'Bookmarks',bookmarksSubtitle:'Useful services & tools',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',storageFiles:'Files',chatgptSubtitle:'Agents & skills',chatgptDescription:'Ready-to-use agents, skills, and system prompts for Codex and ChatGPT — tuned for development, code audits, and task automation.',downloadAgents:'Download agents',downloadSkills:'Download skills',archive:'Archive',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -132,7 +132,7 @@ const serviceDefinitions=[
  {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.20,-.47,.05],mobile:[.75,-1.64,-.12]},
  {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[.40,-.80,.12],mobile:[-.73,-1.42,-.12]},
  {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[-.36,.76,.10],mobile:[.75,1.40,-.03]},
- {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[.98,.58,.12],mobile:[-.74,1.48,.05]},
+ {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[.98,.58,.12],mobile:[-.74,1.48,.05]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 // Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
@@ -595,15 +595,30 @@ function element(tag,text,cls){const e=document.createElement(tag);if(text!=null
 function link(text,url,secondary=false){const a=element('a',text,secondary?'out secondary':'out');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(element('span','↗'));return a}
 function renderPanel(node){
  $('panel').style.setProperty('--panel-tone',node.color);
- const servicePlaceholder=!!(node.service&&!node.service.url&&!node.service.actions);
+ const servicePlaceholder=!!(node.service&&!node.service.url&&!node.service.actions&&!node.service.bookmarks);
  const serviceCompact=!!(node.service&&node.service.url);
- const serviceActions=!!(node.service&&node.service.actions);
+ const serviceActions=!!(node.service&&(node.service.actions||node.service.bookmarks));
  $('panel').classList.toggle('service-panel',servicePlaceholder);
  $('panel').classList.toggle('storage-panel',serviceCompact);
  $('panel').classList.toggle('actions-panel',serviceActions);
  const content=$('content');content.replaceChildren();const repo=node.repo;
  if(node.service){
-   if(node.service.actions){
+   if(node.service.bookmarks){
+     const heading=element('div',null,'repo-card-heading bookmarks-heading');
+     heading.append(element('h2',serviceName(node.service)),nodeLogo(node.service.logo,'repo-card-icon'));
+     content.append(heading);
+     if(node.service.subtitleKey)content.append(element('div',t(node.service.subtitleKey),'subtitle'));
+     const list=element('div',null,'bookmarks-list');
+     for(const item of node.service.bookmarks){
+       const a=element('a',null,'bookmark-item');
+       a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+       const info=element('div',null,'bookmark-info');
+       info.append(element('strong',item.title),element('small',item.desc[lang]||item.desc.en));
+       a.append(info,element('span','↗','bookmark-arrow'));
+       list.append(a);
+     }
+     content.append(list);
+   }else if(node.service.actions){
      const head=element('div',null,'service-compact-head');
      head.append(nodeLogo(node.service.logo,'service-compact-logo'),element('h2',serviceName(node.service)));
      const list=element('div',null,'service-action-list');
@@ -926,7 +941,7 @@ function renderSearch(query){
    if(!q)return node!==core;
    const title=node.service?serviceName(node.service):node.repo?labelFor(node.repo)+' '+node.repo.name:t('core')+' '+t('author');
    const desc=node.service?(node.service.descriptionKey?t(node.service.descriptionKey):''):node.repo?(getRepoDescription(node.repo,lang)||''):t('developer');
-   const extra=node.repo?[node.repo.language||'',...(node.repo.topics||[]),...platformsFor(node.repo)].join(' '):(node.service?.subtitleKey?t(node.service.subtitleKey):'');
+   const extra=node.repo?[node.repo.language||'',...(node.repo.topics||[]),...platformsFor(node.repo)].join(' '):[node.service?.subtitleKey?t(node.service.subtitleKey):'',...(node.service?.bookmarks||[]).map(b=>b.title+' '+(b.desc[lang]||''))].join(' ');
    return (title+' '+desc+' '+extra).toLowerCase().includes(q);
  });
  searchActiveIdx=0;searchResults.replaceChildren();
