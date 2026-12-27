@@ -129,10 +129,10 @@ function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 // Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
 // их карточки могут содержать собственные ссылки и данные.
 const serviceDefinitions=[
- {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.64,.42,.04],wideBend:-.05,mobile:[-.94,1.56,.04]},
- {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.62,-.44,.04],wideBend:.36,mobile:[-.94,-1.62,-.04]},
- {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.30,.36,.04],wideBend:-.68,mobile:[.94,1.56,.04]},
- {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.30,-.44,.04],wideBend:.25,mobile:[.94,-1.62,-.04]},
+ {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg'},
+ {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg'},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg'},
+ {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg'},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 // Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
@@ -174,15 +174,13 @@ function repoLogo(repo){return projectStyle(repo)?.logo||(repo.icon?`${repo.icon
 function nodeLogo(src,cls){
  const logo=document.createElement('img');logo.className=cls;logo.src=src;logo.alt='';logo.draggable=false;logo.decoding='async';return logo;
 }
-const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73],[-1.08,.65]];
-const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39,-.10];
-const mobileAnchors=[[-.78,-.58],[.78,-.58],[-.92,-.02],[.92,-.02],[-.86,.50],[.86,.50],[0,-1.04],[0,.60],[0,1.12]];
+const RESERVED_SLOTS=9;
 // Известные репозитории всегда получают собственные координаты. Новые используют
 // только свободные позиции за пределами зарезервированных слотов.
 function repoSlot(repo,used){
  const fixed=projectStyle(repo)?.slot;
  if(fixed!==undefined){used.add(fixed);return fixed}
- let index=anchors.length;
+ let index=RESERVED_SLOTS;
  while(used.has(index))index++;
  used.add(index);return index;
 }
@@ -310,7 +308,7 @@ function layout(){
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
    const p=primary[i],slot=p.service?.bendSlot??p.index;
-   const routeBend=wide&&p.service?.wideBend!=null?p.service.wideBend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1));
+   const routeBend=(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1));
    routes.push({a:core,b:p,bend:routeBend,color:p.color});
    const branches=p.service?2:repos.length>30?2:repos.length>17?4:7;
    for(let j=0;j<branches;j++){
