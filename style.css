@@ -298,14 +298,68 @@
 }
 .dev-chip:hover{border-color:#7be8f0;color:#fff}
 .dev-chip-dot{width:5px;height:5px;border-radius:50%;background:#67e8f9;box-shadow:0 0 6px rgba(103,232,249,.75)}
+/* Claude-inspired animated GitHub identity card with Octocat SVG */
 .panel .dev-identity-card{
-  border-radius:11px;padding:11px 13px;margin-bottom:10px;
-  background:linear-gradient(135deg,rgba(10,25,36,.88),rgba(6,15,23,.92));
-  border:1px solid rgba(74,142,162,.34);
+  position:relative;overflow:hidden;text-decoration:none;cursor:pointer;
+  border-radius:12px;padding:12px 14px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(12,28,40,.92),rgba(7,16,25,.96));
+  border:1px solid rgba(108,214,236,.36);
+  box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(190,244,255,.12);
+  transition:border-color .25s ease,transform .22s ease,box-shadow .25s ease;
 }
-.dev-identity-glyph{color:#79e9f2;text-shadow:0 0 12px rgba(121,233,242,.6)}
-.panel .dev-btn-primary{margin-top:10px;border-radius:10px;box-shadow:0 6px 20px rgba(77,214,225,.22)}
-.panel .dev-btn-secondary{margin-top:8px;border-radius:10px;background:rgba(12,30,42,.86);border-color:rgba(76,148,168,.42)}
+.panel .dev-identity-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 22%,rgba(116,232,255,.16) 46%,rgba(186,162,255,.14) 54%,transparent 78%);
+  transform:translateX(-115%);
+  animation:dev-claude-sheen 5.5s ease-in-out infinite;
+}
+.panel .dev-identity-card:hover{
+  border-color:rgba(136,236,255,.78);
+  box-shadow:0 8px 28px rgba(74,206,232,.22),inset 0 1px 0 rgba(210,250,255,.22);
+  transform:translateY(-1px);
+}
+.dev-gh-mark{
+  position:relative;z-index:1;width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,rgba(120,232,255,.22),rgba(7,16,25,.92) 72%);
+  border:1px solid rgba(120,224,244,.38);
+  box-shadow:0 0 14px rgba(100,220,244,.22);
+  transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .25s;
+}
+.panel .dev-identity-card:hover .dev-gh-mark{transform:scale(1.08) rotate(8deg);border-color:rgba(160,244,255,.8)}
+.dev-gh-svg{width:18px;height:18px;fill:#e8f9ff;filter:drop-shadow(0 0 6px rgba(125,232,255,.45))}
+
+/* Unified site-styled animated action buttons (GitHub & Telegram) */
+.panel .out.dev-action-btn{
+  position:relative;overflow:hidden;align-items:center;
+  margin-top:9px;padding:12px 15px;border-radius:11px;
+  color:#e8f9ff;
+  background:linear-gradient(135deg,rgba(13,34,46,.92),rgba(8,20,30,.96));
+  border:1px solid rgba(92,198,220,.36);
+  box-shadow:0 4px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(190,246,255,.10);
+  transition:border-color .22s ease,transform .2s ease,box-shadow .22s ease,background .22s ease;
+}
+.panel .out.dev-action-btn::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 25%,rgba(122,236,255,.15) 50%,transparent 75%);
+  transform:translateX(-120%);
+  animation:dev-claude-sheen 6.5s ease-in-out infinite;
+}
+.panel .out.dev-action-btn.dev-action-tg::before{animation-delay:-3.2s}
+.panel .out.dev-action-btn:hover{
+  filter:none;
+  background:linear-gradient(135deg,rgba(20,52,68,.95),rgba(10,28,40,.98));
+  border-color:rgba(138,236,255,.78);
+  box-shadow:0 6px 24px rgba(74,210,235,.22),inset 0 1px 0 rgba(210,250,255,.2);
+  transform:translateY(-1px);
+  color:#ffffff;
+}
+.panel .out.dev-action-btn>span{color:#7ee9f5;transition:transform .2s ease}
+.panel .out.dev-action-btn:hover>span{transform:translate(2px,-2px)}
+@keyframes dev-claude-sheen{
+  0%,62%{transform:translateX(-120%)}
+  100%{transform:translateX(120%)}
+}
 .panel .dev-bio-after{margin-top:16px;padding-top:14px;border-top:1px solid rgba(76,144,164,.24)}
 .panel .dev-bio-after p{margin:8px 0;font-size:13.2px;line-height:1.62;color:#a8c5cf}
 @media(prefers-reduced-motion:reduce){
