@@ -212,3 +212,20 @@
 .bookmark-info strong{display:block;font-size:13px;font-weight:600;color:#f2f9fc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bookmark-info small{display:block;font-size:11px;line-height:1.4;color:#8eb0bd;margin-top:2px}
 .bookmark-arrow{font-size:14px;color:var(--panel-tone);flex:none}
+
+/* Нижняя панель управления по центру под ядрами: Звук · Поиск (широкий) · Язык */
+.topbar{justify-content:flex-end}
+.bottom{align-items:center}
+.bottom-dock{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:auto;max-width:calc(100vw - 28px)}
+.bottom-dock .search-trigger{min-width:210px;justify-content:space-between;padding:10px 14px;background:#0a1923d4;border-color:#244d5c}
+.bottom-dock .search-trigger:hover{background:#12303fe0;border-color:#589fb0}
+.search-trigger-left{display:inline-flex;align-items:center;gap:8px}
+.search-trigger-icon{color:#79e9f2;font-size:13px;line-height:1}
+.onboarding-hint{bottom:max(78px,calc(env(safe-area-inset-bottom) + 68px))}
+@media(pointer:coarse),(max-width:640px){
+  .bottom{left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:8px}
+  .bottom .metrics{align-self:flex-start}
+  .bottom-dock{position:static;transform:none;width:100%;max-width:none;gap:8px}
+  .bottom-dock .search-trigger{flex:1;min-width:0;justify-content:center}
+  .onboarding-hint{bottom:max(98px,calc(env(safe-area-inset-bottom) + 88px))}
+}
