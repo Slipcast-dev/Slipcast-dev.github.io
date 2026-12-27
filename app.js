@@ -81,7 +81,7 @@ const initialCamera={x:0,y:0,zoom:1,yaw:-.16,pitch:.12};
 const camera={...initialCamera};
 const orientation={cy:1,sy:0,cp:1,sp:0};
 const view={width:0,height:0,dpr:1,scale:1,cx:0,cy:0,mobile:false};
-let chosen=null,raf=null,dirty=true,resizePending=true,catalogOpen=false,fromCatalog=false;
+let chosen=null,raf=null,dirty=true,resizePending=true,catalogOpen=false,fromCatalog=false,lastOrbitNow=0;
 let cameraChangedAt=-Infinity,cameraDirty=false,lastPaintFast=false,nextReactorFrame=0,graphMoving=false;
 const runningPulses=[],pulseElements=[];
 const REACTOR_INTERVAL=1000/30;
@@ -285,14 +285,27 @@ function layout(){
  const space=Math.max(120,view.height-reserved);
  view.scale=wide?Math.min(view.width*.285,space*.53,330):Math.min(view.width*.36,space*.36,150);
  core.x=0;core.y=0;core.z=0;
- for(let i=1;i<primary.length;i++){const node=primary[i];
-  if(node.service){const [x,y,z]=wide?node.service.wide:node.service.mobile;node.x=x;node.y=y;node.z=z;continue}
-  const predefined=(wide?anchors:mobileAnchors)[node.index];
-  const angle=(node.index-anchors.length)*2.399963229728653+.8;
-  const radius=.85+.09*(node.index%3);
-  const a=predefined||[Math.cos(angle)*radius*(wide?1.08:.87),Math.sin(angle)*radius];
-  node.x=a[0];node.y=a[1]*(wide?.85:1.43);
-  node.z=predefined?depths[node.index%depths.length]:.78*Math.sin(node.index*1.61803398875)}
+ const sphereRepos=primary.filter(n=>n.repo);
+ const sphereServices=primary.filter(n=>n.service);
+ const golden=Math.PI*(3-Math.sqrt(5));
+ const repoR=wide?.92:.86;
+ sphereRepos.forEach((node,k)=>{
+  const y=1-((k+.5)/Math.max(1,sphereRepos.length))*2;
+  const rad=Math.sqrt(Math.max(0,1-y*y));
+  const th=golden*k+.45;
+  node.x=Math.cos(th)*rad*repoR;
+  node.y=y*repoR*(wide?.96:1.06);
+  node.z=Math.sin(th)*rad*repoR;
+ });
+ const tetra=[[-.82,-.47,.33],[.33,.82,.47],[.82,-.47,-.33],[-.33,.82,-.47]];
+ const serviceR=wide?1.24:1.12;
+ sphereServices.forEach((node,k)=>{
+  const d=tetra[k%tetra.length];
+  const len=Math.hypot(d[0],d[1],d[2])||1;
+  node.x=(d[0]/len)*serviceR;
+  node.y=(d[1]/len)*serviceR*(wide?.94:1.08);
+  node.z=(d[2]/len)*serviceR;
+ });
  decorations.length=0;links.length=0;routes.length=0;
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
@@ -495,7 +508,7 @@ function positionNodes(reactorSize){
    const baseSize=Math.round(base),scale=size/baseSize;
    const transform='translate3d('+Math.round(p.x*10)/10+'px,'+Math.round(p.y*10)/10+'px,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
    const labelTransform='translateX(-50%) scale('+(1/scale).toFixed(3)+')';
-   const px=baseSize+'px',zIndex=String(i+2),opacity=String(Math.round((.76+.24*Math.max(0,Math.min(1,.5+p.depth*.6)))*100)/100);
+   const px=baseSize+'px',zIndex=String(i+2),opacity=String(Math.round((node===core?1:(.44+.56*Math.max(0,Math.min(1,.5+p.depth*.62))))*100)/100);
    if(node.screenTransform!==transform){style.transform=transform;node.screenTransform=transform}
    if(node.screenLabel!==labelTransform){node.label.style.transform=labelTransform;node.screenLabel=labelTransform}
    if(node.screenSize!==px){style.setProperty('--size',px);node.screenSize=px}
@@ -568,6 +581,12 @@ function frame(now){
    dirty=true;cameraDirty=true;
    if(Math.abs(dy)<.008&&Math.abs(dp)<.008){camera.yaw=flyTarget.yaw;camera.pitch=flyTarget.pitch;flyTarget=null}
  }
+ const idleSpin=!reduced.matches&&panel.hidden&&!flyTarget&&!chosen&&!pointers.size&&now-cameraChangedAt>900;
+ if(idleSpin){
+   const dt=lastOrbitNow?Math.min(.05,(now-lastOrbitNow)/1000):0;
+   lastOrbitNow=now;
+   if(dt>0){camera.yaw=(camera.yaw+dt*.11)%(Math.PI*2);dirty=true}
+ }else{lastOrbitNow=now}
  const moving=cameraDirty||now-cameraChangedAt<110;
  if(graphMoving!==moving){graphMoving=moving;graph.classList.toggle('moving',moving)}
  const repaint=dirty||(lastPaintFast&&!moving);
