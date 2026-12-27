@@ -6,12 +6,12 @@ const LANGUAGE_KEY='neural.language.v1';
 let lang=ru?'ru':'en';
 try{const saved=localStorage.getItem(LANGUAGE_KEY);if(saved==='ru'||saved==='en')lang=saved}catch{ /* Язык определяется автоматически. */ }
 const i18n={
-ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',bookmarks:'Закладки',bookmarksSubtitle:'Полезные сервисы и инструменты',section:'РАЗДЕЛ',storagePlatform:'Google Диск',storageButton:'Литература',storageFiles:'Файлы',chatgptSubtitle:'Агенты и скиллы',chatgptDescription:'Готовые агенты, скиллы и системные промпты для Codex и ChatGPT — настроены под разработку, аудит кода и автоматизацию задач.',downloadAgents:'Скачать агенты',downloadSkills:'Скачать скиллы',archive:'Архив',storageDescription:'Общая база знаний на Google Диске: техническая литература, заметки, сборки и рабочие материалы в открытом доступе.',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
+ru:{title:'Нейронная сеть разработчика',siteDescription:'Интерактивная трёхмерная нейронная сеть проектов разработчика Slipcast-dev.',soundOn:'Звук: ВКЛ',soundOff:'Звук: ВЫКЛ',soundWaiting:'Коснитесь экрана, чтобы запустить музыку.',projects:'ПРОЕКТОВ',catalog:'Проекты',sections:'Разделы',storage:'Хранилище',bookmarks:'Закладки',bookmarksSubtitle:'Полезные сервисы и инструменты',section:'РАЗДЕЛ',storagePlatform:'Google Диск',storageButton:'Литература',storageFiles:'Файлы',chatgptSubtitle:'Агенты и скиллы',chatgptDescription:'Готовые агенты, скиллы и системные промпты для Codex и ChatGPT — настроены под разработку, аудит кода и автоматизацию задач.',downloadAgents:'Скачать агенты',downloadSkills:'Скачать скиллы',downloads:'Скачивания',storageDescription:'Общая база знаний на Google Диске: техническая литература, заметки, сборки и рабочие материалы в открытом доступе.',inDevelopment:'В разработке',back:'К списку проектов',repo:'Репозиторий',core:'Разработчик',author:'Александр',coreSub:'ЯДРО СЕТИ',profile:'ПРОФИЛЬ РАЗРАБОТЧИКА',developer:'Разработчик · Открытый код',stack:'Стек',stars:'Звёзды',updated:'Обновлено',latestRelease:'Последний релиз',noRelease:'Нет стабильных релизов',releaseUnknown:'Нет данных',unknownLanguage:'Язык не указан',noDescription:'Описание отсутствует.',demoRepository:'ДЕМО-РЕПОЗИТОРИЙ',forks:'Форки',open:'Открыть на GitHub',telegram:'Написать в Telegram',copy:'Копировать команду',copied:'Команда скопирована',copyManual:'Команда выделена. Скопируйте её вручную.',bio: [
     'Мои проекты обычно начинаются с фразы «опять это вручную». Из таких задач вырастают приложения, инструменты для разработки и автоматизация. Особенно люблю момент, когда длинная цепочка действий превращается в одну команду.',
     'ИИ-агентов я собираю как небольшую команду. У каждого своя работа: найти источники, проверить выводы, подготовить результат. Доступы, правила передачи задач и момент, когда нужно позвать человека, закладываю сразу.',
     'Для меня хорошая программа выдерживает передачу из рук в руки: другой человек может её запустить, понять результат и разобраться, если что-то пойдёт не по плану. Поэтому я вкладываюсь в ясный интерфейс, читаемый код и понятные способы исправить сбой.',
 ],code:'Клонирование',close:'Закрыть',reset:'Сбросить вид',search:'Поиск',searchPlaceholder:'Поиск: Swift, macOS, iOS, скиллы, переводчик...',searchEmpty:'Ничего не найдено',shareLink:'Ссылка',linkCopied:'Скопировано ✓',onboardingHint:'Вращайте сеть · Нажмите на любой узел · ⌘K поиск'},
-en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',bookmarks:'Bookmarks',bookmarksSubtitle:'Useful services & tools',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',storageFiles:'Files',chatgptSubtitle:'Agents & skills',chatgptDescription:'Ready-to-use agents, skills, and system prompts for Codex and ChatGPT — tuned for development, code audits, and task automation.',downloadAgents:'Download agents',downloadSkills:'Download skills',archive:'Archive',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
+en:{title:'Developer neural network',siteDescription:'Explore the interactive 3D neural network of projects by Slipcast-dev.',soundOn:'Sound: ON',soundOff:'Sound: OFF',soundWaiting:'Touch the screen to start the music.',projects:'PROJECTS',catalog:'Projects',sections:'Sections',storage:'Storage',bookmarks:'Bookmarks',bookmarksSubtitle:'Useful services & tools',section:'SECTION',storagePlatform:'Google Drive',storageButton:'Literature',storageFiles:'Files',chatgptSubtitle:'Agents & skills',chatgptDescription:'Ready-to-use agents, skills, and system prompts for Codex and ChatGPT — tuned for development, code audits, and task automation.',downloadAgents:'Download agents',downloadSkills:'Download skills',downloads:'Downloads',storageDescription:'A shared knowledge base on Google Drive: technical literature, notes, builds, and working materials in open access.',inDevelopment:'In development',back:'Back to projects',repo:'Repository',core:'Developer',author:'Alexander',coreSub:'NETWORK CORE',profile:'DEVELOPER PROFILE',developer:'Developer · Open source',stack:'Tech stack',stars:'Stars',updated:'Updated',latestRelease:'Latest release',noRelease:'No stable releases',releaseUnknown:'Unavailable',unknownLanguage:'Language unspecified',noDescription:'No description available.',demoRepository:'DEMO REPOSITORY',forks:'Forks',open:'Open on GitHub',telegram:'Message on Telegram',copy:'Copy command',copied:'Command copied',copyManual:'Command selected. Copy it manually.',bio: [
       'My projects usually start with the thought, “Here I go doing this manually again.” These problems turn into applications, developer tools, and automation. I especially enjoy the moment when a long sequence of actions becomes a single command.',
       'I build AI agents as a small team. Each has a distinct role: finding sources, checking conclusions, and preparing results. I define access permissions, task handoffs, and when to involve a human from the start.',
       'To me, quality software can be handed from one person to another: someone else can run it, understand the result, and troubleshoot when things go wrong. That is why I invest in clear interfaces, readable code, and understandable ways to recover from failures.',
@@ -131,7 +131,7 @@ function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 const serviceDefinitions=[
  {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg'},
  {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg'},
- {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg'},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',releaseStats:{repo:'Slipcast-dev/Slipcast-dev.github.io',tag:'codex-packs'},actions:[{labelKey:'downloadAgents',asset:'codex-agents.zip',url:'https://github.com/Slipcast-dev/Slipcast-dev.github.io/releases/download/codex-packs/codex-agents.zip',icon:'↓'},{labelKey:'downloadSkills',asset:'codex-skills.zip',url:'https://github.com/Slipcast-dev/Slipcast-dev.github.io/releases/download/codex-packs/codex-skills.zip',icon:'↓'}],color:'#10a37f',logo:'assets/openai-mark.svg'},
  {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg'},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
@@ -659,6 +659,7 @@ function renderPanel(node){
      const head=element('div',null,'service-compact-head');
      head.append(nodeLogo(node.service.logo,'service-compact-logo'),element('h2',serviceName(node.service)));
      const list=element('div',null,'service-action-list');
+     const assetBadges=new Map();
      for(const action of node.service.actions){
        const label=t(action.labelKey);
        const cls='out'+(action.secondary?' secondary':'')+(action.separate?' service-action-sep':'');
@@ -666,7 +667,18 @@ function renderPanel(node){
        if(action.url){
          const a=element('a',label,cls);
          a.href=action.url;a.target='_blank';a.rel='noopener noreferrer';
-         a.append(element('span',icon));
+         const right=element('span',null,'service-action-right');
+         if(action.asset){
+           const cnt=element('span','','service-dl-count');
+           assetBadges.set(action.asset,cnt);
+           right.append(cnt);
+           a.addEventListener('click',()=>{
+             const c=window.__releaseStatsCache?.[node.service.releaseStats?.tag];
+             if(c){c.assets[action.asset]=(c.assets[action.asset]||0)+1;c.total=(c.total||0)+1;updateReleaseStatsUI(c)}
+           });
+         }
+         right.append(element('span',icon));
+         a.append(right);
          list.append(a);
        }else{
          const btn=element('button',label,cls);
@@ -677,6 +689,42 @@ function renderPanel(node){
      }
      content.append(head);
      if(node.service.descriptionKey)content.append(element('p',t(node.service.descriptionKey),'service-compact-desc'));
+     let starsVal=null,dlVal=null;
+     function updateReleaseStatsUI(data){
+       if(starsVal&&typeof data.stars==='number')starsVal.textContent=String(data.stars);
+       if(dlVal&&typeof data.total==='number')dlVal.textContent=String(data.total);
+       for(const [name,el] of assetBadges){
+         if(typeof data.assets?.[name]==='number')el.textContent=String(data.assets[name]);
+       }
+     }
+     if(node.service.releaseStats){
+       const rs=node.service.releaseStats;
+       const statsBar=element('div',null,'service-release-stats');
+       const starLink=element('a',null,'service-stat-pill');
+       starLink.href='https://github.com/'+rs.repo;starLink.target='_blank';starLink.rel='noopener noreferrer';
+       starLink.append(element('span','★','service-stat-ico'),element('span',t('stars'),'service-stat-lbl'));
+       starsVal=element('strong','—','service-stat-val');starLink.append(starsVal);
+       const dlPill=element('div',null,'service-stat-pill');
+       dlPill.append(element('span','↓','service-stat-ico'),element('span',t('downloads'),'service-stat-lbl'));
+       dlVal=element('strong','—','service-stat-val');dlPill.append(dlVal);
+       statsBar.append(starLink,dlPill);
+       content.append(statsBar);
+       window.__releaseStatsCache=window.__releaseStatsCache||{};
+       const cached=window.__releaseStatsCache[rs.tag];
+       if(cached){updateReleaseStatsUI(cached)}
+       else{
+         Promise.all([
+           fetch('https://api.github.com/repos/'+rs.repo,{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).catch(()=>null),
+           fetch('https://api.github.com/repos/'+rs.repo+'/releases/tags/'+rs.tag,{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).catch(()=>null)
+         ]).then(([repoData,relData])=>{
+           const assets={};let total=0;
+           for(const a of (relData?.assets||[])){assets[a.name]=a.download_count||0;total+=a.download_count||0}
+           const data={stars:typeof repoData?.stargazers_count==='number'?repoData.stargazers_count:0,total,assets};
+           window.__releaseStatsCache[rs.tag]=data;
+           updateReleaseStatsUI(data);
+         });
+       }
+     }
      content.append(list);
    }else if(node.service.url){
      const heading=element('div',null,'repo-card-heading');
