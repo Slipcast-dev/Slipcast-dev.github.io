@@ -286,23 +286,32 @@ function layout(){
  const sphereRepos=primary.filter(n=>n.repo);
  const sphereServices=primary.filter(n=>n.service);
  const golden=Math.PI*(3-Math.sqrt(5));
- const repoR=wide?.92:.86;
+ const repoR=wide?.88:.78;
  sphereRepos.forEach((node,k)=>{
   const y=1-((k+.5)/Math.max(1,sphereRepos.length))*2;
   const rad=Math.sqrt(Math.max(0,1-y*y));
   const th=golden*k+.45;
   node.x=Math.cos(th)*rad*repoR;
-  node.y=y*repoR*(wide?.96:1.06);
+  node.y=y*repoR*(wide?.78:.90);
   node.z=Math.sin(th)*rad*repoR;
+  node.wing=false;
  });
- const tetra=[[-.82,-.47,.33],[.33,.82,.47],[.82,-.47,-.33],[-.33,.82,-.47]];
- const serviceR=wide?1.24:1.12;
+ const wingX=wide?Math.min(1.62,(view.width*.41)/Math.max(120,view.scale)):.84;
+ const wingMap=wide?{
+  storage:[-wingX,-.34,.08],
+  bookmarks:[-wingX,.34,-.04],
+  claude:[wingX,-.34,-.04],
+  chatgpt:[wingX,.34,.08]
+ }:{
+  storage:[-wingX,-1.44,.06],
+  claude:[wingX,-1.44,.06],
+  bookmarks:[-wingX,1.34,.06],
+  chatgpt:[wingX,1.34,.06]
+ };
  sphereServices.forEach((node,k)=>{
-  const d=tetra[k%tetra.length];
-  const len=Math.hypot(d[0],d[1],d[2])||1;
-  node.x=(d[0]/len)*serviceR;
-  node.y=(d[1]/len)*serviceR*(wide?.94:1.08);
-  node.z=(d[2]/len)*serviceR;
+  const pos=wingMap[node.service.id]||[k%2?wingX:-wingX,k<2?-.34:.34,0];
+  node.x=pos[0];node.y=pos[1];node.z=pos[2];
+  node.wing=true;
  });
  decorations.length=0;links.length=0;routes.length=0;
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
@@ -348,15 +357,25 @@ function layout(){
 // Перспективная камера вращается вокруг ядра, а координаты нейронов остаются неизменными.
 function point(p,out={}){
  const z=p.z||0,{cy,sy,cp,sp}=orientation;
- const x=p.x*cy+z*sy,depth0=-p.x*sy+z*cy;
- const y=p.y*cp-depth0*sp,depth=p.y*sp+depth0*cp;
+ let x,y,depth;
+ if(p.wing){
+   x=p.x+sy*(view.mobile?.03:.07);
+   y=p.y+sp*(view.mobile?.02:.04);
+   depth=z;
+ }else{
+   const depth0=-p.x*sy+z*cy;
+   x=p.x*cy+z*sy;
+   y=p.y*cp-depth0*sp;depth=p.y*sp+depth0*cp;
+ }
  const perspective=3.45/(3.45-depth),scale=view.scale*camera.zoom*perspective;
  out.x=view.cx+camera.x+x*scale;out.y=view.cy+camera.y+y*scale;
  out.depth=depth;out.perspective=perspective;
  return out;
 }
 function controlPoint(a,b,bend){
- return {x:(a.x+b.x)/2-(b.y-a.y)*bend,y:(a.y+b.y)/2+(b.x-a.x)*bend,z:((a.z||0)+(b.z||0))/2+bend*.78};
+ const pt={x:(a.x+b.x)/2-(b.y-a.y)*bend,y:(a.y+b.y)/2+(b.x-a.x)*bend,z:((a.z||0)+(b.z||0))/2+bend*.78};
+ if(a.wing||b.wing)pt.wing=true;
+ return pt;
 }
 function groupByColor(items,batches){
  const groups=new Map();batches.length=0;
@@ -814,6 +833,7 @@ function setPanelVisible(visible){
 function nodeSlug(node){return node.service?node.service.id:node.repo?node.repo.name:'developer'}
 function flyToNode(node){
  if(!node||node===core){flyTarget={yaw:initialCamera.yaw,pitch:initialCamera.pitch};requestFrame();return}
+ if(node.wing)return;
  const rXZ=Math.hypot(node.x,node.z)||.001;
  flyTarget={yaw:-Math.atan2(node.x,node.z),pitch:Math.max(-.95,Math.min(.95,Math.atan2(node.y,rXZ)*.85))};
  requestFrame();
