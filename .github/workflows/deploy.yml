@@ -44,6 +44,7 @@ jobs:
           test -s dist/assets/google-mark.svg
           test -s dist/assets/claude-mark.svg
           test -s dist/assets/openai-mark.svg
+          test -s dist/assets/bookmarks-mark.svg
           test -s dist/assets/repo-k530.png
           test -s dist/assets/repo-koto.png
           test -s dist/assets/repo-grizzly.png
