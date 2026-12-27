@@ -129,10 +129,10 @@ function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 // Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
 // их карточки могут содержать собственные ссылки и данные.
 const serviceDefinitions=[
- {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.84,-.44,.08],mobile:[-.92,-1.54,-.04]},
- {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.84,-.44,.08],mobile:[.92,-1.54,-.04]},
- {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.84,.44,.08],mobile:[.92,1.46,.04]},
- {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.84,.44,.08],mobile:[-.92,1.46,.04]},
+ {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.84,-.44,.08],mobile:[-.94,-1.62,-.04]},
+ {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.84,-.44,.08],mobile:[.94,-1.62,-.04]},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.84,.44,.08],mobile:[.94,1.56,.04]},
+ {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.84,.44,.08],mobile:[-.94,1.56,.04]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 // Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
@@ -176,7 +176,7 @@ function nodeLogo(src,cls){
 }
 const anchors=[[-.78,-.42],[.78,-.42],[-.98,.02],[.98,.02],[-.68,.49],[.68,.49],[-.3,-.72],[.29,.73],[-1.08,.65]];
 const depths=[-.52,.35,.43,-.48,-.64,.57,.39,-.39,-.10];
-const mobileAnchors=[[-.75,-.62],[.75,-.62],[-.83,-.04],[.83,-.04],[-.71,.50],[.71,.50],[0,-.98],[0,.99],[-.73,.99]];
+const mobileAnchors=[[-.78,-.58],[.78,-.58],[-.92,-.02],[.92,-.02],[-.86,.50],[.86,.50],[0,-1.04],[0,.60],[0,1.12]];
 // Известные репозитории всегда получают собственные координаты. Новые используют
 // только свободные позиции за пределами зарезервированных слотов.
 function repoSlot(repo,used){
@@ -280,10 +280,10 @@ function updateLabels(){
 }
 function layout(){
  const wide=view.width>640;view.mobile=!wide||coarse.matches;
- view.cx=view.width*.5;view.cy=wide?view.height*.445:view.height*.435;
- const reserved=wide?210:215;
+ view.cx=view.width*.5;view.cy=wide?view.height*.445:view.height*.445;
+ const reserved=wide?210:185;
  const space=Math.max(120,view.height-reserved);
- view.scale=wide?Math.min(view.width*.235,space*.50,305):Math.min(view.width*.36,space*.42,196);
+ view.scale=wide?Math.min(view.width*.235,space*.50,305):Math.min(view.width*.36,space*.36,150);
  core.x=0;core.y=0;core.z=0;
  for(let i=1;i<primary.length;i++){const node=primary[i];
   if(node.service){const [x,y,z]=wide?node.service.wide:node.service.mobile;node.x=x;node.y=y;node.z=z;continue}
@@ -785,7 +785,7 @@ function close(){
  updateShareButton(null);try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}
  setPanelVisible(false);if(restore?.isConnected)restore.focus({preventScroll:true});else graph.focus({preventScroll:true});requestFrame();
 }
-$('close').addEventListener('click',close);$('panel-backdrop').addEventListener('click',close);$('catalog').addEventListener('click',()=>openCatalog());
+$('close').addEventListener('click',close);$('panel-backdrop').addEventListener('click',close);$('catalog')?.addEventListener('click',()=>openCatalog());
 $('language').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{/* Хранилище недоступно. */}if(chosen){const node=chosen,viaCatalog=fromCatalog;updateLabels();select(node,viaCatalog)}else updateLabels()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)close()});
 function zoom(factor,x=view.cx,y=view.cy){const old=camera.zoom;camera.zoom=Math.min(2.6,Math.max(.6,camera.zoom*factor));const ratio=camera.zoom/old;camera.x=x-view.cx-(x-view.cx-camera.x)*ratio;camera.y=y-view.cy-(y-view.cy-camera.y)*ratio;cameraMoved()}
