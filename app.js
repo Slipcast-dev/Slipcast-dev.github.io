@@ -280,8 +280,8 @@ function updateLabels(){
 }
 function layout(){
  const wide=view.width>640;view.mobile=!wide||coarse.matches;
- view.cx=view.width*.5;view.cy=wide?view.height*.405:view.height*.395;
- const reserved=wide?260:260;
+ view.cx=wide?view.width*.535:view.width*.5;view.cy=wide?view.height*.46:view.height*.395;
+ const reserved=wide?190:260;
  const space=Math.max(120,view.height-reserved);
  view.scale=wide?Math.min(view.width*.31,space*.54,320):Math.min(view.width*.37,space*.39,152);
  core.x=0;core.y=0;core.z=0;

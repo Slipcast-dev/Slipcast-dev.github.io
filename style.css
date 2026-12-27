@@ -217,8 +217,9 @@
 .topbar{justify-content:flex-end}
 .bottom{align-items:center}
 .bottom-stack{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;max-width:calc(100vw - 28px)}
-.service-dock{display:flex;align-items:center;justify-content:center;gap:48px;padding-bottom:28px;pointer-events:auto}
+.service-dock{position:fixed;left:clamp(28px,5.5vw,84px);top:46%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:54px;padding:0;pointer-events:auto;z-index:5}
 .service-dock .node.service-node{position:relative;left:auto;top:auto;transform:none;width:46px;height:46px;visibility:visible;opacity:1;flex:none}
+.service-dock .node.service-node:nth-child(1),.service-dock .node.service-node:nth-child(4){margin-left:56px}
 .service-dock .node.service-node .label{top:calc(100% + 7px);left:50%;transform:translateX(-50%)}
 .bottom-dock{position:static;transform:none;display:flex;align-items:center;gap:10px;pointer-events:auto;max-width:100%}
 .bottom-dock .search-trigger{min-width:210px;justify-content:space-between;padding:10px 14px;background:#0a1923d4;border-color:#244d5c}
@@ -226,13 +227,13 @@
 .search-trigger-left{display:inline-flex;align-items:center;gap:8px}
 .search-trigger-icon{color:#79e9f2;font-size:13px;line-height:1}
 .onboarding-hint{bottom:max(78px,calc(env(safe-area-inset-bottom) + 68px))}
-.onboarding-hint{bottom:max(158px,calc(env(safe-area-inset-bottom) + 148px))}
+.onboarding-hint{bottom:max(78px,calc(env(safe-area-inset-bottom) + 68px))}
 @media(pointer:coarse),(max-width:640px){
   .bottom{left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:8px}
   .bottom .metrics{align-self:flex-start}
   .bottom-stack{position:static;transform:none;width:100%;max-width:none;gap:10px}
-  .service-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-items:center;width:100%;gap:0;padding-bottom:26px}
-  .service-dock .node.service-node{width:42px;height:42px}
+  .service-dock{position:static;left:auto;top:auto;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-items:center;width:100%;gap:0;padding-bottom:26px}
+  .service-dock .node.service-node{width:42px;height:42px;margin-left:0!important}
   .bottom-dock{width:100%;max-width:none;gap:8px}
   .bottom-dock #language{min-width:44px}
   .bottom-dock .search-trigger{flex:1;min-width:0;justify-content:center}
