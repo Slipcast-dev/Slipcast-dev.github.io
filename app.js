@@ -809,22 +809,39 @@ function renderPanel(node){
    }else{
      const totalStars=repos.reduce((s,r)=>s+(r.stars||0),0);
      const totalReleases=repos.filter(r=>r.release&&r.release.tag_name).length;
+     const catalogDownloads=repos.reduce((s,r)=>s+(Number(r.release?.downloads)||0),0);
      const devStats=element('div',null,'dev-telemetry');
      const starIco='<svg class="dev-star-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 3.85 4.25.62-3.08 3 .73 4.23L8 11.2l-3.8 2 .73-4.23-3.08-3 4.25-.62L8 1.5z"/></svg>';
+     const dlIco='<svg class="dev-dl-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v7.6m0 0l-2.9-2.9M8 9.8l2.9-2.9M3 12.8h10"/></svg>';
+     let dlNumEl=null;
      const metricItems=[
        {k:t('projects'),v:String(repos.length).padStart(2,'0')},
-       {k:t('stars'),v:String(totalStars),star:true},
        {k:t('releases'),v:String(totalReleases).padStart(2,'0')},
-       {k:'CODEX PACK',v:'2 zip'}
+       {k:t('stars'),v:String(totalStars),ico:starIco},
+       {k:t('downloads'),v:String(catalogDownloads+(window.__siteReleasesDownloads||0)),ico:dlIco,dl:true}
      ];
      for(const m of metricItems){
        const tile=element('div',null,'dev-stat-tile');
        tile.append(element('small',m.k));
        const val=element('strong',null,'dev-stat-val');
-       if(m.star){val.innerHTML=starIco;val.append(element('span',m.v))}
-       else{val.textContent=m.v}
+       if(m.ico){
+         val.innerHTML=m.ico;
+         const sp=element('span',m.v);
+         if(m.dl)dlNumEl=sp;
+         val.append(sp);
+       }else{val.textContent=m.v}
        tile.append(val);
        devStats.append(tile);
+     }
+     if(dlNumEl&&typeof window.__siteReleasesDownloads!=='number'){
+       fetch('https://api.github.com/repos/Slipcast-dev/Slipcast-dev.github.io/releases',{headers:{Accept:'application/vnd.github+json'}})
+         .then(r=>r.ok?r.json():[]).catch(()=>[])
+         .then(rels=>{
+           let siteDl=0;
+           for(const rel of (Array.isArray(rels)?rels:[]))for(const a of (rel.assets||[]))siteDl+=(Number(a.download_count)||0);
+           window.__siteReleasesDownloads=siteDl;
+           if(dlNumEl)dlNumEl.textContent=String(catalogDownloads+siteDl);
+         });
      }
      const stackTitle=element('div',t('stack'),'section-title dev-section-title');
      const tags=element('div',null,'tags dev-tags');

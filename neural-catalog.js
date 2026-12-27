@@ -33,7 +33,7 @@
   function releaseRecord(value) {
     if (value === null) return null;
     if (typeof value?.tag_name !== 'string' || !value.tag_name || !validDate(value.published_at)) return undefined;
-    return { tag_name: value.tag_name, published_at: value.published_at };
+    return typeof value.downloads === 'number' ? { tag_name: value.tag_name, published_at: value.published_at, downloads: value.downloads } : { tag_name: value.tag_name, published_at: value.published_at };
   }
 
   function translationsRecord(value, source) {

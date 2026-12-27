@@ -14,7 +14,8 @@ function releaseRecord(release) {
   if (typeof release.tag_name !== 'string' || !release.tag_name.trim() ||
       typeof release.published_at !== 'string' || !Number.isFinite(Date.parse(release.published_at)) ||
       release.draft === true || release.prerelease === true) throw new Error('Неверный ответ GitHub Releases API');
-  return { tag_name: release.tag_name, published_at: release.published_at };
+  const downloads = Array.isArray(release.assets) ? release.assets.reduce((s, a) => s + (Number(a.download_count) || 0), 0) : (Number(release.downloads) || 0);
+  return { tag_name: release.tag_name, published_at: release.published_at, downloads };
 }
 
 function publicRecord(repo) {
