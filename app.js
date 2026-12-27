@@ -661,25 +661,35 @@ function renderPanel(node){
      const list=element('div',null,'service-action-list');
      const starEls=[],assetBadges=new Map();
      function updateReleaseStatsUI(data){
-       if(typeof data.stars==='number')for(const el of starEls)el.textContent='★ '+data.stars;
+       if(typeof data.stars==='number')for(const el of starEls)el.textContent=String(data.stars);
        for(const [name,el] of assetBadges){
-         if(typeof data.assets?.[name]==='number')el.textContent='↓ '+data.assets[name];
+         if(typeof data.assets?.[name]==='number')el.textContent=String(data.assets[name]);
        }
      }
+     const starSvg='<svg class="metric-svg metric-svg-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 3.85 4.25.62-3.08 3 .73 4.23L8 11.2l-3.8 2 .73-4.23-3.08-3 4.25-.62L8 1.5z"/></svg>';
+     const dlSvg='<svg class="metric-svg metric-svg-dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v7.6m0 0l-2.9-2.9M8 9.8l2.9-2.9M3 12.8h10"/></svg>';
      for(const action of node.service.actions){
        const label=t(action.labelKey);
-       const cls='out'+(action.secondary?' secondary':'')+(action.separate?' service-action-sep':'');
+       const cls='out'+(action.secondary?' secondary':'')+(action.separate?' service-action-sep':'')+(action.asset&&node.service.releaseStats?' service-dl-btn':'');
        const icon=action.icon||'↓';
        if(action.url){
-         const a=element('a',label,cls);
+         const a=element('a',null,cls);
          a.href=action.url;a.target='_blank';a.rel='noopener noreferrer';
+         a.append(element('span',label,'service-action-label'));
          if(action.asset&&node.service.releaseStats){
-           const right=element('span',null,'service-action-right');
-           const st=element('span','★ —','service-btn-metric');
-           const dl=element('span','↓ —','service-btn-metric');
-           starEls.push(st);assetBadges.set(action.asset,dl);
-           right.append(st,dl);
-           a.append(right);
+           const cap=element('span',null,'service-btn-telemetry');
+           const stPart=element('span',null,'service-metric-cell');
+           stPart.innerHTML=starSvg;
+           const stNum=element('span','0','service-metric-num');
+           stPart.append(stNum);
+           const div=element('span',null,'service-metric-div');
+           const dlPart=element('span',null,'service-metric-cell');
+           dlPart.innerHTML=dlSvg;
+           const dlNum=element('span','0','service-metric-num');
+           dlPart.append(dlNum);
+           starEls.push(stNum);assetBadges.set(action.asset,dlNum);
+           cap.append(stPart,div,dlPart);
+           a.append(cap);
            a.addEventListener('click',()=>{
              const c=window.__releaseStatsCache?.[node.service.releaseStats.tag];
              if(c){c.assets[action.asset]=(c.assets[action.asset]||0)+1;c.total=(c.total||0)+1;updateReleaseStatsUI(c)}
