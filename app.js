@@ -659,7 +659,13 @@ function renderPanel(node){
      const head=element('div',null,'service-compact-head');
      head.append(nodeLogo(node.service.logo,'service-compact-logo'),element('h2',serviceName(node.service)));
      const list=element('div',null,'service-action-list');
-     const assetBadges=new Map();
+     const starEls=[],assetBadges=new Map();
+     function updateReleaseStatsUI(data){
+       if(typeof data.stars==='number')for(const el of starEls)el.textContent='★ '+data.stars;
+       for(const [name,el] of assetBadges){
+         if(typeof data.assets?.[name]==='number')el.textContent='↓ '+data.assets[name];
+       }
+     }
      for(const action of node.service.actions){
        const label=t(action.labelKey);
        const cls='out'+(action.secondary?' secondary':'')+(action.separate?' service-action-sep':'');
@@ -667,18 +673,20 @@ function renderPanel(node){
        if(action.url){
          const a=element('a',label,cls);
          a.href=action.url;a.target='_blank';a.rel='noopener noreferrer';
-         const right=element('span',null,'service-action-right');
-         if(action.asset){
-           const cnt=element('span','','service-dl-count');
-           assetBadges.set(action.asset,cnt);
-           right.append(cnt);
+         if(action.asset&&node.service.releaseStats){
+           const right=element('span',null,'service-action-right');
+           const st=element('span','★ —','service-btn-metric');
+           const dl=element('span','↓ —','service-btn-metric');
+           starEls.push(st);assetBadges.set(action.asset,dl);
+           right.append(st,dl);
+           a.append(right);
            a.addEventListener('click',()=>{
-             const c=window.__releaseStatsCache?.[node.service.releaseStats?.tag];
+             const c=window.__releaseStatsCache?.[node.service.releaseStats.tag];
              if(c){c.assets[action.asset]=(c.assets[action.asset]||0)+1;c.total=(c.total||0)+1;updateReleaseStatsUI(c)}
            });
+         }else{
+           a.append(element('span',icon));
          }
-         right.append(element('span',icon));
-         a.append(right);
          list.append(a);
        }else{
          const btn=element('button',label,cls);
@@ -689,26 +697,8 @@ function renderPanel(node){
      }
      content.append(head);
      if(node.service.descriptionKey)content.append(element('p',t(node.service.descriptionKey),'service-compact-desc'));
-     let starsVal=null,dlVal=null;
-     function updateReleaseStatsUI(data){
-       if(starsVal&&typeof data.stars==='number')starsVal.textContent=String(data.stars);
-       if(dlVal&&typeof data.total==='number')dlVal.textContent=String(data.total);
-       for(const [name,el] of assetBadges){
-         if(typeof data.assets?.[name]==='number')el.textContent=String(data.assets[name]);
-       }
-     }
      if(node.service.releaseStats){
        const rs=node.service.releaseStats;
-       const statsBar=element('div',null,'service-release-stats');
-       const starLink=element('a',null,'service-stat-pill');
-       starLink.href='https://github.com/'+rs.repo;starLink.target='_blank';starLink.rel='noopener noreferrer';
-       starLink.append(element('span','★','service-stat-ico'),element('span',t('stars'),'service-stat-lbl'));
-       starsVal=element('strong','—','service-stat-val');starLink.append(starsVal);
-       const dlPill=element('div',null,'service-stat-pill');
-       dlPill.append(element('span','↓','service-stat-ico'),element('span',t('downloads'),'service-stat-lbl'));
-       dlVal=element('strong','—','service-stat-val');dlPill.append(dlVal);
-       statsBar.append(starLink,dlPill);
-       content.append(statsBar);
        window.__releaseStatsCache=window.__releaseStatsCache||{};
        const cached=window.__releaseStatsCache[rs.tag];
        if(cached){updateReleaseStatsUI(cached)}
