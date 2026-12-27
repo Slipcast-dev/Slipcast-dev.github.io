@@ -659,14 +659,12 @@ function renderPanel(node){
      const head=element('div',null,'service-compact-head');
      head.append(nodeLogo(node.service.logo,'service-compact-logo'),element('h2',serviceName(node.service)));
      const list=element('div',null,'service-action-list');
-     const starEls=[],assetBadges=new Map();
+     const assetBadges=new Map();
      function updateReleaseStatsUI(data){
-       if(typeof data.stars==='number')for(const el of starEls)el.textContent=String(data.stars);
        for(const [name,el] of assetBadges){
          if(typeof data.assets?.[name]==='number')el.textContent=String(data.assets[name]);
        }
      }
-     const starSvg='<svg class="metric-svg metric-svg-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 3.85 4.25.62-3.08 3 .73 4.23L8 11.2l-3.8 2 .73-4.23-3.08-3 4.25-.62L8 1.5z"/></svg>';
      const dlSvg='<svg class="metric-svg metric-svg-dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v7.6m0 0l-2.9-2.9M8 9.8l2.9-2.9M3 12.8h10"/></svg>';
      for(const action of node.service.actions){
        const label=t(action.labelKey);
@@ -678,21 +676,16 @@ function renderPanel(node){
          a.append(element('span',label,'service-action-label'));
          if(action.asset&&node.service.releaseStats){
            const cap=element('span',null,'service-btn-telemetry');
-           const stPart=element('span',null,'service-metric-cell');
-           stPart.innerHTML=starSvg;
-           const stNum=element('span','0','service-metric-num');
-           stPart.append(stNum);
-           const div=element('span',null,'service-metric-div');
            const dlPart=element('span',null,'service-metric-cell');
            dlPart.innerHTML=dlSvg;
            const dlNum=element('span','0','service-metric-num');
            dlPart.append(dlNum);
-           starEls.push(stNum);assetBadges.set(action.asset,dlNum);
-           cap.append(stPart,div,dlPart);
+           assetBadges.set(action.asset,dlNum);
+           cap.append(dlPart);
            a.append(cap);
            a.addEventListener('click',()=>{
              const c=window.__releaseStatsCache?.[node.service.releaseStats.tag];
-             if(c){c.assets[action.asset]=(c.assets[action.asset]||0)+1;c.total=(c.total||0)+1;updateReleaseStatsUI(c)}
+             if(c){c.assets[action.asset]=(c.assets[action.asset]||0)+1;updateReleaseStatsUI(c)}
            });
          }else{
            a.append(element('span',icon));
@@ -713,16 +706,15 @@ function renderPanel(node){
        const cached=window.__releaseStatsCache[rs.tag];
        if(cached){updateReleaseStatsUI(cached)}
        else{
-         Promise.all([
-           fetch('https://api.github.com/repos/'+rs.repo,{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).catch(()=>null),
-           fetch('https://api.github.com/repos/'+rs.repo+'/releases/tags/'+rs.tag,{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).catch(()=>null)
-         ]).then(([repoData,relData])=>{
-           const assets={};let total=0;
-           for(const a of (relData?.assets||[])){assets[a.name]=a.download_count||0;total+=a.download_count||0}
-           const data={stars:typeof repoData?.stargazers_count==='number'?repoData.stargazers_count:0,total,assets};
-           window.__releaseStatsCache[rs.tag]=data;
-           updateReleaseStatsUI(data);
-         });
+         fetch('https://api.github.com/repos/'+rs.repo+'/releases/tags/'+rs.tag,{headers:{Accept:'application/vnd.github+json'}})
+           .then(r=>r.ok?r.json():null).catch(()=>null)
+           .then(relData=>{
+             const assets={};
+             for(const a of (relData?.assets||[]))assets[a.name]=a.download_count||0;
+             const data={assets};
+             window.__releaseStatsCache[rs.tag]=data;
+             updateReleaseStatsUI(data);
+           });
        }
      }
      content.append(list);
