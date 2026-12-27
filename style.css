@@ -217,7 +217,7 @@
 .topbar{justify-content:flex-end}
 .bottom{align-items:center}
 .bottom-stack{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;max-width:calc(100vw - 28px)}
-.service-dock{display:flex;align-items:center;justify-content:center;gap:34px;padding-bottom:28px;pointer-events:auto}
+.service-dock{display:flex;align-items:center;justify-content:center;gap:48px;padding-bottom:28px;pointer-events:auto}
 .service-dock .node.service-node{position:relative;left:auto;top:auto;transform:none;width:46px;height:46px;visibility:visible;opacity:1;flex:none}
 .service-dock .node.service-node .label{top:calc(100% + 7px);left:50%;transform:translateX(-50%)}
 .bottom-dock{position:static;transform:none;display:flex;align-items:center;gap:10px;pointer-events:auto;max-width:100%}
@@ -231,9 +231,10 @@
   .bottom{left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:8px}
   .bottom .metrics{align-self:flex-start}
   .bottom-stack{position:static;transform:none;width:100%;max-width:none;gap:10px}
-  .service-dock{width:100%;gap:22px;padding-bottom:24px}
-  .service-dock .node.service-node{width:40px;height:40px}
+  .service-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-items:center;width:100%;gap:0;padding-bottom:26px}
+  .service-dock .node.service-node{width:42px;height:42px}
   .bottom-dock{width:100%;max-width:none;gap:8px}
+  .bottom-dock #language{min-width:44px}
   .bottom-dock .search-trigger{flex:1;min-width:0;justify-content:center}
   .onboarding-hint{bottom:max(176px,calc(env(safe-area-inset-bottom) + 166px))}
 }
