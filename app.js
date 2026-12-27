@@ -129,10 +129,10 @@ function labelFor(repo){return labels.get(Number(repo.id))||repo.name}
 // Постоянные разделы сайта хранятся отдельно от каталога GitHub. В будущем
 // их карточки могут содержать собственные ссылки и данные.
 const serviceDefinitions=[
- {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.84,.44,.08],mobile:[-.94,1.56,.04]},
- {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.84,-.44,.08],mobile:[-.94,-1.62,-.04]},
- {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.84,.44,.08],mobile:[.94,1.56,.04]},
- {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.84,-.44,.08],mobile:[.94,-1.62,-.04]},
+ {id:'bookmarks',bendSlot:11,labelKey:'bookmarks',subtitleKey:'bookmarksSubtitle',bookmarks:[{title:'123apps',desc:{ru:'Онлайн-инструменты для аудио, видео и PDF',en:'Online tools for audio, video, and PDF'},url:'https://123apps.com/ru/'},{title:'macOSicons',desc:{ru:'Коллекция иконок для приложений macOS',en:'Community icon library for macOS apps'},url:'https://macosicons.com/#/'},{title:'OpenRouter',desc:{ru:'Единый API-шлюз к сотням AI-моделей',en:'Unified API gateway for hundreds of AI models'},url:'https://openrouter.ai/'},{title:'Repomix',desc:{ru:'Упаковка репозитория в один файл для LLM',en:'Pack a repository into a single AI-friendly file'},url:'https://repomix.com/ru/?format=markdown'},{title:'Homebrew',desc:{ru:'Пакетный менеджер и CLI-утилиты для macOS',en:'Package manager and CLI tools for macOS'},url:'https://brew.sh/ru/'},{title:'Hammerspoon',desc:{ru:'Мощная автоматизация macOS на Lua',en:'Powerful macOS automation with Lua'},url:'https://www.hammerspoon.org/'}],color:'#f6b94c',logo:'assets/bookmarks-mark.svg',wide:[-1.50,.24,.05],wideBend:.75,mobile:[-.94,1.56,.04]},
+ {id:'storage',bendSlot:8,labelKey:'storage',subtitleKey:'storagePlatform',descriptionKey:'storageDescription',buttonKey:'storageButton',url:'https://drive.google.com/drive/folders/1azdCqcm2XKQES92GidY0wUcgxyknrIlZ',extraLinks:[{labelKey:'storageFiles',url:'https://drive.google.com/drive/folders/1atdPpGMOsobooUNggstEbL22Xyr4HfYe'}],color:'#f5f7ff',logo:'assets/google-mark.svg',wide:[-1.44,-.38,.05],wideBend:.39,mobile:[-.94,-1.62,-.04]},
+ {id:'chatgpt',bendSlot:10,name:'ChatGPT',subtitleKey:'chatgptSubtitle',descriptionKey:'chatgptDescription',actions:[{labelKey:'downloadAgents',url:'https://drive.google.com/file/d/1FZ6I8SGV8rqW7dnvJF6kl44kD_mnEXIc/view?usp=drivesdk',icon:'↓'},{labelKey:'downloadSkills',url:'https://drive.google.com/file/d/1DQ9uh1vdnvbbh82TVfh8YZZGgdICqhF_/view?usp=drivesdk',icon:'↓'},{labelKey:'archive',url:'https://drive.google.com/drive/folders/1m1pWgH2KXpNyNx1inPjLJQA5o7CNKOVX',icon:'↗',secondary:true,separate:true}],color:'#10a37f',logo:'assets/openai-mark.svg',wide:[1.50,.40,.05],wideBend:-.54,mobile:[.94,1.56,.04]},
+ {id:'claude',bendSlot:9,name:'Claude',color:'#d97757',logo:'assets/claude-mark.svg',wide:[1.50,-.46,.05],wideBend:-.75,mobile:[.94,-1.62,-.04]},
 ];
 function serviceName(service){return service.labelKey?t(service.labelKey):service.name}
 // Цвет воспроизводимо выбирается по ID, с проверкой всех уже занятых оттенков.
@@ -214,7 +214,7 @@ function makeNode(repo,index,service=null){
  const label=document.createElement('span');label.className='label';const name=document.createElement('strong'),meta=document.createElement('small');label.append(name,meta);button.append(label);
  const node={repo,service,index,color,button,label,name,meta,x:0,y:0};button.style.setProperty('--tone',color);
  if(repo)setRepoIcon(node);
- button.addEventListener('click',()=>select(node));(service&&$('service-dock')?$('service-dock'):nodes).append(button);primary.push(node);return node;
+ button.addEventListener('click',()=>select(node));nodes.append(button);primary.push(node);return node;
 }
 const core=makeNode(null,-1);
 const initialSlots=new Set();
@@ -280,10 +280,10 @@ function updateLabels(){
 }
 function layout(){
  const wide=view.width>640;view.mobile=!wide||coarse.matches;
- view.cx=wide?view.width*.535:view.width*.5;view.cy=wide?view.height*.46:view.height*.395;
- const reserved=wide?190:260;
+ view.cx=view.width*.5;view.cy=wide?view.height*.45:view.height*.445;
+ const reserved=wide?195:185;
  const space=Math.max(120,view.height-reserved);
- view.scale=wide?Math.min(view.width*.31,space*.54,320):Math.min(view.width*.37,space*.39,152);
+ view.scale=wide?Math.min(view.width*.285,space*.53,330):Math.min(view.width*.36,space*.36,150);
  core.x=0;core.y=0;core.z=0;
  for(let i=1;i<primary.length;i++){const node=primary[i];
   if(node.service){const [x,y,z]=wide?node.service.wide:node.service.mobile;node.x=x;node.y=y;node.z=z;continue}
@@ -296,11 +296,10 @@ function layout(){
  decorations.length=0;links.length=0;routes.length=0;
  // Соединительные узлы образуют две доли, с ветвями и короткими перекрёстными связями.
  for(let i=1;i<primary.length;i++){
-   const p=primary[i];
-   if(p.service)continue;
-   const slot=p.index;
-   routes.push({a:core,b:p,bend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1)),color:p.color});
-   const branches=repos.length>30?2:repos.length>17?4:7;
+   const p=primary[i],slot=p.service?.bendSlot??p.index;
+   const routeBend=wide&&p.service?.wideBend!=null?p.service.wideBend:(slot%2?-1:1)*Math.min(.42,.09+.027*(slot+1));
+   routes.push({a:core,b:p,bend:routeBend,color:p.color});
+   const branches=p.service?2:repos.length>30?2:repos.length>17?4:7;
    for(let j=0;j<branches;j++){
      const seed=p.index*100+j,angle=(j/branches)*Math.PI*2+random(seed+1)*.5,r=.09+random(seed+9)*.18;
      const d={x:p.x+Math.cos(angle)*r,y:p.y+Math.sin(angle)*r*(wide?.9:1.25),z:p.z+(random(seed+17)-.5)*.68,color:p.color,r:.6+random(seed+5)*1.4};
@@ -489,8 +488,7 @@ function positionNodes(reactorSize){
  const projected=primary.slice().sort((a,b)=>a.projected.depth-b.projected.depth),zoom=Math.sqrt(camera.zoom);
  const mobileScale=view.mobile?.8:1;
  for(let i=0;i<projected.length;i++){
-   const node=projected[i];if(node.service)continue;
-   const p=node.projected,style=node.button.style;
+   const node=projected[i],p=node.projected,style=node.button.style;
    const base=node.service?46*mobileScale:node.repo?(projectStyle(node.repo)?.radius??(34+Math.log1p(node.repo.stars)*4))*mobileScale:coreBaseSize();
    const size=node===core?reactorSize:Math.max(25,Math.min(105,base*zoom*p.perspective));
    // Масштаб ядра выполняется композитором; текст компенсирует масштаб и сохраняет размер.
