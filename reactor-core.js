@@ -30,6 +30,10 @@ class QuantumReactor {
     this.ready=false;
     this.fast=false;
     this.audioLevel=0;
+    // Палитра плавного дыхания центрального ядра (гаснет -> меняет цвет -> набирает яркость).
+    this.palette=['102,239,242','167,139,250','52,211,153','251,191,36','251,113,133','96,165,250','237,245,255'];
+    this.activeRgb=this.palette[0];
+    this.breath=1;
     // Фрактальная нейросфера (сфера Фибоначчи внутри центрального ядра).
     this.coreNodes=Array.from({length:22},(_,i)=>{
       const y=1-(i/21)*2,r=Math.sqrt(1-y*y),a=i*2.399963;
@@ -181,27 +185,27 @@ class QuantumReactor {
         if((i+r*4)%16<4)this.appendSegment(contacts,p,a,b,front);
       }
     }
-    const b=this.audioLevel;
+    const b=this.audioLevel,br=this.breath,rgb=this.activeRgb;
     ctx.lineCap='round';ctx.lineJoin='round';
-    if(!this.fast){ctx.lineWidth=4.6+b*3.2;ctx.strokeStyle=front?`rgba(240,248,255,${(.16+b*.24).toFixed(2)})`:'rgba(180,202,224,.12)';ctx.stroke(body);}
-    ctx.lineWidth=2.0+b*.8;ctx.strokeStyle=front?'rgba(232,242,252,.78)':'rgba(170,192,214,.38)';ctx.stroke(body);
-    ctx.lineWidth=.85+b*.35;ctx.strokeStyle=front?'#ffffff':'rgba(218,232,246,.65)';ctx.stroke(body);
-    ctx.lineWidth=2.4+b*.6;ctx.strokeStyle=front?'rgba(255,255,255,.94)':'rgba(210,226,242,.58)';ctx.stroke(contacts);
+    if(!this.fast){ctx.lineWidth=4.6+b*3.2;ctx.strokeStyle=front?`rgba(${rgb},${((.20+b*.24)*br).toFixed(2)})`:`rgba(${rgb},${(.12*br).toFixed(2)})`;ctx.stroke(body);}
+    ctx.lineWidth=2.0+b*.8;ctx.strokeStyle=front?`rgba(${rgb},${(.84*br).toFixed(2)})`:`rgba(${rgb},${(.40*br).toFixed(2)})`;ctx.stroke(body);
+    ctx.lineWidth=.85+b*.35;ctx.strokeStyle=front?`rgba(255,255,255,${(.22+.76*br).toFixed(2)})`:`rgba(${rgb},${(.65*br).toFixed(2)})`;ctx.stroke(body);
+    ctx.lineWidth=2.4+b*.6;ctx.strokeStyle=front?`rgba(255,255,255,${(.24+.72*br).toFixed(2)})`:`rgba(${rgb},${(.58*br).toFixed(2)})`;ctx.stroke(contacts);
     for(const ring of this.rings) {
       const [x,y,z]=ring.pulse;
       if((z>=0)!==front)continue;
-      if(!this.fast)ctx.drawImage(this.contactGlow,x-11,y-11);
-      ctx.beginPath();ctx.arc(x,y,(front?2.25:1.7)+b*.9,0,Math.PI*2);ctx.fillStyle=front?'#ffffff':'#d6e6f5';ctx.fill();
+      if(!this.fast){ctx.globalAlpha=br;ctx.drawImage(this.contactGlow,x-11,y-11);ctx.globalAlpha=1;}
+      ctx.beginPath();ctx.arc(x,y,(front?2.25:1.7)+b*.9,0,Math.PI*2);ctx.fillStyle=front?`rgba(255,255,255,${(.28+.72*br).toFixed(2)})`:`rgba(${rgb},${(.75*br).toFixed(2)})`;ctx.fill();
     }
   }
 
   drawNeuralCore(pulse) {
-    const ctx=this.ctx,t=this.time,bass=this.audioLevel;
+    const ctx=this.ctx,t=this.time,bass=this.audioLevel,br=this.breath,rgb=this.activeRgb;
     // Видимая звуковая ударная волна внутри сферы в такт басу.
     if(bass>.06&&!this.fast) {
       ctx.beginPath();
       ctx.arc(110,110,28+bass*42,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(255,255,255,${(bass*.48).toFixed(2)})`;
+      ctx.strokeStyle=`rgba(${rgb},${(bass*.54*br).toFixed(2)})`;
       ctx.lineWidth=1+bass*2.2;
       ctx.stroke();
     }
@@ -224,7 +228,7 @@ class QuantumReactor {
           const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
           if(dx*dx+dy*dy<limit) {
             const depth=(pts[i].z+pts[j].z+64)/128;
-            ctx.strokeStyle=`rgba(242,248,255,${Math.min(.95,.16+depth*.38+bass*.34).toFixed(2)})`;
+            ctx.strokeStyle=`rgba(${rgb},${Math.min(.95,(.18+depth*.44+bass*.32)*br).toFixed(2)})`;
             ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
           }
         }
@@ -237,7 +241,7 @@ class QuantumReactor {
       const isHot=p.i===active||p.i===(active+7)%pts.length;
       ctx.beginPath();
       ctx.arc(p.x,p.y,isHot?(3.0+bass*1.6)*Math.min(1.25,pulse):1.25+front*1.15+bass*.9,0,Math.PI*2);
-      ctx.fillStyle=isHot?'#ffffff':`rgba(240,247,255,${Math.min(1,.44+front*.56).toFixed(2)})`;
+      ctx.fillStyle=isHot?`rgba(255,255,255,${(.30+.70*br).toFixed(2)})`:`rgba(${rgb},${Math.min(1,(.46+front*.54)*br).toFixed(2)})`;
       ctx.fill();
     }
   }
@@ -247,23 +251,48 @@ class QuantumReactor {
     const ctx=this.ctx,stride=this.fast?4:2;
     ctx.clearRect(0,0,220,220);
     const bass=this.audioLevel;
-    if(bass>.04) {
-      const aura=ctx.createRadialGradient(110,110,70,110,110,84+bass*24);
-      aura.addColorStop(0,`rgba(240,248,255,${(bass*.42).toFixed(2)})`);
-      aura.addColorStop(1,'rgba(240,248,255,0)');
-      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(110,110,108,0,Math.PI*2);ctx.fill();
-    }
+    // Цикл 5.4с: плавно набирает яркость -> пик -> плавно гаснет -> смена цвета в минимуме.
+    const cycle=5.4,pos=(this.time%cycle)/cycle;
+    const idx=Math.floor(this.time/cycle)%this.palette.length;
+    const rgb=this.palette[idx];
+    const wave=.5-.5*Math.cos(pos*Math.PI*2);
+    const br=Math.min(1,.18+.82*wave+bass*.18);
+    this.activeRgb=rgb;this.breath=br;
+
+    // Внешняя цветная аура, плавно гаснущая и разгорающаяся в такт циклу.
+    const auraR=86+wave*18+bass*16;
+    const aura=ctx.createRadialGradient(110,110,64,110,110,auraR);
+    aura.addColorStop(0,`rgba(${rgb},${(.06+.36*wave+bass*.22).toFixed(2)})`);
+    aura.addColorStop(.55,`rgba(${rgb},${(.02+.14*wave).toFixed(2)})`);
+    aura.addColorStop(1,`rgba(${rgb},0)`);
+    ctx.fillStyle=aura;ctx.beginPath();ctx.arc(110,110,108,0,Math.PI*2);ctx.fill();
+
     ctx.drawImage(this.sphere,30,30);
     // Все кольца и контактные импульсы остаются внутри сферы при любом ракурсе.
     ctx.save();ctx.clip(this.innerClip);
     for(let i=0;i<this.rings.length;i++)this.prepareRing(this.rings[i],i,stride);
     this.drawRingHalf(false,stride);
-    const pulse=.87+.13*Math.sin(this.time*1.45)+this.audioLevel*.22;
-    ctx.globalAlpha=Math.min(1,pulse);const gs=64+this.audioLevel*26;ctx.drawImage(this.pulseGlow,110-gs/2,110-gs/2,gs,gs);ctx.globalAlpha=1;
+
+    // Внутреннее цветное свечение центра.
+    const gs=46+wave*34+bass*22;
+    const innerGlow=ctx.createRadialGradient(110,110,0,110,110,gs);
+    innerGlow.addColorStop(0,`rgba(${rgb},${(.10+.52*wave+bass*.18).toFixed(2)})`);
+    innerGlow.addColorStop(.45,`rgba(${rgb},${(.04+.20*wave).toFixed(2)})`);
+    innerGlow.addColorStop(1,`rgba(${rgb},0)`);
+    ctx.fillStyle=innerGlow;ctx.beginPath();ctx.arc(110,110,gs,0,Math.PI*2);ctx.fill();
+
+    const pulse=.82+.18*wave+bass*.22;
     this.drawNeuralCore(pulse);
     this.drawRingHalf(true,stride);
     ctx.restore();
+
+    ctx.globalAlpha=.36+.64*br;
     ctx.drawImage(this.rim,30,30);
+    ctx.globalAlpha=1;
+    // Цветной ободок сферы, синхронный с текущим цветом и яркостью.
+    ctx.strokeStyle=`rgba(${rgb},${(.18+.72*wave).toFixed(2)})`;
+    ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(110,110,75.3,0,Math.PI*2);ctx.stroke();
     this.lastFrame=now;
   }
 }
